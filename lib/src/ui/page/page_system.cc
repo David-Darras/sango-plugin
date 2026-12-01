@@ -24,6 +24,7 @@
 #include "ui/main_application.h"
 #include "core/frame_trace.h"
 #include "core/patch/game_speed.h"
+#include "core/patch/studio_files.h"
 #include "core/problems.h"
 #include "ui/page/pages.h"
 #include "ui/performance_overlay.h"
@@ -104,6 +105,10 @@ void LoadSystemPage(MainApplication& app, void* args) {
           PerformanceOverlay::GetInstance().is_enabled)
      .WithDescription("Shows the frames per second and the free memory at "
                       "the bottom of the top screen, when the menu is closed.")
+     .Add("Studio Change Message",
+          core::StudioFiles::GetInstance().show_change_message)
+     .WithDescription("After a change in Sango Studio, the top screen shows "
+                      "what the plugin read again.")
      .Add("Freeze The Game In The Menu",
           core::GameSpeed::GetInstance().freeze_in_menu)
      .WithDescription("The game stops while the menu is open (not in walk "

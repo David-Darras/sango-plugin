@@ -49,6 +49,7 @@
 #include "script/patch/studio_events.h"
 #include "overworld/patch/trigger_editor.h"
 #include "core/patch/process_patch.h"
+#include "core/patch/studio_files.h"
 #include "core/patch/music_lock.h"
 #include "core/patch/script_loader.h"
 #include "overworld/patch/auto_surf.h"
@@ -267,6 +268,7 @@ void DrawFrame() {
       ui::KeyboardPatch::DrawTop();
       battle::TypeHelper::DrawTop();
       ui::PerformanceOverlay::DrawTop();
+      core::StudioFiles::DrawTop();
       ui::Splash::DrawTop();
       core::Problems::DrawTop();
     }

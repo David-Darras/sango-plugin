@@ -46,6 +46,7 @@
 #include "plugin.h"
 #include "savedata/native/pokemon_team.h"
 #include "system/native/file.h"
+#include "system/native/graphics.h"
 #include "ui/name_list.h"
 
 namespace core {
@@ -67,8 +68,14 @@ const c8 kItemFolder[] = "item/";
 constexpr u32 kSignature = 0x4C455253;
 constexpr u32 kHeaderSize = 12;
 
+/// The part of reload.bin with the last changes: "SLST", their number, then
+/// 64 bytes for each one (16 at most).
+constexpr u32 kRecentSignature = 0x54534C53;
+constexpr u32 kRecentSize = 64;
+constexpr u32 kMaxRecent = 16;
+
 /// The whole reload.bin at the last load.
-u8 reload_bytes[kHeaderSize + 256 * 64];
+u8 reload_bytes[kHeaderSize + 256 * 64 + 8 + kMaxRecent * kRecentSize];
 
 u32 frame = 0;
 
@@ -189,6 +196,8 @@ void StudioFiles::Update() {
   // The lists of the replaced files, at any time: a list with an old size makes
   // the game read a changed file badly.
   if (listed && counter != self.list_counter_) {
+    // The first look is the start of the game: nothing changed.
+    if (self.has_looked_) self.TellChanges(self.list_counter_);
     self.list_counter_ = counter;
     Archive::ReloadSdLists();
     // The game keeps some files in memory: it must read them again.
@@ -198,6 +207,7 @@ void StudioFiles::Update() {
     ui::NameList::ForgetNames();
     StudioFeatures::Apply();
   }
+  self.has_looked_ = true;
   // The data of the species is ready in the overworld or in a battle.
   if (!pokemon::SpeciesChanges::IsReady()) return;
   battle::StudioAbilities::RefreshLanguage();
@@ -227,6 +237,71 @@ void StudioFiles::Update() {
   // After the files: the natures and the formulas are the new ones.
   RefreshWholeParty();
 #endif
+}
+
+void StudioFiles::TellChanges(u32 counter) {
+  const u32 size =
+      sys::File::ReadAll(kReloadPath, reload_bytes, sizeof(reload_bytes));
+  if (size < kHeaderSize) return;
+  u32 now = 0;
+  u32 paths = 0;
+  std::memcpy(&now, reload_bytes + 4, 4);
+  std::memcpy(&paths, reload_bytes + 8, 4);
+  // A new file starts its counter again.
+  if (now < counter) counter = 0;
+  if (paths > kMaxPaths) return;
+  u32 at = kHeaderSize + paths * kPathSize;
+  u32 signature = 0;
+  u32 count = 0;
+  if (at + 8 > size) return;
+  std::memcpy(&signature, reload_bytes + at, 4);
+  std::memcpy(&count, reload_bytes + at + 4, 4);
+  if (signature != kRecentSignature || count > kMaxRecent) return;
+  at += 8;
+  // The first folder of each changed path, once.
+  c8 names[kMessageSize] = {};
+  u32 length = 0;
+  for (u32 i = 0; i < count && at + kRecentSize <= size; i++, at += kRecentSize) {
+    u32 change = 0;
+    std::memcpy(&change, reload_bytes + at, 4);
+    if (change <= counter) continue;
+    const c8* path = reinterpret_cast<const c8*>(reload_bytes + at + 4);
+    c8 name[32] = {};
+    for (u32 k = 0; k + 1 < sizeof(name) && path[k] != 0 && path[k] != '/' &&
+                    path[k] != '.';
+         k++) {
+      name[k] = path[k] == '_' ? ' ' : path[k];
+    }
+    if (name[0] == 0 || std::strstr(names, name) != nullptr) continue;
+    const u32 more = std::strlen(name) + (length != 0 ? 2 : 0);
+    if (length + more >= sizeof(names)) break;
+    if (length != 0) std::strcat(names, ", ");
+    std::strcat(names, name);
+    length += more;
+  }
+  if (length == 0) return;
+  static const c16 kStart[] = u"Sango Studio: ";
+  u32 out = 0;
+  while (kStart[out] != 0) {
+    message_[out] = kStart[out];
+    out++;
+  }
+  for (u32 i = 0; i < length && out + 1 < kMessageSize; i++) {
+    message_[out++] = static_cast<c16>(static_cast<u8>(names[i]));
+  }
+  message_[out] = 0;
+  message_frames_ = kMessageFrames;
+}
+
+void StudioFiles::DrawTop() {
+  auto& self = GetInstance();
+  if (!self.show_change_message || self.message_frames_ == 0) return;
+  self.message_frames_--;
+  // A dark box at the top-left corner. The texts of the top screen use a space
+  // of 512 x 256.
+  sys::Graphics::DrawRect(0, 0, 300, 18, Color(0, 0, 0, 0.6f));
+  sys::Graphics::SetTextScale(0.45f, 0.45f);
+  sys::Graphics::DrawText(4, 3, self.message_, Color(1, 1, 1, 1));
 }
 
 void StudioFiles::LoadAll() {

@@ -27,6 +27,9 @@
  * reload.bin has the signature "SREL" (4 bytes), a counter (4 bytes), the
  * number of paths (4 bytes), then one path of 64 bytes for each written
  * file, filled with zeros. The studio raises the counter after each write.
+ * Then come the last changes: the signature "SLST", their number, and for
+ * each one the counter at the change (4 bytes) and the changed path (60
+ * bytes).
  *
  * The files:
  * - species/data/[species]_[form].bin: the data of one species or of one
@@ -81,7 +84,27 @@ public:
   /// Alpha Sapphire only: the other games do nothing.
   static void Load();
 
+  /// true: after a change, a message on the top screen tells what the plugin
+  /// read again.
+  bool show_change_message = false;
+
+  /// Draws the message of a change on the top screen. plugin::DrawFrame()
+  /// calls it.
+  static void DrawTop();
+
 private:
+  /// The frames that the message of a change stays on the screen.
+  static constexpr u32 kMessageFrames = 180;
+  /// The most characters of the message.
+  static constexpr u32 kMessageSize = 96;
+
+  /// Makes the message: the folders that changed after `counter`.
+  void TellChanges(u32 counter);
+
+  /// true after the first look at reload.bin.
+  bool has_looked_ = false;
+  c16 message_[kMessageSize] = {};
+  u32 message_frames_ = 0;
   /// The size of one path in reload.bin.
   static constexpr u32 kPathSize = 64;
   /// The most paths in reload.bin.

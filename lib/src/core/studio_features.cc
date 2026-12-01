@@ -40,6 +40,7 @@
 #include "core/patch/game_speed.h"
 #include "core/patch/music_files.h"
 #include "core/patch/music_lock.h"
+#include "core/patch/studio_files.h"
 #include "core/patch/time_override.h"
 #include "overworld/patch/auto_surf.h"
 #include "overworld/patch/day_care.h"
@@ -282,6 +283,8 @@ const Setting kSettings[] = {
                   ui::KeyboardPatch::GetInstance().is_enabled),
     SANGO_FEATURE("system.performance",
                   ui::PerformanceOverlay::GetInstance().is_enabled),
+    SANGO_FEATURE("system.change_message",
+                  StudioFiles::GetInstance().show_change_message),
 #ifdef GAME_ORAS
     SANGO_FEATURE("overworld.run_animation",
                   overworld::RunAnimation::GetInstance().enabled),
