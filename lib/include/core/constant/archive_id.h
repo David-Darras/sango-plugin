@@ -316,7 +316,7 @@ enum class ArchiveId : u32 {
   kGymElectric = 260,
   kGymPsychic = 261, ///< The model of the Mossdeep Gym.
   kDexNavData = 262,
-  kPokemonPicture = 263, ///< The pictures of the contests.
+  kPokemonPicture = 263, ///< The pictures of the Pokémon (120 x 120): the Pokédex shows them.
   kContestEffect = 264,
   kContestPhoto = 265,
   kGymFlying = 266,

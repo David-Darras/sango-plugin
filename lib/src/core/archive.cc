@@ -229,6 +229,11 @@ static constexpr u32 kIntroToken = 0x1D000000;
 // it (the archive 162, not compressed).
 static constexpr u32 kTitleDataToken = 0x1C000000;
 static constexpr u32 kTitleSequenceToken = 0x1B000000;
+// The pictures of the Pokémon that the Pokédex shows (the archive 263), that
+// Sango Studio writes in sdmc:/sango-studio/species/picture. Like the icons,
+// the files have the bytes of the files of the archive (compressed).
+static constexpr u32 kPictureToken = 0x1A000000;
+static constexpr u32 kMaxPictures = 2048;
 // True for the fake offset of a small archive: the token has no bit in the
 // four high bits alone (a real offset of these archives is far smaller).
 static constexpr bool IsSmallToken(u32 token) {
@@ -262,6 +267,7 @@ static OverrideEntry studio_pokedex_entries[1];
 // The icons of the species that Sango Studio changed: the index file lists them.
 static constexpr u32 kMaxSpeciesIcons = 1280;
 static OverrideEntry species_icon_entries[kMaxSpeciesIcons];
+static OverrideEntry picture_entries[kMaxPictures];
 // The changed files of the other small archives of Sango Studio.
 static constexpr u32 kMaxStudioFiles = 512;
 static OverrideEntry level_up_entries[kMaxStudioFiles];
@@ -360,6 +366,9 @@ static OverrideSet override_sets[] = {
     {ArchiveId::kPokemonIcon, u"sdmc:/sango-studio/species/icon/index.bin",
      u"sdmc:/sango-studio/species/icon/%d.bin", kIconToken, true,
      species_icon_entries, kMaxSpeciesIcons, 0, false},
+    {ArchiveId::kPokemonPicture, u"sdmc:/sango-studio/species/picture/index.bin",
+     u"sdmc:/sango-studio/species/picture/%d.bin", kPictureToken, true,
+     picture_entries, kMaxPictures, 0, false},
     // The moves, the evolutions and the experience tables.
     {ArchiveId::kLevelUpMove, u"sdmc:/sango-studio/species/level_up_moves/index.bin",
      u"sdmc:/sango-studio/species/level_up_moves/%d.bin", kLevelUpToken, true,
@@ -1018,11 +1027,12 @@ void Archive::GetInfoHook(u32* archive, u32 file_id, u32* info) {
   get_info_hook(archive, file_id, info);
 }
 
-// The Pokedex of ORAS reads all the icons of the species in one block. Then it
-// takes each icon in this block, at the place that the archive gives for the
-// file, counted from the place of the first file. A replaced file has no place
-// in the block. The Pokedex asks from its own code, which these instructions
-// after the call show. ORAS only.
+// The Pokedex of ORAS reads all the icons of the species in one block, and all
+// the pictures of the species in another block. Then it takes each icon or
+// picture in its block, at the place that the archive gives for the file,
+// counted from the place of the first file. A replaced file has no place in the
+// block. The Pokedex asks from its own code, which these instructions after the
+// call show. ORAS only.
 //
 // The two requests for the first and the last file of the block.
 static bool IsPokedexBlockRequest(const u32* code) {
@@ -1030,8 +1040,8 @@ static bool IsPokedexBlockRequest(const u32* code) {
          (code[0] == 0xE59D101C && code[1] == 0xE59D2014);
 }
 
-// The request for one icon of the block: `ldr rX, [r4, #0x18]!`, then
-// `ldr r0, [sp, #...]`.
+// The request for one icon or picture of the block: `ldr rX, [r4, #0x18]!`,
+// then `ldr r0, [sp, #...]`.
 static bool IsPokedexIconRequest(const u32* code) {
   return (code[0] & 0xFFFF0FFF) == 0xE5B40018 &&
          (code[1] & 0xFFFFF000) == 0xE59D0000;
@@ -1041,35 +1051,36 @@ static bool IsPokedexIconRequest(const u32* code) {
 // block, and the place of its first file in the archive.
 static constexpr u32 kPokedexBlockOffset = 0x18;
 static constexpr u32 kPokedexBlockPlaceOffset = 0x2C;
-// The largest replaced icon (a file of the game has less than 1 KB).
-static constexpr u32 kPokedexIconSize = 0x2000;
+// The largest replaced icon or picture: a picture of the game is 32 KB when
+// it is not compressed.
+static constexpr u32 kPokedexFileSize = 0x9000;
 
 void Archive::GetInfoOfCaller(u32* archive, u32 file_id, u32* info,
                               uptr caller_object, const u32* caller_code) {
-  const bool is_icon =
-      info != nullptr && IsArchive(archive, ArchiveId::kPokemonIcon);
-  if (is_icon && IsPokedexBlockRequest(caller_code)) {
+  const bool is_block =
+      info != nullptr && (IsArchive(archive, ArchiveId::kPokemonIcon) ||
+                          IsArchive(archive, ArchiveId::kPokemonPicture));
+  if (is_block && IsPokedexBlockRequest(caller_code)) {
     // The size of the block comes from the places of the game.
     get_info_hook(archive, file_id, info);
     return;
   }
   GetInfoHook(archive, file_id, info);
-  if (!is_icon || !IsPokedexIconRequest(caller_code) ||
-      (info[2] & kStudioMask) != kIconToken) {
-    return;
-  }
-  // The plugin reads the replaced icon and gives it as a place counted from the
-  // block. The Pokedex uses the picture before it asks for the next one.
-  static u32 icon[kPokedexIconSize / sizeof(u32)];
+  if (!is_block || !IsPokedexIconRequest(caller_code)) return;
+  const u32 token = info[2] & kStudioMask;
+  if (token != kIconToken && token != kPictureToken) return;
+  // The plugin reads the replaced file and gives it as a place counted from the
+  // block. The Pokedex uses the file before it asks for the next one.
+  static u32 replaced[kPokedexFileSize / sizeof(u32)];
   const u32 id = info[2] & ~kStudioMask;
   const u32 block = READ32(caller_object + kPokedexBlockOffset);
   const u32 block_place = READ32(caller_object + kPokedexBlockPlaceOffset);
-  // Without the file: the first picture of the block.
+  // Without the file: the first file of the block.
   info[2] = block_place;
   for (OverrideSet& set : override_sets) {
-    if (set.token != kIconToken || info[0] > sizeof(icon)) continue;
-    ServeFile(set, id, icon, info[0]);
-    info[2] = block_place + (reinterpret_cast<uptr>(icon) - block);
+    if (set.token != token || info[0] > sizeof(replaced)) continue;
+    ServeFile(set, id, replaced, info[0]);
+    info[2] = block_place + (reinterpret_cast<uptr>(replaced) - block);
     return;
   }
 }
