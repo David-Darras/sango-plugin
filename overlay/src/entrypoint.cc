@@ -47,7 +47,8 @@ void RegisterThunderboltChoreography();
 }
 
 static void EveryFrame() {
-  net::Network::Update();
+  // The network starts only when the user turns on the other players.
+  if (net::RemoteAvatars::GetInstance().is_enabled) net::Network::Update();
   plugin::UpdateFrame();
 #ifdef GAME_ORAS
   net::RemoteAvatars::Update();

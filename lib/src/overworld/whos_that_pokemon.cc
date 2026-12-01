@@ -54,7 +54,8 @@ void WhosThatPokemon::Initialize() {
   MapCharacter::Add(Character(static_cast<MapId>(6), ModelId::kReporter)
                         .At(97, 172)
                         .WithFacing(Facing::kDown)
-                        .WithScript(ScriptId::kWhosThatPokemon));
+                        .WithScript(ScriptId::kWhosThatPokemon)
+                        .EnabledBy(&GetInstance().is_enabled));
 }
 
 pokemon::SpeciesId WhosThatPokemon::PickSpecies() {

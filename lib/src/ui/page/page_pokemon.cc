@@ -272,6 +272,10 @@ void LoadPokemonPage(MainApplication& app, void* args) {
                       "replaces the Pokemon in the boxes!")
 #endif
      .AddSection("Who's That Pokemon?")
+     .Add("Character In Littleroot", who.is_enabled)
+     .WithDescription("On: a character of Littleroot Town asks to name a "
+                      "Pokemon from its shape. It shows when the map loads "
+                      "again.")
      .Add("Reward Level", who.reward_level)
      .WithBounds(1, 100)
      .WithDescription("The level of the Pokemon that the player wins.")
