@@ -209,6 +209,7 @@ void StudioFiles::Update() {
     pokemon::LoadedTables::Forget();
     pokemon::SpeciesPacks::ReloadIcons();
     ui::NameList::ForgetNames();
+    pokemon::SpeciesTable::ForgetNames();
     StudioFeatures::Apply();
   }
   self.has_looked_ = true;

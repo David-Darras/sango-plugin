@@ -372,6 +372,12 @@ bool SpeciesTable::AddForm(const PackForm& form) {
   return true;
 }
 
+void SpeciesTable::ForgetNames() {
+  // The next request looks for the file again, and empties the names that the
+  // plugin kept.
+  text_file_tried = false;
+}
+
 void SpeciesTable::ReloadPackData() {
 #ifdef GAME_ORAS
   auto& feat = GetInstance();

@@ -71,6 +71,10 @@ public:
   /// the added species and forms (see SpeciesPacks::Reload()). Does nothing
   /// before the table is in place.
   static void ReloadPackData();
+  /// Forgets the names of the species of the game that it read in the texts of
+  /// Sango Studio: the next request reads the file again. Call it after a change
+  /// of the files.
+  static void ForgetNames();
   /// Changes the model of a new species into the model of its carrier.
   static void PatchModelRequest(PokeInfo* info);
   /// Returns true for a species that a pack or the product adds (the ids
