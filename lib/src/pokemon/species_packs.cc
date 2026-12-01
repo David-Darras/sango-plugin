@@ -53,6 +53,12 @@ core::Hook<u32(u32, u32, u32, bool, u32, bool)> icon_file_hook;
 // species 0.
 u32 GetIconFileHook(u32 species, u32 form, u32 sex, bool egg, u32 animation,
                     bool flip) {
+  // A form that a pack adds to a species of the game has its icon in the table.
+  if (species < SpeciesPacks::kFirstSpecies && form != 0 && !egg) {
+    const u32 file = SpeciesPacks::IconFile(static_cast<u16>(species),
+                                            static_cast<u16>(form));
+    if (file != 0xFFFFFFFF) return file;
+  }
   if (species >= SpeciesPacks::kFirstSpecies && !egg) {
     u32 file = SpeciesPacks::IconFile(static_cast<u16>(species),
                                       static_cast<u16>(form));
@@ -77,6 +83,8 @@ u32 icon_count = 0;
 
 // Reads species/icon_map.bin: 'SICM', the count, then the entries.
 void LoadIconMap() {
+  // Without a right file, the table has no entry.
+  icon_count = 0;
   sys::File file;
   file.Open(u"sdmc:/sango-studio/species/icon_map.bin", sys::File::kRead);
   if (!file.IsOpen()) return;
@@ -138,6 +146,11 @@ void SpeciesPacks::Load() {
   }
   species_count = species;
   form_count = forms;
+}
+
+void SpeciesPacks::ReloadIcons() {
+  // The first load reads the table: nothing to do before it.
+  if (is_tried) LoadIconMap();
 }
 
 void SpeciesPacks::InstallIconHook() {

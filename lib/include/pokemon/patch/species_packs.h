@@ -122,6 +122,9 @@ public:
   /// (`species/icon_map.bin`) has none. Sango Studio writes the table.
   static u32 IconFile(u16 species, u16 form);
 
+  /// Reads the table of the icons again, after a change of Sango Studio.
+  static void ReloadIcons();
+
   /// Makes the game find the icon of a species of a pack in the boxes, the
   /// party and the other lists: the function of the game that gives the file
   /// of an icon knows only the species of the game.

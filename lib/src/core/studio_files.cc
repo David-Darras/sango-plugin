@@ -38,6 +38,7 @@
 #include "pokemon/native/species_data.h"
 #include "pokemon/patch/studio_formulas.h"
 #include "pokemon/patch/species_editor.h"
+#include "pokemon/patch/species_packs.h"
 #include "pokemon/patch/species_table.h"
 #include "plugin.h"
 #include "savedata/native/pokemon_team.h"
@@ -179,6 +180,7 @@ void StudioFiles::Update() {
     Archive::ReloadSdLists();
     // The game keeps some files in memory: it must read them again.
     pokemon::Movepool::ForgetLoaded();
+    pokemon::SpeciesPacks::ReloadIcons();
   }
   // The data of the species is ready in the overworld or in a battle.
   if (!pokemon::SpeciesChanges::IsReady()) return;
