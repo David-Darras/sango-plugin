@@ -30,6 +30,8 @@ namespace core {
  * asks.
  *
  * Without settings, the game is the game: every feature is off. The file is
+ * read again each time that Sango Studio changes a file: a setting that leaves
+ * the file takes back the value that it had before. The file is
  * `sdmc:/sango-studio/features.ini`. Its section `[features]` has one line for
  * each setting that the user changed. A setting without a line keeps the value
  * that the product gives it. The menu of the plugin can still change a setting
@@ -48,7 +50,8 @@ namespace core {
 class StudioFeatures {
 public:
   /// Reads the file and sets the features. plugin::Start() calls it, after the
-  /// settings of the product. Without the file, nothing changes.
+  /// settings of the product, and core::StudioFiles calls it again after a
+  /// change. Without the file, nothing changes.
   static void Apply();
 };
 } // namespace core

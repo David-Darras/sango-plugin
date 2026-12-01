@@ -132,10 +132,23 @@ Read(const c8* text, T& value) {
 struct Setting {
   const c8* key;
   void (*set)(const c8* text);
+  /// The bytes of the variable, to keep the value that it had before the file.
+  void* (*variable)(u32* size);
 };
 
-#define SANGO_FEATURE(key, expression) \
-  { key, [](const c8* text) { Read(text, expression); } }
+/// The most bytes of a variable of a setting (a color).
+constexpr u32 kMaxValueSize = 16;
+
+#define SANGO_FEATURE(key, expression)                          \
+  {                                                             \
+    key, [](const c8* text) { Read(text, expression); },        \
+        [](u32* size) -> void* {                                \
+          static_assert(sizeof(expression) <= kMaxValueSize,    \
+                        "a value that is too big");             \
+          *size = sizeof(expression);                           \
+          return &(expression);                                 \
+        }                                                       \
+  }
 
 const Setting kSettings[] = {
     // Graphics.
@@ -357,29 +370,75 @@ const Setting kSettings[] = {
 
 #undef SANGO_FEATURE
 
-// A cheat code of the menu, which the file turns on.
-void ApplyCheatCode(const Ini& ini, const c8* key, CheatCodeId id) {
-  const c8* text = ini.Get(kSection, key);
-  if (text == nullptr) return;
-  bool wanted = false;
-  Read(text, wanted);
+constexpr u32 kSettingCount = sizeof(kSettings) / sizeof(kSettings[0]);
+
+/// The value that a variable had before the first line of the file for it.
+struct Original {
+  bool is_kept;
+  u8 bytes[kMaxValueSize];
+};
+
+Original originals[kSettingCount];
+
+/// A cheat code that the file changed, and its state before.
+struct CheatOriginal {
+  bool is_kept;
+  bool was_enabled;
+};
+
+// A cheat code of the menu, which the file turns on. `text` is null when the
+// file has no line for it.
+void ApplyCheatCode(const c8* text, CheatCodeId id, CheatOriginal& original) {
+  if (text == nullptr && !original.is_kept) return;
   CheatCode* code = CheatCodeManager::GetInstance().Get(id);
-  if (code != nullptr && code->IsEnabled() != wanted) code->Toggle();
+  if (code == nullptr) return;
+  bool wanted = original.was_enabled;
+  if (text != nullptr) {
+    if (!original.is_kept) original = {true, code->IsEnabled()};
+    Read(text, wanted);
+  } else {
+    original.is_kept = false;
+  }
+  if (code->IsEnabled() != wanted) code->Toggle();
 }
 } // namespace
 
 void StudioFeatures::Apply() {
   // 8 KB: out of the stack.
   static Ini ini;
-  if (!ini.Load(kPath)) return;
-  for (const Setting& setting : kSettings) {
-    const c8* text = ini.Get(kSection, setting.key);
-    if (text != nullptr) setting.set(text);
+  // Without the file, every setting takes back its value.
+  const bool is_loaded = ini.Load(kPath);
+  const auto line = [&](const c8* key) -> const c8* {
+    return is_loaded ? ini.Get(kSection, key) : nullptr;
+  };
+  for (u32 i = 0; i < kSettingCount; i++) {
+    const Setting& setting = kSettings[i];
+    Original& original = originals[i];
+    const c8* text = line(setting.key);
+    if (text == nullptr && !original.is_kept) continue;
+    u32 size = 0;
+    void* variable = setting.variable(&size);
+    if (text != nullptr) {
+      if (!original.is_kept) {
+        std::memcpy(original.bytes, variable, size);
+        original.is_kept = true;
+      }
+      setting.set(text);
+    } else {
+      // The line left the file: the value from before comes back.
+      std::memcpy(variable, original.bytes, size);
+      original.is_kept = false;
+    }
   }
-  ApplyCheatCode(ini, "overworld.noclip", CheatCodeId::kNoclip);
-  ApplyCheatCode(ini, "overworld.swarm", CheatCodeId::kSwarmMod);
+  static CheatOriginal noclip;
+  static CheatOriginal swarm;
+  ApplyCheatCode(line("overworld.noclip"), CheatCodeId::kNoclip, noclip);
+  ApplyCheatCode(line("overworld.swarm"), CheatCodeId::kSwarmMod, swarm);
 #ifdef GAME_ORAS
   pokemon::ItemCustomizer::UpdateLimitPatch();
+  // As the menu does after a change: a feature that is off stops what it did.
+  overworld::PokemonFlight::Apply(nullptr);
+  ui::AppStatus::Apply(nullptr);
 #endif
 }
 } // namespace core
