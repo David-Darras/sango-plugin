@@ -63,6 +63,7 @@
 #include "overworld/patch/map_editor.h"
 #include "overworld/patch/map_graft.h"
 #include "overworld/patch/player_cheats.h"
+#include "overworld/patch/studio_map.h"
 #include "overworld/patch/pokemon_flight.h"
 #include "overworld/patch/run_animation.h"
 #include "overworld/patch/static_randomizer.h"
@@ -296,6 +297,8 @@ const Setting kSettings[] = {
                   overworld::PlayerCheats::GetInstance().walk_frames),
     SANGO_FEATURE("overworld.run_frames",
                   overworld::PlayerCheats::GetInstance().run_frames),
+    SANGO_FEATURE("overworld.reload_changed_map",
+                  overworld::StudioMap::GetInstance().is_enabled),
     SANGO_FEATURE("overworld.other_players",
                   net::RemoteAvatars::GetInstance().is_enabled),
     SANGO_FEATURE("overworld.following_pokemon", FollowingPokemonSwitch()),

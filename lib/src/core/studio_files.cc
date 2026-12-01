@@ -34,6 +34,7 @@
 #include "core/patch/studio_features.h"
 #include "core/patch/studio_fonts.h"
 #include "core/problems.h"
+#include "overworld/patch/studio_map.h"
 #include "pokemon/edit_pokemon.h"
 #include "pokemon/native/loaded_tables.h"
 #include "pokemon/native/move_data.h"
@@ -189,6 +190,7 @@ bool StudioFiles::ReadCounter(u32* counter) {
 }
 
 void StudioFiles::Update() {
+  overworld::StudioMap::Update();
   if (++frame % kPollFrames != 0) return;
   auto& self = GetInstance();
   u32 counter = 0;
@@ -200,6 +202,8 @@ void StudioFiles::Update() {
     if (self.has_looked_) self.TellChanges(self.list_counter_);
     self.list_counter_ = counter;
     Archive::ReloadSdLists();
+    // After the lists: the map reads its new file.
+    overworld::StudioMap::OnStudioChange();
     // The game keeps some files in memory: it must read them again.
     pokemon::Movepool::ForgetLoaded();
     pokemon::LoadedTables::Forget();
