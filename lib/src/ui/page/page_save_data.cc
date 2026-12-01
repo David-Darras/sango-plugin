@@ -75,20 +75,20 @@ static struct {
 } ctx;
 
 // The natures of the menu: the ones of the game, then the new ones of Sango
-// Studio, in UTF-8.
+// Studio, with the names that it gives, in UTF-8.
 static const c8** NatureMenu() {
   constexpr u32 kGame = pokemon::StudioFormulas::kGameNatures;
   constexpr u32 kMost = pokemon::StudioFormulas::kMaxNatures;
   constexpr u32 kBytes = 64;
-  static c8 added[kMost - kGame][kBytes];
+  static c8 given[kMost][kBytes];
   static const c8* list[kMost];
   for (u32 nature = 0; nature < kMost; nature++) {
-    if (nature < kGame) {
-      list[nature] = kNatureNames[nature];
+    const c16* name = pokemon::StudioFormulas::GivenNatureName(nature);
+    if (name == nullptr) {
+      list[nature] = nature < kGame ? kNatureNames[nature] : "New nature";
       continue;
     }
-    const c16* name = pokemon::StudioFormulas::NewNatureName(nature);
-    c8* out = added[nature - kGame];
+    c8* out = given[nature];
     u32 at = 0;
     for (u32 i = 0; name[i] != 0 && at + 4 < kBytes; i++) {
       const u32 c = name[i];

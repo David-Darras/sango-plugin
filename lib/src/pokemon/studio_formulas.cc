@@ -540,9 +540,9 @@ u32 StudioFormulas::NatureCount() {
   return count;
 }
 
-const c16* StudioFormulas::NewNatureName(u32 nature) {
-  if (!natures_loaded || nature >= kMaxNatures || nature_names[nature][0] == 0) {
-    return u"New nature";
+const c16* StudioFormulas::GivenNatureName(u32 nature) {
+  if (!natures_loaded || nature >= kMaxNatures || !nature_has_line[nature] || nature_names[nature][0] == 0) {
+    return nullptr;
   }
   return nature_names[nature];
 }

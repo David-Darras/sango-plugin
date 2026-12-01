@@ -44,6 +44,7 @@
 #include "plugin.h"
 #include "savedata/native/pokemon_team.h"
 #include "system/native/file.h"
+#include "ui/name_list.h"
 
 namespace core {
 namespace {
@@ -191,6 +192,7 @@ void StudioFiles::Update() {
     // The game keeps some files in memory: it must read them again.
     pokemon::Movepool::ForgetLoaded();
     pokemon::SpeciesPacks::ReloadIcons();
+    ui::NameList::ForgetNames();
     StudioFeatures::Apply();
   }
   // The data of the species is ready in the overworld or in a battle.

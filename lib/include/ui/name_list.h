@@ -57,6 +57,9 @@ public:
   /// Returns where the names of the values of an entry come from.
   static NameSource GetSource(const PageItem& entry);
 
+  /// Forgets the names that the menu keeps: it reads the texts of the game again. Sango Studio changed some files.
+  static void ForgetNames();
+
   /**
    * @brief Writes the name of a value of an entry (UTF-16).
    * @return false when the value has no name: `out` is then the number.

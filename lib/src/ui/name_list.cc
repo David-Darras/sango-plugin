@@ -325,6 +325,13 @@ u32 GetLastMoveId() {
   return last > kLastGameMove ? last : kLastGameMove;
 }
 
+void NameList::ForgetNames() {
+  for (GameNames& names : g_names) {
+    Release(names);
+    names.is_tried = false;
+  }
+}
+
 NameSource NameList::GetSource(const PageItem& entry) {
   if (entry.GetArraySize() != 0) return NameSource::kArray;
   switch (entry.GetType()) {
@@ -380,8 +387,10 @@ bool NameList::GetName(const PageItem& entry, u32 value, c16* out,
     }
     const s32 index = GetGameIndex(source);
     if (CopyGameName(index, value, out, capacity)) return true;
-    // XY, or no text file: ask the game (slower).
-    if (g_names[index].chars == nullptr &&
+    // XY, or no text file: ask the game (slower). The same for a species after the last line of the file: the
+    // plugin gives the names of the species of the packs.
+    if ((g_names[index].chars == nullptr ||
+         (source == NameSource::kSpecies && value >= g_names[index].count)) &&
         AskGameName(source, value, out, capacity)) {
       return true;
     }

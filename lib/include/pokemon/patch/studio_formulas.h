@@ -113,9 +113,9 @@ public:
   /// The number of natures that the menus offer: the ones of the game, then the new ones of natures.csv.
   static u32 NatureCount();
 
-  /// The name of a new nature (from kGameNatures on) in the language of the game, "New nature" when the file
-  /// gives none. The text stays at the same place.
-  static const c16* NewNatureName(u32 nature);
+  /// The name that natures.csv gives to a nature, in the language of the game, or null. A nature of the game
+  /// without one has its own name; a new nature without one is "New nature". The text stays at the same place.
+  static const c16* GivenNatureName(u32 nature);
 
   /// The change of a statistic that a nature gives, in percent (0 when the nature does not change it).
   static s32 NatureChange(u32 nature, Stat stat);
