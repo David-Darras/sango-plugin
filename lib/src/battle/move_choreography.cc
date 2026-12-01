@@ -26,6 +26,7 @@
 #include <cstdlib>
 #include <cstring>
 #include "battle/patch/effect_style.h"
+#include "battle/patch/short_intro.h"
 #include "core/patch/archive.h"
 #include "ui/log.h"
 
@@ -626,6 +627,7 @@ bool MoveChoreographies::AreEffectsOnDemand() {
 bool MoveChoreographies::HasEditor(u32 file_id) {
   auto& ctx = GetInstance();
   if (ScratchOwner(file_id) != kMaxDefinitions) return true;
+  if (ShortTrainerIntro::Owns(file_id)) return true;
   for (u32 i = 0; i < ctx.editor_count_; i++) {
     if (ctx.editors_[i].file_id == file_id) return true;
   }
@@ -645,6 +647,8 @@ void MoveChoreographies::ApplyEditors(u32 file_id, MoveChoreography& choreograph
       ctx.editors_[i].editor(choreography);
     }
   }
+  // After the editors: the short intro shortens what they made.
+  if (ShortTrainerIntro::Owns(file_id)) ShortTrainerIntro::Apply(choreography);
 }
 
 void MoveChoreographies::ApplyDefinition(u32 index, MoveChoreography& choreography) {

@@ -30,6 +30,7 @@
 #include <type_traits>
 
 #include "battle/patch/battle.h"
+#include "battle/patch/move_choreography.h"
 #include "battle/patch/setup.h"
 #include "battle/patch/shiny_entry.h"
 #include "battle/patch/trainer_model_extension.h"
@@ -216,6 +217,8 @@ const Setting kSettings[] = {
     SANGO_FEATURE("battle.hp_gradient",
                   battle::Battle::GetInstance().hp_gradient),
     SANGO_FEATURE("battle.no_shader", battle::Battle::GetInstance().no_shader),
+    SANGO_FEATURE("battle.short_trainer_intro",
+                  battle::Battle::GetInstance().short_trainer_intro),
     SANGO_FEATURE("battle.fixed_camera",
                   battle::Battle::GetInstance().fixed_camera),
     SANGO_FEATURE("battle.encounter_animation",
@@ -439,6 +442,8 @@ void StudioFeatures::Apply() {
   // As the menu does after a change: a feature that is off stops what it did.
   overworld::PokemonFlight::Apply(nullptr);
   ui::AppStatus::Apply(nullptr);
+  // The short intro changes choreography files: they are built again.
+  battle::MoveChoreographies::Invalidate();
 #endif
 }
 } // namespace core

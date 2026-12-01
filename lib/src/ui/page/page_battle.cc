@@ -28,6 +28,7 @@
 #include "battle/native/manager.h"
 #include "battle/native/team.h"
 #include "battle/patch/battle.h"
+#include "battle/patch/move_choreography.h"
 #include "battle/patch/setup.h"
 #include "battle/patch/shiny_entry.h"
 #include "battle/patch/trainer_model_extension.h"
@@ -114,7 +115,11 @@ void LoadBattleSettingsPage(MainApplication& app, void* args) {
 #endif
   auto& ctx = battle::Battle::GetInstance();
 
-  app.OnChange([](void*) { battle::ShinyEntry::Refresh(); })
+  app.OnChange([](void*) {
+       battle::ShinyEntry::Refresh();
+       // The short intro changes choreography files: they are built again.
+       battle::MoveChoreographies::Invalidate();
+     })
      .AddSection("Multipliers")
      .Add("Experience", ctx.exp_multiplier)
      .WithFactor(0.5f)
@@ -152,6 +157,12 @@ void LoadBattleSettingsPage(MainApplication& app, void* args) {
      .Add("No Shader", ctx.no_shader)
      .WithDescription("Turns off the shaders of the battle.")
      .AddSection("Animations")
+#ifdef GAME_ORAS
+     .Add("Short Trainer Intro", ctx.short_trainer_intro)
+     .WithDescription("A trainer battle starts without the VS screen, the "
+                      "camera movements and the empty time. The messages and "
+                      "the Poke Balls stay. Applies at the next battle.")
+#endif
      .Add("Mega Evolution Animation", ctx.mega_evolve_animation)
      .WithArray(ANIMATION_LENGTHS, SIZE(ANIMATION_LENGTHS))
      .Add("Encounter Animation Length", ctx.encounter_animation)

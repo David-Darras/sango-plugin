@@ -44,9 +44,54 @@ static_assert(SIZE(kLoseCameraFiles) ==
                   static_cast<u32>(XyTrainerModelId::kCount),
               "one camera for each model of X and Y");
 
+// The cameras of ORAS for the throw of one trainer of the player (on the
+// ground, then on a mount or in the water), and the camera of the throw in the
+// introduction of Zinnia, as files of the archive of the effect models.
+constexpr u32 kThrowCameraFiles[] = {1025, 1026};
+constexpr u32 kZinniaThrowCameraFile = 904;
+
 core::Hook<s32(void*)> get_trainer_class_model_hook;
 core::Hook<s32(void*)> get_trainer_class_model_entrance_hook;
 core::Hook<bool(uptr, bool, bool)> start_side_entry_hook;
+core::Hook<void(uptr, s32)> change_trainer_motion_hook;
+
+// A trainer model of the game: the kind of its motions, the object that plays
+// them, and the pack of motions of this object. ORAS only.
+constexpr u32 kMotionKindOffset = 0x3;
+constexpr u32 kMotionObjectOffset = 0x1C;
+constexpr u32 kMotionPackOffset = 0x30;
+// The kind of the motions of a battle.
+constexpr u8 kBattleMotions = 0;
+// The numbers of some motions of a battle: the entrance, the throw of a
+// trainer, the throw for a capture and the throw of the player.
+constexpr s32 kEntranceMotion = 0;
+constexpr s32 kThrowMotion = 1;
+constexpr s32 kCaptureThrowMotion = 2;
+constexpr s32 kPlayerThrowMotion = 6;
+
+// A pack of motions has the number of its places, then one offset for each
+// place (0: no motion). The first place is the rest pose.
+bool HasMotion(const u32* pack, s32 motion) {
+  const u32 place = static_cast<u32>(motion) + 2;
+  return place <= pack[0] && pack[place] != 0;
+}
+
+// Returns the motion that the model must start when the battle asks for
+// `motion`. Some models do not have a throw that the battle asks for (Zinnia
+// has no throw of the player): they stay in T-pose. Such a model makes the
+// throw of its introduction.
+s32 ChooseMotion(uptr model, s32 motion) {
+  if (motion != kPlayerThrowMotion && motion != kCaptureThrowMotion) {
+    return motion;
+  }
+  if (READ8(model + kMotionKindOffset) != kBattleMotions) return motion;
+  const uptr object = READ32(model + kMotionObjectOffset);
+  if (object == 0) return motion;
+  const u32* pack =
+      reinterpret_cast<const u32*>(READ32(object + kMotionPackOffset));
+  if (pack == nullptr || HasMotion(pack, motion)) return motion;
+  return HasMotion(pack, kThrowMotion) ? kThrowMotion : kEntranceMotion;
+}
 
 // The place of the step in the battle scene, and of the table of the models of
 // the trainers (the player first). ORAS only.
@@ -68,6 +113,8 @@ void TrainerModelExtension::Initialize() {
   get_trainer_class_model_entrance_hook.Install(
       address::kGetTrainerClassModelEntrance,
       GetTrainerClassModelEntranceHook);
+  change_trainer_motion_hook.Install(address::kChangeTrainerMotion,
+                                     ChangeTrainerMotionHook);
   // The battle code is loaded only during a battle.
   if (address::kStartSideEntry != 0) {
     start_side_entry_hook.Install(address::kStartSideEntry,
@@ -284,6 +331,7 @@ void TrainerModelExtension::Restore() {
                                      kCarrierLoseCameraFile);
   }
   is_introduction_replaced_ = false;
+  EndPlayerEntry();
   enemy_sequence_ = 0;
   player_introduction_ = PlayerIntroduction::kIdle;
   is_changed_ = false;
@@ -362,10 +410,12 @@ bool TrainerModelExtension::StartSideEntryHook(uptr scene, bool is_player,
   const bool is_start = is_player &&
       self.player_introduction_ == PlayerIntroduction::kIdle &&
       READ32(scene + kStepOffset) == 0;
+  if (is_player) self.BeginPlayerEntry();
   const bool result = start_side_entry_hook(scene, is_player, is_fade);
   if (is_start && READ32(scene + kStepOffset) == 1) {
     self.StartPlayerIntroduction(scene);
   }
+  if (is_player && result) self.EndPlayerEntry();
   return result;
 #else
   return start_side_entry_hook(scene, is_player, is_fade);
@@ -457,6 +507,42 @@ void TrainerModelExtension::StartPlayerIntroduction(uptr scene) {
 #else
   (void)scene;
 #endif
+}
+
+void TrainerModelExtension::BeginPlayerEntry() {
+#ifdef GAME_ORAS
+  if (!is_enabled) return;
+  is_player_entry_ = true;
+  // The camera of the throw is made for the throw of May and Brendan. Zinnia
+  // makes the throw of her introduction: the camera of this throw shows it.
+  const bool is_zinnia =
+      is_player_changed_ && !use_player_picture &&
+      player_model == 1 + static_cast<u8>(TrainerModelId::kZinnia);
+  if (!is_zinnia) return;
+  for (u32 file : kThrowCameraFiles) {
+    core::Archive::ReplaceFile(core::ArchiveId::kMoveEffectModel, file,
+                               kZinniaThrowCameraFile);
+  }
+#endif
+}
+
+void TrainerModelExtension::EndPlayerEntry() {
+  if (!is_player_entry_) return;
+  is_player_entry_ = false;
+  for (u32 file : kThrowCameraFiles) {
+    core::Archive::RemoveReplacement(core::ArchiveId::kMoveEffectModel, file);
+  }
+}
+
+void TrainerModelExtension::ChangeTrainerMotionHook(uptr model, s32 motion) {
+  const auto& self = GetInstance();
+  // A trainer of the enemy has a motion already: without the throw of the
+  // player it keeps its pose, as in the game.
+  if (self.is_enabled &&
+      (motion != kPlayerThrowMotion || self.is_player_entry_)) {
+    motion = ChooseMotion(model, motion);
+  }
+  change_trainer_motion_hook(model, motion);
 }
 
 s32 TrainerModelExtension::GetTrainerClassModelHook(void* trainer_class) {

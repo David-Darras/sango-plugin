@@ -92,7 +92,9 @@ public:
    * order of TrainerModelId. 16 to 28: a model of X and Y, in the order of
    * XyTrainerModelId (it needs the files of sango-studio/trainer/xy_model). The change
    * applies at the next battle. The animations come from the model: a model
-   * that has no throwing motion shows the Pokémon without the throw.
+   * that has no throw of the player (Zinnia, for example) makes the throw of
+   * its introduction. For Zinnia, the camera of the throw is also the camera of
+   * this introduction.
    */
   u8 player_model = 1 + static_cast<u8>(TrainerModelId::kCount) +
                     static_cast<u8>(XyTrainerModelId::kLysandre);
@@ -167,6 +169,12 @@ private:
   static s32 GetTrainerClassModelHook(void* trainer_class);
   static s32 GetTrainerClassModelEntranceHook(void* trainer_class);
   static bool StartSideEntryHook(uptr scene, bool is_player, bool is_fade);
+  static void ChangeTrainerMotionHook(uptr model, s32 motion);
+
+  // The start and the end of the step that shows the trainer of the player and
+  // the throw of the first Poké Ball.
+  void BeginPlayerEntry();
+  void EndPlayerEntry();
 
   // Plays the introduction of the model of X and Y for the player, before
   // the player throws the Poké Ball.
@@ -219,5 +227,7 @@ private:
   /// The files of the places of May and Brendan before the change.
   TrainerModelFiles player_original_[2] = {};
   bool is_player_changed_ = false;
+  /// true between BeginPlayerEntry() and EndPlayerEntry().
+  bool is_player_entry_ = false;
 };
 } // namespace battle

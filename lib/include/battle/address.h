@@ -112,6 +112,9 @@ constexpr uptr kAddTrainerModelToScene = GAME_ADDRESS(0, 0x0074E05C);
 /// true to keep the resources). ORAS only.
 constexpr uptr kStartSequence = GAME_ADDRESS(0, 0x007510A8);
 constexpr uptr kIsSequenceFinished = GAME_ADDRESS(0, 0x00750954);
+/// The function of a trainer model that starts one of its motions (the model,
+/// the number of the motion). It is in the main code. ORAS only.
+constexpr uptr kChangeTrainerMotion = GAME_ADDRESS(0, 0x004559B4);
 constexpr uptr kLoadEffect = GAME_ADDRESS(0, 0x0076728C);
 
 constexpr uptr kGetHpGaugePane = GAME_ADDRESS(0x0048D760, 0x004BCD08);
