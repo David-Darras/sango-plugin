@@ -150,6 +150,13 @@ private:
   static u32 ReadNextHook(u32* archive, u32 size, void* buffer);
   static u32 GetFileSizeHook2(u32* archive, u32 file_id);
   static void GetInfoHook(u32* archive, u32 file_id, u32* info);
+public:
+  /// GetInfoHook() with the object and the code of the caller: the Pokedex
+  /// takes its icons from one block, and needs another answer. Only the entry
+  /// of the hook calls it.
+  static void GetInfoOfCaller(u32* archive, u32 file_id, u32* info,
+                              uptr caller_object, const u32* caller_code);
+private:
   static void ReadHook(u32* archive, u32 offset, u32 size,
                                 void* buffer, u32* read);
   static u32 LoadDataHook2(u32* archive, u32 file_id, void* buffer);

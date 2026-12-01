@@ -61,6 +61,20 @@ static bool FileStartAsyncReadHook(void* file, void* heap, const c16* filename,
 namespace {
 } // namespace
 
+// The entry of the hook of kArchiveGetInfo: it adds the object of the caller
+// (the register r4) to the arguments. The place of the call stays in lr.
+extern "C" __attribute__((used, noinline)) void SangoArchiveGetInfo(
+    u32* archive, u32 file_id, u32* info, uptr caller_object) {
+  Archive::GetInfoOfCaller(
+      archive, file_id, info, caller_object,
+      static_cast<const u32*>(__builtin_return_address(0)));
+}
+
+__attribute__((naked)) static void GetInfoEntry(u32*, u32, u32*) {
+  asm volatile("mov r3, r4\n"
+               "b SangoArchiveGetInfo\n");
+}
+
 void Archive::Initialize() {
   read_file_async_hook.Install(sys::address::kArchiveReadFileAsync,
                                ReadFileAsync);
@@ -78,7 +92,7 @@ void Archive::Initialize() {
   file_async_read_hook.Install(sys::address::kFileStartAsyncRead,
                                FileStartAsyncReadHook);
   if (sys::address::kArchiveGetInfo) {
-    get_info_hook.Install(sys::address::kArchiveGetInfo, GetInfoHook);
+    get_info_hook.Install(sys::address::kArchiveGetInfo, GetInfoEntry);
     read_hook.Install(sys::address::kArchiveRead, ReadHook);
   }
   if (sys::address::kArchiveSeek && sys::address::kArchiveReadNext) {
@@ -1002,6 +1016,62 @@ void Archive::GetInfoHook(u32* archive, u32 file_id, u32* info) {
     return;
   }
   get_info_hook(archive, file_id, info);
+}
+
+// The Pokedex of ORAS reads all the icons of the species in one block. Then it
+// takes each icon in this block, at the place that the archive gives for the
+// file, counted from the place of the first file. A replaced file has no place
+// in the block. The Pokedex asks from its own code, which these instructions
+// after the call show. ORAS only.
+//
+// The two requests for the first and the last file of the block.
+static bool IsPokedexBlockRequest(const u32* code) {
+  return (code[0] == 0xE5940014 && code[1] == 0xE5941020) ||
+         (code[0] == 0xE59D101C && code[1] == 0xE59D2014);
+}
+
+// The request for one icon of the block: `ldr rX, [r4, #0x18]!`, then
+// `ldr r0, [sp, #...]`.
+static bool IsPokedexIconRequest(const u32* code) {
+  return (code[0] & 0xFFFF0FFF) == 0xE5B40018 &&
+         (code[1] & 0xFFFFF000) == 0xE59D0000;
+}
+
+// The object of the block (the register r4 of the caller): the address of the
+// block, and the place of its first file in the archive.
+static constexpr u32 kPokedexBlockOffset = 0x18;
+static constexpr u32 kPokedexBlockPlaceOffset = 0x2C;
+// The largest replaced icon (a file of the game has less than 1 KB).
+static constexpr u32 kPokedexIconSize = 0x2000;
+
+void Archive::GetInfoOfCaller(u32* archive, u32 file_id, u32* info,
+                              uptr caller_object, const u32* caller_code) {
+  const bool is_icon =
+      info != nullptr && IsArchive(archive, ArchiveId::kPokemonIcon);
+  if (is_icon && IsPokedexBlockRequest(caller_code)) {
+    // The size of the block comes from the places of the game.
+    get_info_hook(archive, file_id, info);
+    return;
+  }
+  GetInfoHook(archive, file_id, info);
+  if (!is_icon || !IsPokedexIconRequest(caller_code) ||
+      (info[2] & kStudioMask) != kIconToken) {
+    return;
+  }
+  // The plugin reads the replaced icon and gives it as a place counted from the
+  // block. The Pokedex uses the picture before it asks for the next one.
+  static u32 icon[kPokedexIconSize / sizeof(u32)];
+  const u32 id = info[2] & ~kStudioMask;
+  const u32 block = READ32(caller_object + kPokedexBlockOffset);
+  const u32 block_place = READ32(caller_object + kPokedexBlockPlaceOffset);
+  // Without the file: the first picture of the block.
+  info[2] = block_place;
+  for (OverrideSet& set : override_sets) {
+    if (set.token != kIconToken || info[0] > sizeof(icon)) continue;
+    ServeFile(set, id, icon, info[0]);
+    info[2] = block_place + (reinterpret_cast<uptr>(icon) - block);
+    return;
+  }
 }
 
 void Archive::SeekHook(u32* archive, u32 file_id, u32 offset) {
