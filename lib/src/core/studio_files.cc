@@ -35,6 +35,7 @@
 #include "core/patch/studio_fonts.h"
 #include "core/problems.h"
 #include "pokemon/edit_pokemon.h"
+#include "pokemon/native/loaded_tables.h"
 #include "pokemon/native/move_data.h"
 #include "pokemon/native/movepool.h"
 #include "pokemon/native/species_data.h"
@@ -192,6 +193,7 @@ void StudioFiles::Update() {
     Archive::ReloadSdLists();
     // The game keeps some files in memory: it must read them again.
     pokemon::Movepool::ForgetLoaded();
+    pokemon::LoadedTables::Forget();
     pokemon::SpeciesPacks::ReloadIcons();
     ui::NameList::ForgetNames();
     StudioFeatures::Apply();

@@ -155,6 +155,14 @@ constexpr uptr kMovepool = GAME_ADDRESS(0, 0x08029330);
 constexpr uptr kMovepoolPointer = GAME_ADDRESS(0, 0x00617A28);
 /// The pointer to the learnsets that the game keeps after a load.
 constexpr uptr kMovepoolCachePointer = GAME_ADDRESS(0, 0x00617A34);
+/// The pointers to the experience table and the evolution table that the game
+/// loaded, and to the tables that it keeps after a load (the same for the Mega
+/// Evolution table that it loaded). ORAS only.
+constexpr uptr kExperienceTablePointer = GAME_ADDRESS(0, 0x00617A20);
+constexpr uptr kExperienceTableCachePointer = GAME_ADDRESS(0, 0x00617A24);
+constexpr uptr kEvolutionTablePointer = GAME_ADDRESS(0, 0x00617A38);
+constexpr uptr kEvolutionTableCachePointer = GAME_ADDRESS(0, 0x00617A3C);
+constexpr uptr kMegaEvolutionTablePointer = GAME_ADDRESS(0, 0x00617A44);
 constexpr uptr kItemEvTotalLimitCheck = GAME_ADDRESS(0x0044A600, 0x0047888C);
 constexpr uptr kItemEvTotalLimitCheck2 = GAME_ADDRESS(0x0044A664, 0x004788F0);
 constexpr uptr kItemEvTotalLimitClamp = GAME_ADDRESS(0x0044A670, 0x004788FC);
