@@ -28,6 +28,7 @@
 #include "pokemon/native/core_data.h"
 #include "pokemon/native/data_accessor.h"
 #include "pokemon/native/utils.h"
+#include "pokemon/patch/studio_formulas.h"
 #include "savedata/native/bag_manager.h"
 #include "savedata/native/battle_box.h"
 #include "savedata/native/berry_tree_manager.h"
@@ -72,6 +73,41 @@ static struct {
   pokemon::CoreData backup_core_data;
   pokemon::CoreData* core_data;
 } ctx;
+
+// The natures of the menu: the ones of the game, then the new ones of Sango
+// Studio, in UTF-8.
+static const c8** NatureMenu() {
+  constexpr u32 kGame = pokemon::StudioFormulas::kGameNatures;
+  constexpr u32 kMost = pokemon::StudioFormulas::kMaxNatures;
+  constexpr u32 kBytes = 64;
+  static c8 added[kMost - kGame][kBytes];
+  static const c8* list[kMost];
+  for (u32 nature = 0; nature < kMost; nature++) {
+    if (nature < kGame) {
+      list[nature] = kNatureNames[nature];
+      continue;
+    }
+    const c16* name = pokemon::StudioFormulas::NewNatureName(nature);
+    c8* out = added[nature - kGame];
+    u32 at = 0;
+    for (u32 i = 0; name[i] != 0 && at + 4 < kBytes; i++) {
+      const u32 c = name[i];
+      if (c < 0x80) {
+        out[at++] = static_cast<c8>(c);
+      } else if (c < 0x800) {
+        out[at++] = static_cast<c8>(0xC0 | (c >> 6));
+        out[at++] = static_cast<c8>(0x80 | (c & 0x3F));
+      } else {
+        out[at++] = static_cast<c8>(0xE0 | (c >> 12));
+        out[at++] = static_cast<c8>(0x80 | ((c >> 6) & 0x3F));
+        out[at++] = static_cast<c8>(0x80 | (c & 0x3F));
+      }
+    }
+    out[at] = 0;
+    list[nature] = out;
+  }
+  return list;
+}
 
 // Returns the species of a Pokemon of the save data. The function decrypts
 // a copy: the data does not change.
@@ -312,7 +348,7 @@ void LoadSaveDataPokemonPage(MainApplication& app, void* args) {
      .Add("Gender", &pkm->event_gender_form_flags, 1, 2)
      .WithArray(kGenderNames, SIZE(kGenderNames))
      .Add("Nature", pkm->nature)
-     .WithArray(kNatureNames, SIZE(kNatureNames))
+     .WithArray(NatureMenu(), pokemon::StudioFormulas::NatureCount())
      .AddAbility("Ability", pkm->ability)
      .WithSuggestions(SuggestAbilities)
      .AddItem("Held Item", pkm->item)

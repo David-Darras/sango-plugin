@@ -23,6 +23,7 @@
  */
 
 #include "ui/patch/app_status.h"
+#include "pokemon/patch/studio_formulas.h"
 #include "pokemon/edit_pokemon.h"
 #include "savedata/native/pokemon_team.h"
 
@@ -343,7 +344,7 @@ static Pane pane_nature_form
        auto& ctx = AppStatus::GetInstance();
        if (ctx.item_page_ ==
            AppStatus::ItemPage::kNature) {
-         PREV(core.nature, value, static_cast<u8>(Nature::kCount));
+         PREV(core.nature, value, static_cast<u8>(pokemon::StudioFormulas::NatureCount()));
        } else if (
          ctx.item_page_ == AppStatus::ItemPage::kForm) {
          PREV(core.form, value,
@@ -354,7 +355,7 @@ static Pane pane_nature_form
        auto& ctx = AppStatus::GetInstance();
        if (ctx.item_page_ ==
            AppStatus::ItemPage::kNature) {
-         NEXT(core.nature, value, static_cast<u8>(Nature::kCount));
+         NEXT(core.nature, value, static_cast<u8>(pokemon::StudioFormulas::NatureCount()));
        } else if (
          ctx.item_page_ == AppStatus::ItemPage::kForm) {
          NEXT(core.form, value,

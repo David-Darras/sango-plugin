@@ -136,6 +136,7 @@ core::Hook<u16(u8, u16, u16, u16, u32)> special_attack_hook;
 core::Hook<u16(u8, u16, u16, u16, u32)> special_defense_hook;
 core::Hook<u16(u8, u16, u16, u16, u32)> speed_hook;
 core::Hook<u16(u16, u16, u32)> corrected_hook;
+core::Hook<s32(u32, u32)> transform_hook;
 
 /// Gives the table of the natures its first values: the natures of the game, then 100 %.
 void ResetNatures() {
@@ -374,6 +375,18 @@ void LoadNatures() {
   natures_loaded = lines != 0;
 }
 
+// The colour of a statistic on the screens of the game: 1 when the nature raises it, -1 when it lowers it.
+// The table of the game has no entry for a new nature.
+s32 TransformHook(u32 nature, u32 power) {
+  const bool known = natures_loaded && nature < StudioFormulas::kMaxNatures && nature_has_line[nature];
+  if (!known || power < 1 || power > 5) {
+    if (nature >= StudioFormulas::kGameNatures) return 0;
+    return transform_hook(nature, power);
+  }
+  const s32 change = nature_change[nature][power - 1];
+  return change > 0 ? 1 : (change < 0 ? -1 : 0);
+}
+
 } // namespace
 
 void StudioFormulas::Initialize() {
@@ -385,6 +398,7 @@ void StudioFormulas::Initialize() {
   special_defense_hook.Install(address::kCalcSpecialDefense, SpecialDefenseHook);
   speed_hook.Install(address::kCalcSpeed, SpeedHook);
   corrected_hook.Install(address::kCalcNatureCorrection, CorrectedHook);
+  transform_hook.Install(address::kNaturePowerTransform, TransformHook);
 }
 
 void StudioFormulas::LoadAll() {
@@ -424,11 +438,14 @@ bool StudioFormulas::PatchNatureName(u32 nature, String* output) {
 }
 
 bool StudioFormulas::PatchNatureTrainerMemo(u32 nature, String* output) {
-  if (!natures_loaded || nature >= kMaxNatures) return false;
+  if (nature >= kMaxNatures) return false;
   const u32 index = nature;
-  if (!nature_has_line[index]) return false;
-  // A nature of the game without a custom name and default blue color keeps its text of the game.
-  if (nature < kGameNatures && nature_names[index][0] == 0 && nature_color[index] == 2) return false;
+  // A nature of the game without a change, or without a custom name and with the default blue color, keeps
+  // its text of the game. A new nature has no text in the game: it always gets one here.
+  if (nature < kGameNatures &&
+      (!natures_loaded || !nature_has_line[index] || (nature_names[index][0] == 0 && nature_color[index] == 2))) {
+    return false;
+  }
 
   const sys::Language lang = sys::Core::GetInstance().GetLanguage();
   const c16* name_ptr = nature_names[index];
@@ -511,6 +528,23 @@ bool StudioFormulas::PatchNatureTrainerMemo(u32 nature, String* output) {
 void StudioFormulas::Apply(const c8* path) {
   if (std::strcmp(path, kFormulasFile) == 0) LoadFormulas();
   if (std::strcmp(path, kNaturesFile) == 0) LoadNatures();
+}
+
+u32 StudioFormulas::NatureCount() {
+  u32 count = kGameNatures;
+  if (natures_loaded) {
+    for (u32 nature = kGameNatures; nature < kMaxNatures; nature++) {
+      if (nature_has_line[nature]) count = nature + 1;
+    }
+  }
+  return count;
+}
+
+const c16* StudioFormulas::NewNatureName(u32 nature) {
+  if (!natures_loaded || nature >= kMaxNatures || nature_names[nature][0] == 0) {
+    return u"New nature";
+  }
+  return nature_names[nature];
 }
 
 s32 StudioFormulas::NatureChange(u32 nature, Stat stat) {

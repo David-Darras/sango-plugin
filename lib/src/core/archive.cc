@@ -497,6 +497,27 @@ static OverrideSet* FindSet(const u32* archive, u32 file_id) {
   return first;
 }
 
+// The number of experience tables that the archive of the game has.
+static constexpr u32 kGameGrowthFiles = 8;
+
+// A new leveling rate has its experience table only on the SD card. Without it (removed, or not written yet),
+// the game stops: it asks its archive for a file that is not there. Such a rate takes the table of the first
+// rate.
+static u32 RateWithTable(const u32* archive, u32 file_id) {
+  if (file_id < kGameGrowthFiles ||
+      !Archive::IsArchive(archive, ArchiveId::kGrowthTable)) {
+    return file_id;
+  }
+  OverrideSet* set = FindSet(archive, file_id);
+  if (set != nullptr && OverrideSize(*set, file_id) != 0) return file_id;
+  static bool told = false;
+  if (!told) {
+    told = true;
+    core::Problems::Add(u"studio: a leveling rate has no table, the first one is used");
+  }
+  return 0;
+}
+
 // The set of a fake offset that has its token in the four high bits. A set with
 // a small token (below 0x40000000) is never found here: a real offset of a large
 // archive can have the same bits. The models of the species go up to 1 GB, so
@@ -933,6 +954,7 @@ u32 Archive::GetFileSizeHook(u32* archive, u32 file_id) {
   TraceText(archive, file_id);
   file_id = RemapItemFile(archive, file_id);
   file_id = ReplacedStreamFile(archive, file_id);
+  file_id = RateWithTable(archive, file_id);
   if (IsArchive(archive, ArchiveId::kBattleMoveChoreography)) {
     const u32 patched = battle::MoveChoreographies::PatchedSize(archive, file_id);
     if (patched) return patched;
@@ -951,6 +973,7 @@ u32 Archive::GetFileSizeHook2(u32* archive, u32 file_id) {
   TraceText(archive, file_id);
   file_id = RemapItemFile(archive, file_id);
   file_id = ReplacedStreamFile(archive, file_id);
+  file_id = RateWithTable(archive, file_id);
   if (IsArchive(archive, ArchiveId::kBattleMoveChoreography)) {
     const u32 patched = battle::MoveChoreographies::PatchedSize(archive, file_id);
     if (patched) return patched;
@@ -969,6 +992,7 @@ void Archive::GetInfoHook(u32* archive, u32 file_id, u32* info) {
   TraceText(archive, file_id);
   file_id = RemapItemFile(archive, file_id);
   file_id = ReplacedStreamFile(archive, file_id);
+  file_id = RateWithTable(archive, file_id);
   OverrideSet* set = FindSet(archive, file_id);
   const u32 replaced = info != nullptr ? ReplacedSize(set, file_id) : 0;
   if (replaced) {
@@ -1072,6 +1096,7 @@ u32 Archive::LoadDataHook2(u32* archive, u32 file_id, void* buffer) {
   TraceText(archive, file_id);
   file_id = RemapItemFile(archive, file_id);
   file_id = ReplacedStreamFile(archive, file_id);
+  file_id = RateWithTable(archive, file_id);
   if (IsArchive(archive, ArchiveId::kBattleMoveChoreography)) {
     u32 patched = 0;
     if (battle::MoveChoreographies::Serve(archive, file_id, buffer, &patched)) {

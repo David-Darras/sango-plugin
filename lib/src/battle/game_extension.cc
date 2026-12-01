@@ -72,14 +72,13 @@ constexpr u32 kMoveDescriptionFile = 16;
 constexpr u32 kAbilityDescriptionFile = 36;
 constexpr u32 kAbilityNameFile = 37;
 constexpr u32 kTypeNameFile = 18;
-// The text file of the names of the natures (ORAS). Sango Studio gives new names to the natures, and names to the new natures (25 to 31).
-#ifdef GAME_ORAS
-constexpr u32 kNatureNameFile = 51;
-constexpr u32 kTrainerMemoFile = 28;
-#else
-constexpr u32 kNatureNameFile = 0xFFFFFFFFu;
-constexpr u32 kTrainerMemoFile = 0xFFFFFFFFu;
-#endif
+// The text file of the names of the natures, and the one of the trainer memo of the summary screen. Sango
+// Studio gives new names to the natures, and names to the new natures (25 to 31). The story texts use the
+// same file numbers: the number of lines tells the files apart.
+constexpr u32 kNatureNameFile = GAME_ADDRESS(47, 51);
+constexpr u32 kTrainerMemoFile = GAME_ADDRESS(27, 28);
+constexpr u32 kNatureNameLines = 26;
+constexpr u32 kTrainerMemoLines = 90;
 constexpr u32 kGameTypeCount = 18;
 constexpr u32 kItemNameFile1 = 113;
 constexpr u32 kItemNameFile2 = 116;
@@ -501,16 +500,21 @@ uptr GameExtension::GetBattleMoveHandlerHook(Pokemon* pkm, MoveId move,
 }
 
 namespace {
-INLINE bool IsNatureFile(const Message* msg) {
-  if (msg->file_id == kNatureNameFile) return true;
-  if (msg->data_header != nullptr) {
-    const u16 count = msg->data_header->num_strings;
-    if ((count == 26 || count == pokemon::StudioFormulas::kGameNatures) &&
-        msg->data_header->max_lang_block_size < 1000) {
-      return true;
-    }
+INLINE bool IsTextFile(const Message* msg, u32 file, u32 lines) {
+  return msg->file_id == file && msg->data_header != nullptr &&
+         msg->data_header->num_strings == lines;
+}
+
+// True when the caller is the code of the summary screen that asks for the sentence of the nature: the number
+// of the line is then the number of the nature. The test reads the four instructions before the call, the
+// same in the two games. The address of this code changes with the place of its module.
+bool IsNatureMemoCall(const void* return_address) {
+  static const u32 kCode[] = {0xE5943010, 0xE1A01000, 0xE1A02006, 0xE1A00003};
+  const u32* code = static_cast<const u32*>(return_address) - (SIZE(kCode) + 1);
+  for (u32 i = 0; i < SIZE(kCode); i++) {
+    if (code[i] != kCode[i]) return false;
   }
-  return false;
+  return true;
 }
 
 INLINE bool IsTypeFile(const Message* msg) {
@@ -525,14 +529,24 @@ INLINE bool IsTypeFile(const Message* msg) {
 
 void GameExtension::MessageGetStringHook(Message* self, u32 str_id,
                                          String* output) {
-  // Trainer memo in Pokemon summary: "Jolly nature." -> replaces with custom nature name.
-  if (self->file_id == kTrainerMemoFile && str_id < pokemon::StudioFormulas::kGameNatures &&
-      pokemon::StudioFormulas::PatchNatureTrainerMemo(str_id, output)) {
-    core::TextEditor::OnString(self, str_id, output);
-    return;
+  // Trainer memo in Pokemon summary: "Jolly nature." -> replaces with custom nature name. The first lines of
+  // the file are the sentences of the 25 natures of the game. Other sentences come after them: a new nature
+  // has its sentence from the plugin.
+  if (IsTextFile(self, kTrainerMemoFile, kTrainerMemoLines)) {
+    const bool is_game = str_id < pokemon::StudioFormulas::kGameNatures;
+    const bool is_new = !is_game && IsNatureMemoCall(__builtin_return_address(0));
+    if ((is_game || is_new) &&
+        pokemon::StudioFormulas::PatchNatureTrainerMemo(str_id, output)) {
+      core::TextEditor::OnString(self, str_id, output);
+      return;
+    }
+    if (is_new) {
+      output->Set(u"");
+      return;
+    }
   }
   // A nature has the name of natures.csv of Sango Studio, when the file has one.
-  if (IsNatureFile(self) &&
+  if (IsTextFile(self, kNatureNameFile, kNatureNameLines) &&
       pokemon::StudioFormulas::PatchNatureName(str_id, output)) {
     core::TextEditor::OnString(self, str_id, output);
     return;

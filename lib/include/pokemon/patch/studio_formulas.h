@@ -105,9 +105,17 @@ public:
   /// file has no name for it: the caller keeps the text of the game.
   static bool PatchNatureName(u32 nature, String* output);
 
-  /// Formats the Trainer Memo string (file 28) for the given nature (0 to 24).
-  /// Returns false when the nature was not renamed: the game keeps its vanilla sentence.
+  /// Formats the sentence of the Trainer Memo for a nature. Returns false for a nature of the game that was
+  /// not renamed (the game keeps its own sentence) and for a number that is too big. A new nature always
+  /// gets a sentence.
   static bool PatchNatureTrainerMemo(u32 nature, String* output);
+
+  /// The number of natures that the menus offer: the ones of the game, then the new ones of natures.csv.
+  static u32 NatureCount();
+
+  /// The name of a new nature (from kGameNatures on) in the language of the game, "New nature" when the file
+  /// gives none. The text stays at the same place.
+  static const c16* NewNatureName(u32 nature);
 
   /// The change of a statistic that a nature gives, in percent (0 when the nature does not change it).
   static s32 NatureChange(u32 nature, Stat stat);

@@ -145,6 +145,15 @@ void RefreshParty(SpeciesId species, FormId form) {
     if (is_match) pokemon->UpdateRuntimeData();
   }
 }
+
+/// The party calculates its statistics again: a nature or a formula of the
+/// statistics can have changed.
+void RefreshWholeParty() {
+  auto& party = savedata::PokemonTeam::GetInstance();
+  for (u32 i = 0; i < party.count && i < savedata::PokemonTeam::kMaxSlots; i++) {
+    if (party.pokemons[i] != nullptr) party.pokemons[i]->UpdateRuntimeData();
+  }
+}
 #endif
 
 } // namespace
@@ -207,6 +216,10 @@ void StudioFiles::Update() {
     core::StudioFonts::LoadAll();
   }
   LoadAll();
+#ifdef GAME_ORAS
+  // After the files: the natures and the formulas are the new ones.
+  RefreshWholeParty();
+#endif
 }
 
 void StudioFiles::LoadAll() {

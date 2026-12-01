@@ -37,6 +37,7 @@
 #include "pokemon/edit_pokemon.h"
 #include "savedata/native/pokemon_team.h"
 #include "system/native/file.h"
+#include "pokemon/patch/studio_formulas.h"
 
 namespace battle {
 
@@ -48,7 +49,6 @@ constexpr u32 kPokemonSize = 56;
 constexpr u32 kNicknameAt = 30;
 constexpr u32 kNicknameLetters = 12;
 constexpr u8 kUnchanged = 255;
-constexpr u32 kNatureCount = 25;
 
 /// The effects of the start of the battle that wait for the first Pokémon.
 struct StartEffects {
@@ -142,7 +142,8 @@ void StudioTrainers::Apply(Config& config, TrainerId trainer) {
   for (u32 i = 0; i < count; i++) {
     const u8* record = file + kHeaderSize + kPokemonSize * i;
     pokemon::CoreData& pkm = edit[i];
-    if (record[0] != kUnchanged && record[0] < kNatureCount) {
+    if (record[0] != kUnchanged &&
+        record[0] < pokemon::StudioFormulas::NatureCount()) {
       pkm.nature = static_cast<Nature>(record[0]);
     }
     if (record[1] != 0) pkm.SetShiny(true);
