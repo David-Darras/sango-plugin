@@ -58,6 +58,27 @@ struct MoveData {
   }
 #endif
 
+  /// Forgets the move data that the game keeps: the next request of a move
+  /// loads its data again. Call it after a change of the data. ORAS only: the
+  /// other games do nothing.
+  STATIC_INLINE void ForgetLoaded() {
+    if (address::kMoveDataCache == 0) return;
+    // The buffer of the last move, and each place of the cache, keep the id of
+    // their move at offset 4. An id that no move has forces a new load.
+    constexpr u16 kNoMove = 0xFFFF;
+    const uptr last = READ32(address::kMoveDataCache + 4);
+    if (last != 0) WRITE16(last + 4, kNoMove);
+    // The cache has a list of places (offset 4) and their number (offset 8).
+    const uptr cache = READ32(address::kMoveDataCache + 8);
+    if (cache == 0) return;
+    const uptr* places = reinterpret_cast<const uptr*>(READ32(cache + 4));
+    const u32 number = READ8(cache + 8);
+    if (places == nullptr) return;
+    for (u32 i = 0; i < number; i++) {
+      if (places[i] != 0) WRITE16(places[i] + 4, kNoMove);
+    }
+  }
+
   TypeId type; ///< The type.
   MoveCategory category; ///< What the move does: damage, status, stat change...
   DamageCategory damage_category; ///< Status, physical or special.

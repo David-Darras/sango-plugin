@@ -35,6 +35,7 @@
 #include "core/patch/studio_fonts.h"
 #include "core/problems.h"
 #include "pokemon/edit_pokemon.h"
+#include "pokemon/native/move_data.h"
 #include "pokemon/native/movepool.h"
 #include "pokemon/native/species_data.h"
 #include "pokemon/patch/studio_formulas.h"
@@ -218,6 +219,8 @@ void StudioFiles::Update() {
     core::StudioFonts::LoadAll();
   }
   LoadAll();
+  // After the files: the game takes the new data at its next request of a move.
+  pokemon::MoveData::ForgetLoaded();
 #ifdef GAME_ORAS
   // After the files: the natures and the formulas are the new ones.
   RefreshWholeParty();

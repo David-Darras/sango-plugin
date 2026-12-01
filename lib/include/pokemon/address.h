@@ -71,6 +71,9 @@ constexpr uptr kLoadMoveData = GAME_ADDRESS(0x00175130, 0x00175FB4);
 /// The description function is at 0x003B79D8.
 constexpr uptr kItemDataGetName = GAME_ADDRESS(0x003A0CAC, 0x003B7A64);
 constexpr uptr kMoveDataTable = GAME_ADDRESS(0x005E8EB0, 0x0062B3A0);
+/// The move data that the game keeps: a pointer to the buffer of the last move
+/// (offset 4) and a pointer to the cache (offset 8). XY: not known.
+constexpr uptr kMoveDataCache = GAME_ADDRESS(0, 0x00617A6C);
 /// XY: not verified (2 calls).
 constexpr uptr kCreatePokemon = GAME_ADDRESS(0x004424C4, 0x0046FE44);
 constexpr uptr kAddPokemonToTeam = GAME_ADDRESS(0x0039FA78, 0x003B6754);
