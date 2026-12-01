@@ -34,6 +34,7 @@
 #include "core/patch/studio_fonts.h"
 #include "core/problems.h"
 #include "pokemon/edit_pokemon.h"
+#include "pokemon/native/movepool.h"
 #include "pokemon/native/species_data.h"
 #include "pokemon/patch/studio_formulas.h"
 #include "pokemon/patch/species_editor.h"
@@ -176,6 +177,8 @@ void StudioFiles::Update() {
   if (listed && counter != self.list_counter_) {
     self.list_counter_ = counter;
     Archive::ReloadSdLists();
+    // The game keeps some files in memory: it must read them again.
+    pokemon::Movepool::ForgetLoaded();
   }
   // The data of the species is ready in the overworld or in a battle.
   if (!pokemon::SpeciesChanges::IsReady()) return;
