@@ -47,6 +47,8 @@ core::Hook<u32(u32*, u32, void*)> load_data2_hook;
 core::Hook<u32(u32*, u32)> get_file_size2_hook;
 core::Hook<void(u32*, u32, u32*)> get_info_hook;
 core::Hook<void(u32*, u32, u32, void*, u32*)> read_hook;
+core::Hook<void(u32*, u32, u32)> seek_hook;
+core::Hook<u32(u32*, u32, void*)> read_next_hook;
 core::Hook<bool(void*, void*, const c16*, u32, u32, u32, void*, u32, void*, void*)>
     file_async_read_hook;
 } // namespace
@@ -78,6 +80,10 @@ void Archive::Initialize() {
   if (sys::address::kArchiveGetInfo) {
     get_info_hook.Install(sys::address::kArchiveGetInfo, GetInfoHook);
     read_hook.Install(sys::address::kArchiveRead, ReadHook);
+  }
+  if (sys::address::kArchiveSeek && sys::address::kArchiveReadNext) {
+    seek_hook.Install(sys::address::kArchiveSeek, SeekHook);
+    read_next_hook.Install(sys::address::kArchiveReadNext, ReadNextHook);
   }
 }
 
@@ -505,48 +511,54 @@ static OverrideSet* FindSetByToken(u32 offset) {
   return nullptr;
 }
 
-// The threads of the game ask for files at the same time on a console. The
-// index of a set must be read by one thread, and the other threads must wait
-// for the end of the read: a thread that sees an index that is not read yet
-// thinks that the file is not on the SD card, and the game reads its own
-// archive at an offset that does not exist.
+// The threads of the game ask for files at the same time on a console, and the
+// lists of the sets are read again while the game runs (see
+// Archive::ReloadSdLists). One lock protects the lists and the table of the
+// models: a thread that sees a list that is not read completely thinks that a
+// file is not on the SD card, or takes a wrong size.
 static LightLock override_index_lock = 1;
 
+// Reads the list of a set, once. The caller holds the lock.
 static void LoadOverrideIndex(OverrideSet& set) {
-  if (__atomic_load_n(&set.loaded, __ATOMIC_ACQUIRE)) return;
-  LightLock_Lock(&override_index_lock);
-  if (!set.loaded) {
-    // Try once: with no index file, the game calls this for each file it
-    // reads, and a new try on the SD card each time makes the game freeze.
-    sys::File file;
-    if (OpenSd(&file, set.index_path)) {
-      u32 count = 0;
-      file.Read(&count, 4);
-      if (count > set.capacity) count = set.capacity;
-      file.Read(set.entries, count * sizeof(OverrideEntry));
-      file.Close();
-      set.count = count;
-    }
-    __atomic_store_n(&set.loaded, true, __ATOMIC_RELEASE);
-  }
-  LightLock_Unlock(&override_index_lock);
+  if (set.loaded) return;
+  // Try once: with no index file, the game calls this for each file it
+  // reads, and a new try on the SD card each time makes the game freeze.
+  set.loaded = true;
+  set.count = 0;
+  sys::File file;
+  if (!OpenSd(&file, set.index_path)) return;
+  u32 count = 0;
+  if (file.Read(&count, 4) != 4) count = 0;
+  if (count > set.capacity) count = set.capacity;
+  const s32 read = file.Read(set.entries, count * sizeof(OverrideEntry));
+  file.Close();
+  // A list that the computer writes at this moment can be shorter than it says.
+  const u32 complete =
+      read > 0 ? static_cast<u32>(read) / sizeof(OverrideEntry) : 0;
+  set.count = complete < count ? complete : count;
 }
 
 // Returns the size of the file of the SD card, or 0 when it is not there.
 static u32 OverrideSize(OverrideSet& set, u32 file_id) {
+  LightLock_Lock(&override_index_lock);
   LoadOverrideIndex(set);
+  u32 size = 0;
   u32 low = 0;
   u32 high = set.count;
   while (low < high) {
     const u32 mid = low + (high - low) / 2;
-    if (set.entries[mid].file_id == file_id) return set.entries[mid].size;
+    if (set.entries[mid].file_id == file_id) {
+      size = set.entries[mid].size;
+      break;
+    }
     if (set.entries[mid].file_id < file_id) {
       low = mid + 1;
     } else {
       high = mid;
     }
   }
-  return 0;
+  LightLock_Unlock(&override_index_lock);
+  return size;
 }
 
 static u32 LzStoreSize(u32 raw) { return 4 + raw + (raw + 7) / 8; }
@@ -726,11 +738,100 @@ static void ServeFile(OverrideSet& set, u32 file_id, void* buffer, u32 size) {
   }
 }
 
+// Copies a part of a file of the SD card (a set with `whole_file`) to the
+// buffer.
+static void ServePart(OverrideSet& set, u32 file_id, u32 position, void* buffer,
+                      u32 size) {
+  if (set.archive == ArchiveId::kItemData) {
+    static u8 item[Archive::kItemDataFileSize];
+    ServeItemData(file_id, item, sizeof(item));
+    if (position < sizeof(item)) {
+      const u32 left = sizeof(item) - position;
+      std::memcpy(buffer, item + position, size < left ? size : left);
+    }
+    return;
+  }
+  // The list of this set is in memory: its files are only read at once.
+  if (set.token == kItemIconToken) {
+    if (position == 0) ServeItemIcon(file_id, buffer, size);
+    return;
+  }
+  c16 path[64];
+  if (set.token != kStudioToken) {
+    Utils::Format(path, set.file_format, file_id);
+  }
+  sys::File file;
+  if (!OpenSd(&file, set.token == kStudioToken ? kStudioPokedexPath : path)) {
+    return;
+  }
+  file.Read(buffer, size, position);
+  file.Close();
+}
+
+// The game reads some files piece by piece (the texts): it moves the reading
+// position of an archive to a place in a file, then reads the next bytes. A
+// file of the SD card has no place in the archive, so the plugin keeps the
+// position of the archive here.
+struct Cursor {
+  const u32* archive; ///< Null: a free place.
+  OverrideSet* set;
+  u32 file_id;
+  u32 position;
+};
+
+static constexpr u32 kMaxCursors = 16;
+static Cursor cursors[kMaxCursors];
+static u32 next_cursor = 0;
+static LightLock cursor_lock = 1;
+
+// The archive reads its own file again.
+static void DropCursor(const u32* archive) {
+  LightLock_Lock(&cursor_lock);
+  for (Cursor& cursor : cursors) {
+    if (cursor.archive == archive) cursor.archive = nullptr;
+  }
+  LightLock_Unlock(&cursor_lock);
+}
+
+// The next bytes of the archive come from a file of the SD card.
+static void SetCursor(const u32* archive, OverrideSet* set, u32 file_id,
+                      u32 position) {
+  LightLock_Lock(&cursor_lock);
+  Cursor* place = nullptr;
+  for (Cursor& cursor : cursors) {
+    if (cursor.archive == archive) place = &cursor;
+  }
+  for (u32 i = 0; place == nullptr && i < kMaxCursors; i++) {
+    if (cursors[i].archive == nullptr) place = &cursors[i];
+  }
+  // No free place: the oldest ones go first.
+  if (place == nullptr) place = &cursors[next_cursor++ % kMaxCursors];
+  *place = {archive, set, file_id, position};
+  LightLock_Unlock(&cursor_lock);
+}
+
+// Gives the position of the archive and moves it by `size` bytes. False when
+// the archive reads its own file.
+static bool TakeCursor(const u32* archive, u32 size, Cursor* out) {
+  bool found = false;
+  LightLock_Lock(&cursor_lock);
+  for (Cursor& cursor : cursors) {
+    if (cursor.archive != archive) continue;
+    *out = cursor;
+    cursor.position += size;
+    found = true;
+    break;
+  }
+  LightLock_Unlock(&cursor_lock);
+  return found;
+}
+
 static constexpr u32 kMaxRawSize = 0x4000;
 static u8 raw_table[kMaxRawSize];
 static u32 raw_size = 0;
 static bool raw_loaded = false;
 
+// The caller holds the lock of the lists.
 static void LoadRawTable() {
   if (raw_loaded) return;
   sys::File file;
@@ -746,16 +847,23 @@ static void LoadRawTable() {
 }
 
 static u32 RawSize() {
+  LightLock_Lock(&override_index_lock);
   LoadRawTable();
-  return raw_size;
+  const u32 size = raw_size;
+  LightLock_Unlock(&override_index_lock);
+  return size;
 }
 
 static bool ServeRaw(void* buffer, u32 size) {
+  LightLock_Lock(&override_index_lock);
   LoadRawTable();
-  if (raw_size == 0) return false;
-  if (size > raw_size) size = raw_size;
-  std::memcpy(buffer, raw_table, size);
-  return true;
+  const bool found = raw_size != 0;
+  if (found) {
+    if (size > raw_size) size = raw_size;
+    std::memcpy(buffer, raw_table, size);
+  }
+  LightLock_Unlock(&override_index_lock);
+  return found;
 }
 
 static bool ItemDataIsRegistered(u32 file_id);
@@ -872,6 +980,39 @@ void Archive::GetInfoHook(u32* archive, u32 file_id, u32* info) {
   get_info_hook(archive, file_id, info);
 }
 
+void Archive::SeekHook(u32* archive, u32 file_id, u32 offset) {
+  u32 id = RemapItemFile(archive, file_id);
+  id = ReplacedStreamFile(archive, id);
+  OverrideSet* set = FindSet(archive, id);
+  if (set != nullptr && set->whole_file && ReplacedSize(set, id) != 0) {
+    // The game must not move to this file in its own archive: there is no such
+    // place, and the game stops with an error.
+    Trace(set, 9, id, offset);
+    SetCursor(archive, set, id, offset);
+    return;
+  }
+  DropCursor(archive);
+  seek_hook(archive, file_id, offset);
+}
+
+u32 Archive::ReadNextHook(u32* archive, u32 size, void* buffer) {
+  // The function Read of the game moves in the archive, then calls this one:
+  // these bytes come from the archive, also when another thread reads a file of
+  // the SD card with the same archive.
+  const bool from_read = reinterpret_cast<uptr>(__builtin_return_address(0)) ==
+                         sys::address::kArchiveReadReturn;
+  Cursor cursor;
+  if (from_read || !TakeCursor(archive, size, &cursor)) {
+    return read_next_hook(archive, size, buffer);
+  }
+  const u32 length = OverrideSize(*cursor.set, cursor.file_id);
+  if (cursor.position >= length) return 0;
+  const u32 left = length - cursor.position;
+  if (size > left) size = left;
+  ServePart(*cursor.set, cursor.file_id, cursor.position, buffer, size);
+  return size;
+}
+
 void Archive::ReadHook(u32* archive, u32 offset, u32 size,
                                 void* buffer, u32* read) {
   if (offset >= 0x40000000) WriteTrace(37, offset, size);
@@ -882,6 +1023,7 @@ void Archive::ReadHook(u32* archive, u32 offset, u32 size,
     for (OverrideSet& studio : override_sets) {
       if (studio.token != kStudioToken) continue;
       ServeFile(studio, offset & ~kStudioMask, buffer, size);
+      SetCursor(archive, &studio, offset & ~kStudioMask, size);
       if (read != nullptr) *read = size;
       return;
     }
@@ -897,6 +1039,7 @@ void Archive::ReadHook(u32* archive, u32 offset, u32 size,
       if (!IsArchive(archive, small.archive)) continue;
       Trace(&small, 4, offset & ~kStudioMask, size);
       ServeFile(small, offset & ~kStudioMask, buffer, size);
+      SetCursor(archive, &small, offset & ~kStudioMask, size);
       if (read != nullptr) *read = size;
       return;
     }
@@ -904,12 +1047,14 @@ void Archive::ReadHook(u32* archive, u32 offset, u32 size,
   OverrideSet* set = FindSetByToken(offset);
   if (set != nullptr) {
     const u32 file_id = offset & kFileIdMask;
+    DropCursor(archive);
     if (set->archive == ArchiveId::kPokemonModel &&
         file_id == kSpeciesTableFile) {
       ServeRaw(buffer, size);
     } else if (set->whole_file) {
       Trace(set, 4, file_id, size);
       ServeFile(*set, file_id, buffer, size);
+      SetCursor(archive, set, file_id, size);
     } else {
       Trace(set, 6, file_id, size);
       ServeLz(*set, file_id, buffer, size);
@@ -917,6 +1062,8 @@ void Archive::ReadHook(u32* archive, u32 offset, u32 size,
     if (read != nullptr) *read = size;
     return;
   }
+  // The game reads its own archive: the position is the one of the game again.
+  DropCursor(archive);
   read_hook(archive, offset, size, buffer, read);
 }
 
@@ -1113,6 +1260,20 @@ bool Archive::RegisterItemIcon(u32 file_id, const c16* path) {
   set.entries[set.count].size = LzStoreSize(length);
   set.count++;
   return true;
+}
+
+void Archive::ReloadSdLists() {
+  LightLock_Lock(&override_index_lock);
+  for (OverrideSet& set : override_sets) {
+    // The lists that the plugin fills in memory have no index file.
+    if (set.index_path[0] == 0) continue;
+    // The next read of the archive reads the list again.
+    set.loaded = false;
+    set.count = 0;
+  }
+  raw_loaded = false;
+  raw_size = 0;
+  LightLock_Unlock(&override_index_lock);
 }
 
 void Archive::SetPokedexDataFile(u32 size) {

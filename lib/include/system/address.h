@@ -47,6 +47,13 @@ constexpr uptr kArchiveGetFileSize = GAME_ADDRESS(0x0011C708, 0x0011CA10);
 constexpr uptr kArchiveGetFileSize2 = GAME_ADDRESS(0, 0x00110E10);
 constexpr uptr kArchiveGetInfo = GAME_ADDRESS(0, 0x0012894C);
 constexpr uptr kArchiveRead = GAME_ADDRESS(0, 0x001288DC);
+/// Moves the reading position of an archive to a place in one of its files.
+constexpr uptr kArchiveSeek = GAME_ADDRESS(0, 0x001379E0);
+/// Reads the next bytes at the reading position of an archive. Its arguments
+/// are the archive, the size, then the buffer (as kArchiveRead after the offset).
+constexpr uptr kArchiveReadNext = GAME_ADDRESS(0, 0x001287EC);
+/// The place where the read of kArchiveRead comes back from kArchiveReadNext.
+constexpr uptr kArchiveReadReturn = GAME_ADDRESS(0, 0x00128938);
 /// Starts the read of a part of a file in a thread.
 constexpr uptr kFileStartAsyncRead = GAME_ADDRESS(0x00356D6C, 0x0036E920);
 constexpr uptr kArchiveLoadFile = GAME_ADDRESS(0x00128100, 0x00128B34);

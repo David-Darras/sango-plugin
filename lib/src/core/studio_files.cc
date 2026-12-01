@@ -153,27 +153,38 @@ void StudioFiles::Load() {
 #endif
 }
 
+bool StudioFiles::ReadCounter(u32* counter) {
+  sys::File file;
+  if (!OpenStudio(&file, kReloadPath)) return false;
+  u8 header[kHeaderSize];
+  const s32 read = file.Read(header, kHeaderSize);
+  file.Close();
+  if (read < static_cast<s32>(kHeaderSize)) return false;
+  u32 signature = 0;
+  std::memcpy(&signature, header, 4);
+  std::memcpy(counter, header + 4, 4);
+  return signature == kSignature;
+}
+
 void StudioFiles::Update() {
+  if (++frame % kPollFrames != 0) return;
+  auto& self = GetInstance();
+  u32 counter = 0;
+  const bool listed = ReadCounter(&counter);
+  // The lists of the replaced files, at any time: a list with an old size makes
+  // the game read a changed file badly.
+  if (listed && counter != self.list_counter_) {
+    self.list_counter_ = counter;
+    Archive::ReloadSdLists();
+  }
   // The data of the species is ready in the overworld or in a battle.
   if (!pokemon::SpeciesChanges::IsReady()) return;
-  if (++frame % kPollFrames != 0) return;
   battle::StudioAbilities::RefreshLanguage();
   battle::StudioTypes::RefreshLanguage();
   battle::StudioMoves::RefreshLanguage();
   battle::StudioItems::RefreshLanguage();
   pokemon::StudioFormulas::RefreshLanguage();
-  sys::File file;
-  if (!OpenStudio(&file, kReloadPath)) return;
-  u8 header[kHeaderSize];
-  const s32 read = file.Read(header, kHeaderSize);
-  file.Close();
-  if (read < static_cast<s32>(kHeaderSize)) return;
-  u32 signature = 0;
-  u32 counter = 0;
-  std::memcpy(&signature, header, 4);
-  std::memcpy(&counter, header + 4, 4);
-  if (signature != kSignature) return;
-  auto& self = GetInstance();
+  if (!listed) return;
   if (self.loaded_ && counter == self.counter_) return;
   const bool first_load = !self.loaded_;
   self.loaded_ = true;

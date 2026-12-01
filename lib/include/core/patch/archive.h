@@ -67,6 +67,12 @@ public:
 
   static void Initialize();
 
+  /// Forgets the lists of the files of the SD card (the index.bin files and the
+  /// table of the models). The next read of an archive reads its list again, so
+  /// the game takes the files that changed while it runs, with their new sizes.
+  /// core::StudioFiles calls it.
+  static void ReloadSdLists();
+
   /// Returns true when a file of the SD card replaces or adds the file
   /// `file_id` of the archive (for example the files of sdmc:/sango-studio/species/model).
   /// The game reads a file that is not in the archive and not on the SD card
@@ -138,6 +144,10 @@ private:
   static void* LoadCompressedHook(u32* archive, u32 file_id, void* heap_work,
                                   void* heap_data, s32 align, u32* out_size);
   static u32 GetFileSizeHook(u32* archive, u32 file_id);
+  /// The game moves to a place in a file, to read it piece by piece.
+  static void SeekHook(u32* archive, u32 file_id, u32 offset);
+  /// The game reads the next bytes of an archive.
+  static u32 ReadNextHook(u32* archive, u32 size, void* buffer);
   static u32 GetFileSizeHook2(u32* archive, u32 file_id);
   static void GetInfoHook(u32* archive, u32 file_id, u32* info);
   static void ReadHook(u32* archive, u32 offset, u32 size,

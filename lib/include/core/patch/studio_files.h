@@ -58,8 +58,11 @@
  *   the list of its files (the number of files, then the number and the size
  *   of each). The files have the bytes of the files of the archive. The game
  *   reads them in place of the files of the archive (see core::Archive, the
- *   sets of the small archives). The plugin reads the list at the first read:
- *   the game must restart after a change.
+ *   sets of the small archives). When the counter of reload.bin changes, the
+ *   plugin reads the lists again at the next read of each archive (see
+ *   core::Archive::ReloadSdLists). The game then takes a changed file the next
+ *   time that it loads it. A file that the game keeps in memory changes only
+ *   when the game loads it again.
  */
 
 #pragma once
@@ -86,6 +89,8 @@ private:
   /// The frames between two looks at reload.bin (about two looks a second).
   static constexpr u32 kPollFrames = 30;
 
+  /// Reads the counter of reload.bin. False when there is no right file.
+  static bool ReadCounter(u32* counter);
   /// Looks at reload.bin, and loads the files when the counter changed.
   static void Update();
   /// Loads all the files that reload.bin lists.
@@ -102,6 +107,9 @@ private:
   bool loaded_ = false;
   /// The counter of reload.bin at the last load.
   u32 counter_ = 0;
+  /// The counter of reload.bin when the lists of the replaced files were last
+  /// forgotten.
+  u32 list_counter_ = 0;
 };
 
 } // namespace core
