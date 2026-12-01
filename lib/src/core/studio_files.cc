@@ -309,6 +309,8 @@ void StudioFiles::DrawTop() {
 }
 
 void StudioFiles::LoadAll() {
+  // The table of the packs first: a file of one species comes over it.
+  pokemon::SpeciesTable::ReloadPackData();
   const u32 size =
       sys::File::ReadAll(kReloadPath, reload_bytes, sizeof(reload_bytes));
   if (size < kHeaderSize) return;

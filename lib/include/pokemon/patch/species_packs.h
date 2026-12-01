@@ -19,8 +19,9 @@
  * @brief The species and the forms that Sango Studio installs from packs.
  *
  * Sango Studio owns the data of the species that the game does not have. It
- * writes the file `sdmc:/sango-studio/species/table.bin`, and this class reads
- * it one time. The plugin has no data about these species.
+ * writes the file `sdmc:/sango-studio/species/table.bin`. This class reads it
+ * at the start, and Reload() reads it again while the game runs. The plugin
+ * has no data about these species.
  *
  * The file has a header of 16 bytes (the signature "SSPT", the version 1, the
  * number of species, the number of forms, 4 bytes of zero), then the species
@@ -107,6 +108,12 @@ public:
   /// Reads `species/table.bin` from the SD card. It tries one time: the next
   /// calls do nothing. Without the file, there is no species and no form.
   static void Load();
+
+  /// Reads the file again, with the species and the forms that were added. A
+  /// species or a form that was removed stays until the next start. Does
+  /// nothing and returns false before Load(), or when the file has less species
+  /// or forms than before.
+  static bool Reload();
 
   /// Returns the number of species (the places, with the empty ones).
   static u32 SpeciesCount();

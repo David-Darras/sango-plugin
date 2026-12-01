@@ -331,34 +331,93 @@ void SpeciesTable::BuildTable(u8* game_table) {
     entry->total_form_count = 1;
   }
 
-  u32 next = kEntries + SpeciesTable::kAddedCount;
+  feat.next_entry_ = kEntries + SpeciesTable::kAddedCount;
   for (u32 i = 0; i < SpeciesPacks::FormCount(); i++) {
-    const PackForm& form = SpeciesPacks::GetForm(i);
-    if (form.species == 0 || form.species >= kEntries + kAddedCount) continue;
-    auto* base = (SpeciesData*)(out + form.species * kEntrySize);
-    const u32 existing = base->total_form_count > 1 ? base->total_form_count - 1u : 0u;
-    if (next + existing + 1 > kTotalEntries) {
-      core::Problems::Add(u"species table: no room for the forms of %u",
-                          form.species);
-      break;
-    }
-    const u32 first = next;
-    for (u32 k = 0; k < existing; k++) {
-      std::memcpy(out + next * kEntrySize,
-                  out + (base->form_index + k) * kEntrySize, kEntrySize);
-      next++;
-    }
-    auto* entry = (SpeciesData*)(out + next * kEntrySize);
-    std::memcpy(entry, form.data, kEntrySize);
-    FixAbilities(entry, base);
-    entry->form_index = 0;
-    entry->form_model_index = 0;
-    entry->total_form_count = 1;
-    base->form_index = (u16)first;
-    base->form_model_index = (u16)first;
-    base->total_form_count = (u8)(existing + 2);
+    if (!AddForm(SpeciesPacks::GetForm(i))) break;
+  }
+  feat.forms_in_table_ = SpeciesPacks::FormCount();
+}
+
+bool SpeciesTable::AddForm(const PackForm& form) {
+  auto& feat = GetInstance();
+  u8* out = feat.table_;
+  if (form.species == 0 || form.species >= kEntries + kAddedCount) return true;
+  auto* base = (SpeciesData*)(out + form.species * kEntrySize);
+  const u32 existing =
+      base->total_form_count > 1 ? base->total_form_count - 1u : 0u;
+  u32& next = feat.next_entry_;
+  if (next + existing + 1 > kTotalEntries) {
+    core::Problems::Add(u"species table: no room for the forms of %u",
+                        form.species);
+    return false;
+  }
+  // The forms of a species follow each other: the ones that it has move to
+  // the end of the table, before the new one.
+  const u32 first = next;
+  for (u32 k = 0; k < existing; k++) {
+    std::memcpy(out + next * kEntrySize,
+                out + (base->form_index + k) * kEntrySize, kEntrySize);
     next++;
   }
+  auto* entry = (SpeciesData*)(out + next * kEntrySize);
+  std::memcpy(entry, form.data, kEntrySize);
+  FixAbilities(entry, base);
+  entry->form_index = 0;
+  entry->form_model_index = 0;
+  entry->total_form_count = 1;
+  base->form_index = (u16)first;
+  base->form_model_index = (u16)first;
+  base->total_form_count = (u8)(existing + 2);
+  next++;
+  return true;
+}
+
+void SpeciesTable::ReloadPackData() {
+#ifdef GAME_ORAS
+  auto& feat = GetInstance();
+  if (feat.table_ == nullptr || !SpeciesPacks::Reload()) return;
+  // The places of the forms of an entry stay: the table gave them.
+  const auto replace = [](SpeciesData* entry, const u8* data,
+                          const SpeciesData* fallback) {
+    const u16 form_index = entry->form_index;
+    const u16 form_model_index = entry->form_model_index;
+    const u8 total_form_count = entry->total_form_count;
+    std::memcpy(entry, data, kEntrySize);
+    FixAbilities(entry, fallback);
+    entry->form_index = form_index;
+    entry->form_model_index = form_model_index;
+    // An added species has an empty entry: it has one form.
+    entry->total_form_count = total_form_count != 0 ? total_form_count : 1;
+  };
+  auto* first = reinterpret_cast<SpeciesData*>(feat.table_);
+  for (u32 i = 0; i < SpeciesPacks::SpeciesCount(); i++) {
+    const PackSpecies& species = SpeciesPacks::GetSpecies(i);
+    if (SpeciesPacks::IsEmpty(species)) continue;
+    auto* entry = reinterpret_cast<SpeciesData*>(
+        feat.table_ + (kGen7Base + i) * kEntrySize);
+    replace(entry, species.data, first);
+  }
+  for (u32 i = 0; i < SpeciesPacks::FormCount(); i++) {
+    const PackForm& form = SpeciesPacks::GetForm(i);
+    // An added form.
+    if (i >= feat.forms_in_table_) {
+      if (!AddForm(form)) break;
+      feat.forms_in_table_ = i + 1;
+      continue;
+    }
+    if (form.species == 0 || form.species >= kEntries + kAddedCount) continue;
+    auto* base = reinterpret_cast<SpeciesData*>(feat.table_ +
+                                                form.species * kEntrySize);
+    // The entry of the form, as SpeciesData::GetInstance() finds it.
+    if (form.form == 0 || base->form_index == 0 ||
+        form.form >= base->total_form_count) {
+      continue;
+    }
+    auto* entry = reinterpret_cast<SpeciesData*>(
+        feat.table_ + (base->form_index + form.form - 1) * kEntrySize);
+    replace(entry, form.data, base);
+  }
+#endif
 }
 
 void SpeciesTable::Update() {

@@ -148,6 +148,50 @@ void SpeciesPacks::Load() {
   form_count = forms;
 }
 
+bool SpeciesPacks::Reload() {
+  if (!is_tried) return false;
+  sys::File file;
+  file.Open(u"sdmc:/sango-studio/species/table.bin", sys::File::kRead);
+  if (!file.IsOpen()) return false;
+  u8 header[kHeaderSize];
+  if (file.Read(header, kHeaderSize) != static_cast<s32>(kHeaderSize)) {
+    return false;
+  }
+  u32 signature;
+  u32 version;
+  u16 species;
+  u16 forms;
+  std::memcpy(&signature, header, 4);
+  std::memcpy(&version, header + 4, 4);
+  std::memcpy(&species, header + 8, 2);
+  std::memcpy(&forms, header + 10, 2);
+  if (signature != kSignature || version != kVersion ||
+      species < species_count || forms < form_count || species > kMaxSpecies ||
+      forms > kMaxForms) {
+    return false;
+  }
+  for (u32 i = 0; i < species; i++) {
+    static PackSpecies next;
+    if (file.Read(&next, sizeof(next)) != static_cast<s32>(sizeof(next))) {
+      return true;
+    }
+    // A removed species stays: a Pokemon of the game can have it.
+    if (i >= species_count || !IsEmpty(next)) species_list[i] = next;
+    // Each complete species counts at once: the list never has a hole.
+    if (i >= species_count) species_count = i + 1;
+  }
+  for (u32 i = 0; i < forms; i++) {
+    static PackForm next;
+    if (file.Read(&next, sizeof(next)) != static_cast<s32>(sizeof(next))) {
+      return true;
+    }
+    // A removed form has no species: the one of before stays.
+    if (i >= form_count || next.species != 0) form_list[i] = next;
+    if (i >= form_count) form_count = i + 1;
+  }
+  return true;
+}
+
 void SpeciesPacks::ReloadIcons() {
   // The first load reads the table: nothing to do before it.
   if (is_tried) LoadIconMap();

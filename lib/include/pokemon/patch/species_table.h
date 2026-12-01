@@ -67,6 +67,10 @@ public:
   static void Update();
   /// Returns true when the bigger table is in place.
   static bool IsBuilt() { return GetInstance().is_built_; }
+  /// Reads the file of the packs again and gives its data to the table, with
+  /// the added species and forms (see SpeciesPacks::Reload()). Does nothing
+  /// before the table is in place.
+  static void ReloadPackData();
   /// Changes the model of a new species into the model of its carrier.
   static void PatchModelRequest(PokeInfo* info);
   /// Returns true for a species that a pack or the product adds (the ids
@@ -105,6 +109,9 @@ private:
   /// Returns the entry of a species of the product, or null.
   static const NewSpeciesEntry* FindNewSpecies(u16 species);
   static void BuildTable(u8* game_table);
+  /// Puts a form of a pack after the forms of its species, at the end of the
+  /// table. Returns false when the table has no room.
+  static bool AddForm(const PackForm& form);
   static void GetSpeciesNameHook(String* output, u16 species);
   /// The name that a Pokémon gets as its nickname (12 characters at most).
   static void GetDefaultNicknameHook(c16* output, u16 species);
@@ -120,6 +127,10 @@ private:
   core::FixedList<NewSpeciesEntry, kMaxNewSpecies> new_species_;
   /// The table of the species, allocated on the heap when it is built (kTotalEntries * kEntrySize bytes).
   u8* table_ = nullptr;
+  /// The first free entry for the forms, at the end of the table.
+  u32 next_entry_ = 0;
+  /// The number of forms of the packs that the table has.
+  u32 forms_in_table_ = 0;
 };
 
 } // namespace pokemon
