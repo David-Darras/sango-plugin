@@ -102,6 +102,7 @@ LIB_SOURCES	:=	lib/src \
 				lib/src/battle \
 				lib/src/overworld \
 				lib/src/pokemon \
+				lib/src/randomizer \
 				lib/src/savedata \
 				lib/src/renderer \
 				lib/src/script \

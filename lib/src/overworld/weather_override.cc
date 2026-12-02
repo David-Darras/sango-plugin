@@ -23,6 +23,7 @@
  */
 
 #include "overworld/patch/weather_override.h"
+#include "randomizer/randomizer.h"
 
 #include "core/hook.h"
 #include "overworld/native/weather_manager.h"
@@ -60,24 +61,24 @@ void WeatherOverride::SetZoneHook(WeatherManager* self, u16 zone_id,
 }
 #endif
 
-Weather WeatherOverride::PickWeather(WeatherManager* manager,
-                                       Weather weather) {
+Weather WeatherOverride::PickWeather(WeatherManager* manager, u16 zone_id,
+                                     Weather weather) {
   auto& feat = GetInstance();
   const bool indoors = weather == Weather::kNone;
   if (feat.ignore_zone_weather || (indoors && feat.keep_weather_indoors)) {
     return manager->GetRequestedWeather();
   }
-  return weather;
+  return randomizer::Randomizer::PatchWeather(zone_id, weather);
 }
 
 void WeatherOverride::UpdateZoneWeatherHook(WeatherManager* self,
                                             u16 zone_id, Weather weather) {
-  update_zone_weather_hook(self, zone_id, PickWeather(self, weather));
+  update_zone_weather_hook(self, zone_id, PickWeather(self, zone_id, weather));
 }
 
 void WeatherOverride::UpdateAreaWeatherHook(WeatherManager* self,
                                             u16 zone_id, Weather weather) {
-  update_area_weather_hook(self, zone_id, PickWeather(self, weather));
+  update_area_weather_hook(self, zone_id, PickWeather(self, zone_id, weather));
 }
 
 } // namespace overworld

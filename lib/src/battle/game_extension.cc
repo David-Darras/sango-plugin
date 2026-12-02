@@ -23,6 +23,7 @@
  */
 
 #include "battle/patch/game_extension.h"
+#include "randomizer/randomizer.h"
 #include "core/data_folder.h"
 #include "battle/patch/item_extension.h"
 #include "battle/patch/type_chart.h"
@@ -420,6 +421,8 @@ u32 GameExtension::LoadMoveData(uptr self, MoveId move_id) {
     }
     WRITE16(self + 4, static_cast<u16>(move_id));
   }
+  randomizer::Randomizer::PatchMove(
+      move_id, *(pokemon::MoveData*)(READ32(self + 8)));
   const auto& on_move_data = GetInstance().on_move_data;
   if (!on_move_data.IsEmpty()) {
     on_move_data.Emit(move_id, (pokemon::MoveData*)(READ32(self + 8)));

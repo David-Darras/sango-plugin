@@ -33,6 +33,7 @@
 #include "ui/patch/title_screen.h"
 #include "core/native/process_manager.h"
 #include "pokemon/patch/species_table.h"
+#include "randomizer/randomizer.h"
 #include "battle/address.h"
 #include "core/address.h"
 #include "overworld/address.h"
@@ -52,6 +53,7 @@ void ProcessPatch::Initialize() {
 
 u32 ProcessPatch::MainProcessLoopHook(ProcessManager* manager) {
   pokemon::SpeciesTable::Update();
+  randomizer::Randomizer::Update();
   manager->Patch(OnLoad, OnUpdate);
   return main_process_loop_hook(manager);
 }

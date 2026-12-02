@@ -42,6 +42,7 @@
 #include "system/native/file.h"
 #include "overworld/patch/whos_that_pokemon.h"
 #include "pokemon/address.h"
+#include "randomizer/randomizer.h"
 
 namespace pokemon {
 
@@ -522,6 +523,11 @@ void SpeciesTable::GetDefaultNicknameHook(c16* output, u16 species) {
 }
 
 void SpeciesTable::LoadMovepoolHook(u16 species, u8 form) {
+  LoadMovepoolBase(species, form);
+  randomizer::Randomizer::PatchMovepool(Movepool::Object());
+}
+
+void SpeciesTable::LoadMovepoolBase(u16 species, u8 form) {
   const PackSpecies* extra = FindExtra(species);
   if (extra != nullptr) {
     load_movepool_hook(1, 0);
@@ -546,7 +552,7 @@ void SpeciesTable::LoadMovepoolHook(u16 species, u8 form) {
   const NewSpeciesEntry* added = FindNewSpecies(species);
   if (added != nullptr) {
     // The learnset of the first species, until the product changes it.
-    LoadMovepoolHook(static_cast<u16>(added->data_from), 0);
+    LoadMovepoolBase(static_cast<u16>(added->data_from), 0);
     auto& pool = Movepool::Object();
     pool.species = static_cast<SpeciesId>(species);
     pool.form = static_cast<FormId>(form);

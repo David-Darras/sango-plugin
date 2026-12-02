@@ -83,6 +83,7 @@
 #include "pokemon/patch/mega_evolution.h"
 #include "pokemon/patch/alolan_forms.h"
 #include "pokemon/patch/species_table.h"
+#include "randomizer/randomizer.h"
 #include "pokemon/patch/model_replacement.h"
 #include "pokemon/patch/shiny.h"
 #include "pokemon/patch/studio_formulas.h"
@@ -170,6 +171,7 @@ void InitializeEngine() {
   pokemon::MegaEvolution::Initialize();
   pokemon::AlolanForms::Initialize();
   pokemon::SpeciesTable::Initialize();
+  randomizer::Randomizer::Initialize();
   pokemon::Evolution::Initialize();
   overworld::GiftPokemon::Initialize();
   overworld::StaticRandomizer::Initialize();

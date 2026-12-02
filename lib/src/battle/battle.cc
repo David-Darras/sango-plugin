@@ -23,6 +23,7 @@
  */
 
 #include "battle/patch/battle.h"
+#include "battle/patch/idle_effect.h"
 #include "battle/patch/item_extension.h"
 #include "battle/patch/trainer_model_extension.h"
 
@@ -74,6 +75,7 @@ constexpr u32 kLevelUpSlots = 6;
 
 void Battle::Initialize() {
   TypeChart::Initialize();
+  IdleEffects::Initialize();
   level_up_hook.Install(address::kLevelUp, LevelUpHook, address::kVtable);
   start_mega_evolution_animation_hook.Install(
       address::kStartMegaEvolutionAnimation, StartMegaEvolutionAnimationHook,
@@ -155,6 +157,7 @@ void Battle::PatchLoad() {
   MEMORY_SCOPE(sys::address::kMemoryRegionCro, 0xD8000);
   TypeChart::PatchLoad();
   ItemExtension::PatchBattleLoad();
+  IdleEffects::OnBattleStart();
 
   auto& feat = GetInstance();
   if (!feat.can_use_item) {
@@ -254,6 +257,7 @@ void Battle::UpdateViewHook(uptr self) {
     camera[5] = 0x7FFFFFFF; ///< Disable the camera animation.
   }
 
+  IdleEffects::Update(self);
   update_view_hook(self);
 }
 
@@ -270,6 +274,7 @@ void Battle::PokemonModelSettingsHook(uptr model, uptr p0, uptr p1) {
 
 void Battle::PlayAnimationHook(uptr view_manager, u16 id) {
   if (id == kShinyAnimationId && !GetInstance().show_shiny_animation) return;
+  IdleEffects::OnChoreographyStart();
   return play_animation_hook(view_manager, id);
 }
 

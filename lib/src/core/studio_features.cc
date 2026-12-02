@@ -47,6 +47,7 @@
 #include "overworld/patch/weather_override.h"
 #include "pokemon/patch/mega_evolution.h"
 #include "pokemon/patch/shiny.h"
+#include "randomizer/randomizer.h"
 #include "renderer/patch/lighting.h"
 #include "renderer/patch/model_filter.h"
 #include "ui/patch/app_status.h"
@@ -221,6 +222,8 @@ const Setting kSettings[] = {
     SANGO_FEATURE("battle.no_shader", battle::Battle::GetInstance().no_shader),
     SANGO_FEATURE("battle.short_trainer_intro",
                   battle::Battle::GetInstance().short_trainer_intro),
+    SANGO_FEATURE("battle.idle_effects",
+                  battle::Battle::GetInstance().idle_effects),
     SANGO_FEATURE("battle.fixed_camera",
                   battle::Battle::GetInstance().fixed_camera),
     SANGO_FEATURE("battle.encounter_animation",
@@ -271,6 +274,35 @@ const Setting kSettings[] = {
                       .ignore_zone_weather),
     SANGO_FEATURE("weather.rain_color",
                   overworld::WeatherOverride::GetInstance().mode),
+    // Randomizer.
+    SANGO_FEATURE("random.seed", randomizer::Randomizer::GetInstance().seed),
+    SANGO_FEATURE("random.stats", randomizer::Randomizer::GetInstance().stats),
+    SANGO_FEATURE("random.stats_method",
+                  randomizer::Randomizer::GetInstance().stats_method),
+    SANGO_FEATURE("random.types", randomizer::Randomizer::GetInstance().types),
+    SANGO_FEATURE("random.abilities",
+                  randomizer::Randomizer::GetInstance().abilities),
+    SANGO_FEATURE("random.growth", randomizer::Randomizer::GetInstance().growth),
+    SANGO_FEATURE("random.catch_rate",
+                  randomizer::Randomizer::GetInstance().catch_rate),
+    SANGO_FEATURE("random.moves", randomizer::Randomizer::GetInstance().moves),
+    SANGO_FEATURE("random.move_types",
+                  randomizer::Randomizer::GetInstance().move_types),
+    SANGO_FEATURE("random.move_power",
+                  randomizer::Randomizer::GetInstance().move_power),
+    SANGO_FEATURE("random.move_accuracy",
+                  randomizer::Randomizer::GetInstance().move_accuracy),
+    SANGO_FEATURE("random.move_pp",
+                  randomizer::Randomizer::GetInstance().move_pp),
+    SANGO_FEATURE("random.learnsets",
+                  randomizer::Randomizer::GetInstance().learnsets),
+    SANGO_FEATURE("random.wild", randomizer::Randomizer::GetInstance().wild),
+    SANGO_FEATURE("random.wild_style",
+                  randomizer::Randomizer::GetInstance().wild_style),
+    SANGO_FEATURE("random.wild_legendaries",
+                  randomizer::Randomizer::GetInstance().wild_legendaries),
+    SANGO_FEATURE("random.weather",
+                  randomizer::Randomizer::GetInstance().weather),
     SANGO_FEATURE("time.enabled", TimeOverride::GetInstance().is_enabled),
     SANGO_FEATURE("time.hour", TimeOverride::GetInstance().hour),
     SANGO_FEATURE("time.minute", TimeOverride::GetInstance().minute),

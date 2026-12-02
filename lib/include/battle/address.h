@@ -116,6 +116,10 @@ constexpr uptr kIsSequenceFinished = GAME_ADDRESS(0, 0x00750954);
 /// the number of the motion). It is in the main code. ORAS only.
 constexpr uptr kChangeTrainerMotion = GAME_ADDRESS(0, 0x004559B4);
 constexpr uptr kLoadEffect = GAME_ADDRESS(0, 0x0076728C);
+/// Makes an effect that the battle shows (the list of effects, a description
+/// of the file, true to draw it in front of the Pokémon). Returns the effect.
+/// ORAS only.
+constexpr uptr kCreateEffect = GAME_ADDRESS(0, 0x007501F0);
 
 constexpr uptr kGetHpGaugePane = GAME_ADDRESS(0x0048D760, 0x004BCD08);
 constexpr uptr kPokemonModelTable = GAME_ADDRESS(0, 0x083F84C0);

@@ -47,7 +47,8 @@ struct WeatherOverride : public WeatherOverrideSettings {
   static void Initialize();
 
 private:
-  static Weather PickWeather(WeatherManager* manager, Weather weather);
+  static Weather PickWeather(WeatherManager* manager, u16 zone_id,
+                             Weather weather);
   static void UpdateZoneWeatherHook(WeatherManager* self, u16 zone_id,
                                     Weather weather);
   static void UpdateAreaWeatherHook(WeatherManager* self, u16 zone_id,

@@ -23,6 +23,7 @@
  */
 
 #include "overworld/patch/wild_encounter.h"
+#include "randomizer/randomizer.h"
 
 #include "core/hook.h"
 #include "core/native/process_manager.h"
@@ -163,6 +164,7 @@ u16* WildEncounter::GetDexNavTable(EncounterData* data, s32 data_size,
   ApplyTables(MapManager::GetInstance().GetMap(), data);
   auto& feat = GetInstance();
   feat.on_encounter_table.Emit(data);
+  randomizer::Randomizer::PatchEncounters(static_cast<u32>(MapManager::GetInstance().GetMap()), data);
 
   return get_dex_nav_table_hook(data, data_size, count, heap, p4, p5);
 }
