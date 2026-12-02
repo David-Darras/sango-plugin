@@ -624,6 +624,33 @@ bool MoveChoreographies::AreEffectsOnDemand() {
   return GetInstance().effects_on_demand_;
 }
 
+bool MoveChoreographies::HasStudioFile(pokemon::MoveId move) {
+  return StudioFile(move) != 0;
+}
+
+void MoveChoreographies::UseStudioFile(u32 file, u32* id, bool* is_move) {
+  if (!kSupported) return;
+  core::Archive::ReplaceFile(core::ArchiveId::kBattleMoveChoreography,
+                             kScratchFile, file);
+  *id = kScratchFile;
+  *is_move = false;
+}
+
+void MoveChoreographies::ForgetStudioFile() {
+  if (!kSupported) return;
+  core::Archive::RemoveReplacement(core::ArchiveId::kBattleMoveChoreography,
+                                   kScratchFile);
+}
+
+u32 MoveChoreographies::StudioFile(pokemon::MoveId move) {
+  if (!kSupported) return 0;
+  const u32 file = kFirstMoveFile + static_cast<u32>(move);
+  return core::Archive::HasStudioFile(
+             core::ArchiveId::kBattleMoveChoreography, file)
+             ? file
+             : 0;
+}
+
 bool MoveChoreographies::HasEditor(u32 file_id) {
   auto& ctx = GetInstance();
   if (ScratchOwner(file_id) != kMaxDefinitions) return true;

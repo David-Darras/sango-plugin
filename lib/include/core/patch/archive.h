@@ -73,6 +73,10 @@ public:
   /// core::StudioFiles calls it.
   static void ReloadSdLists();
 
+  /// Returns true when the SD card of Sango Studio has this file of an
+  /// archive, in the list of the files that replace the ones of the game.
+  static bool HasStudioFile(ArchiveId archive_id, u32 file_id);
+
   /// Returns true when a file of the SD card replaces or adds the file
   /// `file_id` of the archive (for example the files of sdmc:/sango-studio/species/model).
   /// The game reads a file that is not in the archive and not on the SD card

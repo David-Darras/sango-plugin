@@ -1368,6 +1368,14 @@ bool Archive::RegisterItemIcon(u32 file_id, const c16* path) {
   return true;
 }
 
+bool Archive::HasStudioFile(ArchiveId archive_id, u32 file_id) {
+  for (OverrideSet& set : override_sets) {
+    if (set.archive != archive_id) continue;
+    if (OverrideSize(set, file_id) != 0) return true;
+  }
+  return false;
+}
+
 void Archive::ReloadSdLists() {
   LightLock_Lock(&override_index_lock);
   for (OverrideSet& set : override_sets) {

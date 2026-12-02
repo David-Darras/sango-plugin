@@ -263,6 +263,26 @@ public:
   /// Selects the file of a move that has a new choreography. The library calls it.
   static bool Resolve(pokemon::MoveId move, u32* id, bool* is_move);
 
+  /// Returns true when Sango Studio wrote a choreography file for this move:
+  /// the file of the move in the archive of the choreographies is on the SD
+  /// card. A new move has no file in the archive of the game.
+  static bool HasStudioFile(pokemon::MoveId move);
+
+  /// Returns the number of the choreography file of a new move when Sango
+  /// Studio wrote it, else 0. The game takes a number that is not a move as the
+  /// number of a file of the archive: play this number as an animation.
+  static u32 StudioFile(pokemon::MoveId move);
+
+  /// Makes the game play the choreography file `file` of Sango Studio. The
+  /// game plays a number that is not a move as a file of its archive, but only
+  /// for the files that it has: the game gets the scratch file, and the file
+  /// that it reads is `file`. Call ForgetStudioFile() before the next
+  /// animation.
+  static void UseStudioFile(u32 file, u32* id, bool* is_move);
+
+  /// Makes the scratch file the one of the plugin again.
+  static void ForgetStudioFile();
+
   /// Returns the choreography file of a move.
   static u32 FileOf(pokemon::MoveId move);
   static bool HasEditor(u32 file_id);

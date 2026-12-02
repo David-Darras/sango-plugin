@@ -45,6 +45,7 @@
 #include "pokemon/address.h"
 #include "system/address.h"
 #include "core/problems.h"
+#include "ui/log.h"
 
 namespace battle {
 
@@ -362,6 +363,9 @@ void GameExtension::BattleLoadEffectHook(uptr self, u32 archive_id,
 void GameExtension::BattleLoadAnimationHook(uptr self, u32 id, bool is_move) {
   TrainerModelExtension::OnPlaySequence(self, id, is_move);
   MoveChoreographies::LoadEffectsOnDemand(false);
+  // The scratch file is the one of the plugin, unless a new move of the studio
+  // asks for another one below.
+  MoveChoreographies::ForgetStudioFile();
   // A new move has an id after the last animation of the game: the game
   // would not take it for a move.
   const bool is_new_move =
@@ -377,8 +381,23 @@ void GameExtension::BattleLoadAnimationHook(uptr self, u32 id, bool is_move) {
       spec->patch_animation(id, is_move);
     } else if (spec != nullptr) {
       // A new move without an animation: the game has no animation for its
-      // number, so it plays the animation of a simple move.
-      id = static_cast<u32>(MoveId::kTackle);
+      // number, so it plays the animation of a simple move. A move that has a
+      // choreography file of Sango Studio plays that file.
+      const u32 file = MoveChoreographies::StudioFile(static_cast<MoveId>(id));
+      // The log shows the number of the file, or 0 when it is not on the SD
+      // card (Tackle).
+      ui::Log::Print(u"New move %d: Studio choreography file %d", (s32)id,
+                     (s32)file);
+      if (file != 0) {
+        // The game takes a number after its moves as the number of a file of
+        // the archive of the animations: it would play the file 900, a Mega
+        // Evolution. A number after the files of the archive is not played
+        // either. The game plays the scratch file, like the choreographies
+        // that the plugin makes, and reads the file of the studio instead.
+        MoveChoreographies::UseStudioFile(file, &id, &is_move);
+      } else {
+        id = static_cast<u32>(MoveId::kTackle);
+      }
     }
   }
   battle_load_animation_hook(self, id, is_move);
