@@ -24,6 +24,7 @@
 
 #include "battle/patch/battle.h"
 #include "battle/patch/idle_effect.h"
+#include "battle/patch/rest_camera.h"
 #include "battle/patch/item_extension.h"
 #include "battle/patch/trainer_model_extension.h"
 
@@ -158,6 +159,7 @@ void Battle::PatchLoad() {
   TypeChart::PatchLoad();
   ItemExtension::PatchBattleLoad();
   IdleEffects::OnBattleStart();
+  RestCamera::OnBattleStart();
 
   auto& feat = GetInstance();
   if (!feat.can_use_item) {
@@ -258,6 +260,7 @@ void Battle::UpdateViewHook(uptr self) {
   }
 
   IdleEffects::Update(self);
+  RestCamera::Update();
   update_view_hook(self);
 }
 
