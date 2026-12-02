@@ -229,6 +229,10 @@ static constexpr u32 kIntroToken = 0x1D000000;
 // it (the archive 162, not compressed).
 static constexpr u32 kTitleDataToken = 0x1C000000;
 static constexpr u32 kTitleSequenceToken = 0x1B000000;
+// The sequences of the game that Sango Studio changes: all the files of the
+// archive 162 (the opening, the truck, the evolution, the hatching, the trades...).
+// The title screen is two of them.
+static constexpr u32 kMaxCutsceneSequences = 96;
 // The pictures of the Pokémon that the Pokédex shows (the archive 263), that
 // Sango Studio writes in sdmc:/sango-studio/species/picture. Like the icons,
 // the files have the bytes of the files of the archive (compressed).
@@ -300,7 +304,7 @@ static OverrideEntry player_icon_entries[kMaxPlayerIcons];
 static OverrideEntry soaring_model_entries[4];
 static OverrideEntry intro_entries[2];
 static OverrideEntry title_data_entries[16];
-static OverrideEntry title_sequence_entries[4];
+static OverrideEntry title_sequence_entries[kMaxCutsceneSequences];
 static constexpr u32 kMaxTextFiles = 128;
 static OverrideEntry text_entries[8][kMaxTextFiles];
 // The changed files of the archives with layouts (see tools/gen_layout_sets.py):
@@ -470,7 +474,7 @@ static OverrideSet override_sets[] = {
      title_data_entries, 16, 0, false},
     {ArchiveId::kCutsceneSequence, u"sdmc:/sango-studio/title/sequence/index.bin",
      u"sdmc:/sango-studio/title/sequence/%d.bin", kTitleSequenceToken, true,
-     title_sequence_entries, 4, 0, false},
+     title_sequence_entries, kMaxCutsceneSequences, 0, false},
     // The texts of the game, one archive for each language.
     {ArchiveId::kGameTextJapanese, u"sdmc:/sango-studio/game_text/ja/index.bin",
      u"sdmc:/sango-studio/game_text/ja/%d.bin", kTextTokenFirst, true,
