@@ -41,7 +41,7 @@ namespace renderer {
  * The image is 50 x 20 pixels, in the format RGBA4, as the icons of the game
  * (see tools/png_to_bclim.py).
  *
- * The same function gives the six icons of the status conditions (50 x 10
+ * The same function gives the six icons (and a seventh one for a status condition that the user adds) of the status conditions (50 x 10
  * pixels): the image comes from sdmc:/sango-studio/status/icon/<number>.bclim,
  * or from the folder of the language, and without the file the game keeps its
  * icon.
@@ -55,6 +55,16 @@ class TypeIcon {
 public:
   /// Installs the hooks. Call it one time at the start.
   static void Initialize();
+
+  /**
+   * @brief Makes the next request of the icon of the paralysis give the
+   *        icon of the status condition that the user adds.
+   *
+   * The image is the file number 7 of the folder of the status icons. Without
+   * the file, the game shows its icon of the paralysis. Call it with true
+   * before the game shows the icon, and with false after.
+   */
+  static void RequestCustomStatusIcon(bool requested);
 
   /**
    * @brief Reads the image of a type from the SD card.

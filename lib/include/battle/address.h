@@ -59,6 +59,9 @@ constexpr uptr kShowTypeIcon = GAME_ADDRESS(0, 0x0074B2DC);
 /// (the Pokémon, the condition), the stat of a Pokémon (the Pokémon, the
 /// number of the stat), then the instructions that hold a number of the game.
 constexpr uptr kCalcStatusDamage = GAME_ADDRESS(0, 0x007C5104);
+/// The function of the gauge that shows the icon of the status condition. First
+/// number: the gauge; second: the status condition (0 to 6).
+constexpr uptr kGaugeSetSick = GAME_ADDRESS(0, 0x00756DE8);
 constexpr uptr kGetBattleStat = GAME_ADDRESS(0, 0x0076D934);
 constexpr uptr kParalysisCannotMoveCompare = GAME_ADDRESS(0, 0x0071AD1C);
 constexpr uptr kParalysisSpeedMultiply = GAME_ADDRESS(0, 0x007604D8);

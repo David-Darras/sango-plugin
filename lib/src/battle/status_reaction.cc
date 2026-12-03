@@ -28,7 +28,13 @@
 #include "core/game_function.h"
 #include "core/hook.h"
 #include "core/line_reader.h"
+#include "battle/native/controller.h"
+#include "battle/native/mutation.h"
+#include "battle/native/pokemon.h"
+#include <cstring>
+
 #include "core/memory.h"
+#include "renderer/patch/type_icon.h"
 #include "ui/log.h"
 
 namespace battle {
@@ -36,6 +42,7 @@ namespace battle {
 namespace {
 #ifdef GAME_ORAS
 constexpr const c16* kPath = u"sdmc:/sango-studio/status/reaction.csv";
+constexpr const c16* kCustomPath = u"sdmc:/sango-studio/status/custom.csv";
 
 // The settings. Each one has the number of the game as default.
 enum Setting : u32 {
@@ -119,6 +126,139 @@ u32 CalcStatusDamageHook(uptr pokemon, u32 status) {
          READ8(pokemon + kBadPoisonTurnsOffset);
 }
 
+// The status condition that the user adds: the number of its place in the
+// status conditions of a Pokémon (0 when there is none), read from the file at
+// the start of a battle.
+u32 custom_slot = 0;
+// In the gauge: the Pokémon that it shows.
+constexpr u32 kGaugePokemonOffset = 12;
+constexpr u32 kStatusCount = 38;
+// The first place that is not a status condition of the game or a condition
+// with an own place in the code of the game (paralysis to infatuation).
+constexpr u32 kFirstFreeSlot = 8;
+
+core::Hook<void(uptr, u32)> gauge_set_sick_hook;
+
+// The gauge shows the icon of a major status condition. A Pokémon that has the
+// added condition and no other one shows the seventh icon.
+void GaugeSetSickHook(uptr gauge, u32 sick) {
+  if (sick == 0 && custom_slot != 0) {
+    const uptr pokemon = READ32(gauge + kGaugePokemonOffset);
+    if (pokemon != 0 &&
+        (READ32(pokemon + kStatusOffset + 4 * custom_slot) & kKindMask) != 0) {
+      renderer::TypeIcon::RequestCustomStatusIcon(true);
+      // The icon of the paralysis is the one that the game asks for.
+      gauge_set_sick_hook(gauge, 1);
+      renderer::TypeIcon::RequestCustomStatusIcon(false);
+      return;
+    }
+  }
+  gauge_set_sick_hook(gauge, sick);
+}
+
+// What the added condition does besides its rules (see custom.csv).
+bool stops_healing = false;
+bool cancels_boosts = false;
+
+/// True when the Pokémon (the native structure) has the added condition.
+bool HasCustom(uptr pokemon) {
+  return custom_slot != 0 && pokemon != 0 &&
+         (READ32(pokemon + kStatusOffset + 4 * custom_slot) & kKindMask) != 0;
+}
+
+// The controller applies each change of the battle with this function.
+core::Hook<void(Controller*, Mutation*)> apply_mutation_hook;
+
+// A Pokémon that has the added condition gets no HP back: the amount is 0 and
+// the game shows no message.
+void ApplyMutationHook(Controller* controller, Mutation* mutation) {
+  if (stops_healing && custom_slot != 0) {
+    UID target = UID::None();
+    bool is_heal = true;
+    if (mutation->kind == MutationKind::kRecoverHp) {
+      target = static_cast<RecoverHpMutation*>(mutation)->target_id;
+    } else if (mutation->kind == MutationKind::kLifestealHeal) {
+      target = static_cast<LifestealHealMutation*>(mutation)->healed_id;
+    } else {
+      is_heal = false;
+    }
+    if (is_heal && !target.IsNone()) {
+      Pokemon* pokemon = controller->GetPokemon(target);
+      if (HasCustom(reinterpret_cast<uptr>(pokemon))) {
+        if (mutation->kind == MutationKind::kRecoverHp) {
+          auto* recover = static_cast<RecoverHpMutation*>(mutation);
+          recover->heal_amount = 0;
+          recover->message.id = MutationMessageId::kNone;
+        } else {
+          auto* lifesteal = static_cast<LifestealHealMutation*>(mutation);
+          lifesteal->heal_amount = 0;
+          lifesteal->message.id = MutationMessageId::kNone;
+        }
+      }
+    }
+  }
+  apply_mutation_hook(controller, mutation);
+}
+
+// The values of a Pokémon: Attack to Speed with the stat stages (the values 8
+// to 12). The stages that raise a stat do not count when the Pokémon has the
+// added condition.
+constexpr u32 kFirstStatValue = 8;
+constexpr u32 kLastStatValue = 12;
+// The function that gives the value of a stat without the stages.
+constexpr uptr kGetBaseValue = GAME_ADDRESS(0, 0x0076D8BC);
+core::Hook<u32(uptr, u32)> get_value_hook;
+
+u32 GetValueHook(uptr pokemon, u32 value_id) {
+  const u32 value = get_value_hook(pokemon, value_id);
+  if (!cancels_boosts || value_id < kFirstStatValue ||
+      value_id > kLastStatValue || !HasCustom(pokemon)) {
+    return value;
+  }
+  const u32 base =
+      core::GameFunction<u32(uptr, u32)>::Call(kGetBaseValue, pokemon, value_id);
+  return value > base ? base : value;
+}
+
+void ReadCustomFile() {
+  custom_slot = 0;
+  stops_healing = false;
+  cancels_boosts = false;
+  core::LineReader reader;
+  if (!reader.Open(kCustomPath)) return;
+  c8 line[64];
+  while (reader.Next(line, sizeof(line))) {
+    if (line[0] == '#' || line[0] == 0) continue;
+    // "stops_healing,1" and "cancels_boosts,1": the other lines are "slot,n".
+    bool* flag = nullptr;
+    const c8* flag_key = nullptr;
+    if (std::strncmp(line, "stops_healing,", 14) == 0) {
+      flag = &stops_healing;
+      flag_key = "stops_healing,";
+    } else if (std::strncmp(line, "cancels_boosts,", 15) == 0) {
+      flag = &cancels_boosts;
+      flag_key = "cancels_boosts,";
+    }
+    if (flag != nullptr) {
+      *flag = line[std::strlen(flag_key)] == '1';
+      continue;
+    }
+    const c8 key[] = "slot,";
+    u32 n = 0;
+    while (key[n] != 0 && line[n] == key[n]) n++;
+    s32 value;
+    const c8* number = line + n;
+    if (key[n] != 0 || !core::ParseInt(number, value, false) ||
+        value < static_cast<s32>(kFirstFreeSlot) ||
+        static_cast<u32>(value) >= kStatusCount) {
+      ui::Log::Print(u"status custom: line %u is not valid",
+                     reader.GetLineNumber());
+      continue;
+    }
+    custom_slot = static_cast<u32>(value);
+  }
+}
+
 void ReadFile() {
   for (u32 i = 0; i < kSettingCount; i++) values[i] = kEntries[i].game;
   core::LineReader reader;
@@ -200,12 +340,19 @@ void StatusReaction::Initialize() {
   for (u32 i = 0; i < kSettingCount; i++) values[i] = kEntries[i].game;
   calc_status_damage_hook.Install(address::kCalcStatusDamage,
                                   CalcStatusDamageHook, address::kVtable);
+  gauge_set_sick_hook.Install(address::kGaugeSetSick, GaugeSetSickHook,
+                              address::kVtable);
+  apply_mutation_hook.Install(address::kControllerApplyMutation,
+                              ApplyMutationHook, address::kVtable);
+  get_value_hook.Install(address::kGetBattleStat, GetValueHook,
+                         address::kVtable);
 #endif
 }
 
 void StatusReaction::PatchLoad() {
 #ifdef GAME_ORAS
   ReadFile();
+  ReadCustomFile();
   has_patched_now = false;
   PatchWord(address::kParalysisCannotMoveCompare,
             CompareR0(values[kParalysisCannotMove]),

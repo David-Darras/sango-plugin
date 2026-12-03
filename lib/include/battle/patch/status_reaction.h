@@ -54,6 +54,12 @@ namespace battle {
  * - `infatuation.cannot_move_percent`: the chance (0 to 100) that an infatuated
  *   Pokémon cannot move. Game: 50.
  *
+ * The file `status/custom.csv` has one line `slot,n`: the place (8 to 37) in
+ * the status conditions of a Pokémon that a status condition added by the user
+ * uses. A Pokémon that has this condition and no major one shows the seventh
+ * icon (`status/icon/7.bclim`) in its gauge. Without the file, nothing
+ * changes.
+ *
  * ORAS only.
  */
 class StatusReaction {

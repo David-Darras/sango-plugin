@@ -78,6 +78,11 @@ constexpr u32 kMaxFileSize = 16 * 1024;
 // sleep, freeze, burn, poison, bad poison). They are 50 x 10 images.
 constexpr u32 kFirstStatusIcon = 17;
 constexpr u32 kStatusIconCount = 6;
+// The seventh image is the icon of the status condition that the user adds. The gauge
+// of a battle asks for the icon of the paralysis, and the plugin gives this one.
+constexpr u32 kCustomStatusIndex = kStatusIconCount;
+constexpr u32 kStoredStatusIcons = kStatusIconCount + 1;
+bool custom_status_requested = false;
 constexpr u16 kStatusIconHeight = 10;
 
 // The first parameter is the place of the returned texture.
@@ -109,8 +114,8 @@ bool IsTypeIcon(const LayoutTexture& texture) {
 }
 
 // The texture of each status condition that has an image of the user.
-LayoutTexture status_textures[kStatusIconCount];
-State status_states[kStatusIconCount];
+LayoutTexture status_textures[kStoredStatusIcons];
+State status_states[kStoredStatusIcons];
 
 // Writes "sdmc:/sango-studio/status/icon/[<folder>/]<number>.bclim".
 void MakeStatusPath(u32 number, const c16* folder, c16* out) {
@@ -127,7 +132,7 @@ void MakeStatusPath(u32 number, const c16* folder, c16* out) {
   out[at] = 0;
 }
 
-// Reads the image of a status condition (0 to 5) from the SD card, and asks the
+// Reads the image of a status condition (0 to 6) from the SD card, and asks the
 // game to make a texture of it. Returns the texture, or null: the game then
 // keeps its own icon. The file of the language comes first; the English file is
 // only for English, as for the types of the game.
@@ -136,7 +141,7 @@ const LayoutTexture* LoadStatusImage(u32 index) {
   const c16* folder = battle::StudioTypes::GetLanguageFolder();
   if (folder != last_folder) {
     last_folder = folder;
-    for (u32 i = 0; i < kStatusIconCount; i++) status_states[i] = State::kNotTried;
+    for (u32 i = 0; i < kStoredStatusIcons; i++) status_states[i] = State::kNotTried;
   }
   if (status_states[index] == State::kReady) return &status_textures[index];
   if (status_states[index] == State::kFailed) return nullptr;
@@ -254,7 +259,10 @@ void GetImageHook(void* out, const void* self, u32 id) {
     LayoutTexture last_type;
     get_image_hook(&last_type, self, kFirstIcon + kGameTypeCount - 1);
     if (IsTypeIcon(last_type)) {
-      const LayoutTexture* texture = LoadStatusImage(id - kFirstStatusIcon);
+      const u32 index = (custom_status_requested && id == kFirstStatusIcon)
+                            ? kCustomStatusIndex
+                            : id - kFirstStatusIcon;
+      const LayoutTexture* texture = LoadStatusImage(index);
       if (texture != nullptr) {
         memcpy(out, texture, sizeof(*texture));
         return;
@@ -367,6 +375,10 @@ void TypeIcon::Initialize() {
   play_material_animation_hook.Install(address::kLayoutPlayMaterialAnimation,
                                 PlayMaterialAnimationHook);
 #endif
+}
+
+void TypeIcon::RequestCustomStatusIcon(bool requested) {
+  custom_status_requested = requested;
 }
 
 u32 TypeIcon::ReadFile(const c16* path, u8* buffer, u32 capacity) {

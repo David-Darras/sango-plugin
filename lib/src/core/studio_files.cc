@@ -27,6 +27,7 @@
 #include <cstring>
 
 #include "battle/patch/studio_abilities.h"
+#include "battle/patch/studio_status.h"
 #include "battle/patch/studio_items.h"
 #include "battle/patch/studio_moves.h"
 #include "battle/patch/studio_types.h"
@@ -230,6 +231,7 @@ void StudioFiles::Update() {
   if (first_load) {
     battle::StudioTypes::LoadAll();
     battle::StudioAbilities::LoadAll();
+    battle::StudioStatus::LoadAll();
     battle::StudioMoves::LoadAll();
     battle::StudioItems::LoadAll();
     pokemon::StudioFormulas::LoadAll();
@@ -360,6 +362,10 @@ void StudioFiles::Apply(const c8* path) {
   }
   if (std::memcmp(path, kAbilityFolder, sizeof(kAbilityFolder) - 1) == 0) {
     battle::StudioAbilities::Apply(path);
+    return;
+  }
+  if (battle::StudioStatus::Owns(path)) {
+    battle::StudioStatus::Apply(path);
     return;
   }
   // A file of a later version of the studio: this plugin does not read it.

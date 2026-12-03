@@ -28,6 +28,7 @@
 #include "battle/patch/battle.h"
 #include "battle/patch/trainer_team.h"
 #include "battle/patch/studio_trainers.h"
+#include "battle/patch/studio_status.h"
 #include "core/hook.h"
 #include "overworld/patch/tall_grass.h"
 #include "overworld/patch/placed_decorations.h"
@@ -59,6 +60,7 @@ void Setup::SetupTrainerHook(Config* config, void* game_manager,
   overworld::TallGrass::RemoveModelsBeforeBattle();
   RemoveFollowingPokemonBeforeBattle();
 #endif
+  StudioStatus::StartBattle();
   const TrainerId forced = GetInstance().trainer_id;
   if (forced != TrainerId::kNone) trainer_id = forced;
   setup_trainer_hook(config, game_manager, trainer_id, p1, format, p2);
@@ -83,6 +85,7 @@ void Setup::SetupWildHook(Config* config,
   overworld::TallGrass::RemoveModelsBeforeBattle();
   RemoveFollowingPokemonBeforeBattle();
 #endif
+  StudioStatus::StartBattle();
   setup_wild_hook(config, game_manager, opponent_team, p1, format, effect_id,
                   p2);
 

@@ -75,8 +75,9 @@ enum ConditionKind : u8 {
   kMoveTypeWasChanged = 27,
   kOwnerHoldsNoItem = 28,
   kOtherHpBelow = 29,
+  kOwnerHasType = 30,
 };
-constexpr u8 kLastCondition = kOtherHpBelow;
+constexpr u8 kLastCondition = kOwnerHasType;
 
 enum ActionKind : u8 {
   kChangeStat = 1,
@@ -102,8 +103,9 @@ enum ActionKind : u8 {
   kNeverMiss = 21,
   kFixedDamage = 22,
   kLeaveOneHp = 23,
+  kCureStatus = 24,
 };
-constexpr u8 kLastAction = kLeaveOneHp;
+constexpr u8 kLastAction = kCureStatus;
 
 // The targets of an action in the files.
 enum Target : u8 {
@@ -142,6 +144,9 @@ const u16 kPulseMoves[] = {399, 396, 505, 618, 352, 406};
 const u16 kBallMoves[] = {140, 411, 247, 301, 311, 360, 412, 486, 121, 188, 396,
                           402, 426, 545, 296, 331, 443, 491, 190, 192, 439};
 const u16 kPowderMoves[] = {78, 79, 77, 147, 600, 178};
+// Recover, Soft-Boiled, Rest, Milk Drink, Morning Sun, Synthesis, Moonlight,
+// Slack Off, Roost, Heal Order, Heal Pulse.
+const u16 kHealingMoves[] = {105, 135, 156, 208, 234, 235, 236, 303, 355, 456, 505};
 
 constexpr u32 kConditionSize = 3;
 constexpr u32 kActionSize = 7;
@@ -345,6 +350,7 @@ bool MoveInGroup(s32 group) {
   case 2: return InList(kPulseMoves, move);
   case 3: return InList(kBallMoves, move);
   case 4: return InList(kPowderMoves, move);
+  case 5: return InList(kHealingMoves, move);
   default: return false;
   }
 }
@@ -396,6 +402,15 @@ bool Test(const Condition& condition, Controller* controller, UID owner,
     return Value(SituationKey::kTypeEffectiveness) > kNormalEffectiveness;
   case kNoSubstitute:
     return Value(SituationKey::kSubstituteFlag) == 0;
+  case kOwnerHasType: {
+    // The Pokémon of the moment when the moment is about one, else the owner.
+    const Pokemon* pokemon = controller->GetPokemon(owner);
+    if (pokemon == nullptr) return false;
+    const s32 type = condition.arg;
+    return static_cast<s32>(pokemon->type_1) == type ||
+           static_cast<s32>(pokemon->type_2) == type ||
+           static_cast<s32>(pokemon->type_3) == type;
+  }
   case kHpNotFull: {
     Pokemon* owner_pokemon = controller->GetPokemon(owner);
     return owner_pokemon != nullptr && owner_pokemon->hp < owner_pokemon->max_hp;
@@ -559,6 +574,19 @@ void RunOn(const Action& action, Controller* controller, UID owner,
     controller->Apply(mutation);
     break;
   }
+  case kCureStatus: {
+    Pokemon* pokemon = controller->GetPokemon(target);
+    if (pokemon == nullptr || !HasStatus(pokemon, action.a)) break;
+    auto* mutation = Make<CureStatusMutation>(
+        controller, MutationKind::kCureStatus, owner, action);
+    mutation->status = static_cast<StatusCondition>(action.a);
+    mutation->target_ids[0] = target;
+    mutation->target_count = 1;
+    mutation->suppress_default_message = 1;
+    mutation->message.id = MutationMessageId::kNone;
+    controller->Apply(mutation);
+    break;
+  }
   case kHeal: {
     Pokemon* pokemon = controller->GetPokemon(target);
     if (pokemon == nullptr || pokemon->hp == 0) break;
@@ -629,6 +657,7 @@ bool Run(const Action& action, u16 moment, Controller* controller, UID owner,
     break;
   }
   case kGiveStatus:
+  case kCureStatus:
   case kHeal:
   case kChangeType:
   case kDamageHp: {
