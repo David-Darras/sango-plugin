@@ -97,6 +97,7 @@ void LoadItemDataPage(MainApplication& app, void* args);
 
 // The save data, one page for each part.
 void LoadSaveDataPage(MainApplication& app, void* args);
+void LoadSaveSlotsPage(MainApplication& app, void* args);
 
 // The graphics (lighting, filters, layouts and the model loader), the
 // scripts, the title screen and the system.

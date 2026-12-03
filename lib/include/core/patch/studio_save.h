@@ -54,6 +54,17 @@ public:
   /// Alpha Sapphire only: the other games do nothing.
   static void Load();
 
+  /// Returns true when the game can take a change: the player walks freely
+  /// in the world.
+  static bool CanTakeChanges();
+
+  /// Reads a save file of the game (the layout of the file "main", each block
+  /// at a multiple of `alignment` bytes) in the save in memory, and moves the
+  /// player to the place of the file. Returns false, with the save in memory
+  /// not changed, when the file is wrong. Call it when CanTakeChanges() is
+  /// true. Alpha Sapphire only.
+  static bool LoadMainFile(const c16* path, u32 alignment);
+
 private:
   /// The frames between two looks at the file (about two looks a second).
   static constexpr u32 kPollFrames = 30;

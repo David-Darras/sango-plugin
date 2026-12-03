@@ -115,6 +115,13 @@ constexpr uptr kSoundGetPlayerVolume = GAME_ADDRESS(0, 0x004CF118);
 /// Gives the id that the sound system uses for a sound id of the game (a
 /// group of sounds has one). Parameter: the sound id.
 constexpr uptr kSoundGetItemId = GAME_ADDRESS(0, 0x00115904);
+/// Reads the save file of the game in the save in memory. Parameters: the
+/// save manager, the file, the object of the save, the heap. Returns 0 when it
+/// succeeds.
+constexpr uptr kSaveFileLoad = GAME_ADDRESS(0, 0x0045DCC8);
+/// Writes the save in memory in the save file of the game. The parameters and
+/// the result are the same as the ones of the read function.
+constexpr uptr kSaveFileSave = GAME_ADDRESS(0, 0x0045DE34);
 /// Opens a file of the sound archive by its path (a music file).
 constexpr uptr kSoundOpenStreamFile = GAME_ADDRESS(0x0031B3B4, 0x0032FCE8);
 

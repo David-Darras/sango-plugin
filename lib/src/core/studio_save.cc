@@ -67,27 +67,21 @@ u8 party_bytes[kPartySize];
 
 u32 Padded(u32 size) { return (size + 3) & ~3u; }
 
-/// Opens the file of the changes. The SD card is mounted at the first miss.
-bool OpenChanges(sys::File* file) {
+/// Opens a file to read. The SD card is mounted at the first miss.
+bool OpenFile(sys::File* file, const c16* path) {
   static bool mounted = false;
-  file->Open(kPath, sys::File::kRead);
+  file->Open(path, sys::File::kRead);
   if (file->IsOpen()) return true;
   if (!mounted) {
     mounted = true;
     sys::File::MountSdmc();
-    file->Open(kPath, sys::File::kRead);
+    file->Open(path, sys::File::kRead);
   }
   return file->IsOpen();
 }
 
-/// True when the game can take a change: the player walks freely in the world.
-bool CanTakeChanges() {
-  return ProcessManager::IsOverworldActive() &&
-         EventManager::GetInstance().GetGameEvent() == nullptr &&
-         DataManager::GetInstance().GetOverworldModelManagerOrNull() !=
-             nullptr &&
-         overworld::MapManager::GetInstanceOrNull() != nullptr;
-}
+/// Opens the file of the changes.
+bool OpenChanges(sys::File* file) { return OpenFile(file, kPath); }
 
 /// Writes the Pokémon of the block of the party in the party of the player.
 void WriteLiveParty() {
@@ -110,6 +104,73 @@ void WriteLiveParty() {
 }
 
 } // namespace
+
+bool StudioSave::CanTakeChanges() {
+  return ProcessManager::IsOverworldActive() &&
+         EventManager::GetInstance().GetGameEvent() == nullptr &&
+         DataManager::GetInstance().GetOverworldModelManagerOrNull() !=
+             nullptr &&
+         overworld::MapManager::GetInstanceOrNull() != nullptr;
+}
+
+bool StudioSave::LoadMainFile(const c16* path, u32 alignment) {
+#ifdef GAME_ORAS
+  constexpr u32 kPositionSize = 0x150;
+  // The place of the player in the block of the position: the place of the
+  // next "Continue" when the game moves the player, the player as it was at
+  // the save, and the switch of that move.
+  constexpr u32 kMoveAt = 0x70;
+  constexpr u32 kPlayerAt = 0xF4;
+  constexpr u32 kMoveOnAt = 0x14E;
+  static u8 position[kPositionSize];
+
+  auto& save = savedata::SaveData::GetInstance();
+  const u32 mask = alignment - 1;
+  u32 total = 0;
+  for (u32 i = 0; i < savedata::SaveData::kSegmentCount; i++) {
+    u32 size = 0;
+    if (save.GetSegmentData(i, &size) == nullptr) return false;
+    if (i == kPositionBlock && size != kPositionSize) return false;
+    total += (size + mask) & ~mask;
+  }
+  sys::File file;
+  if (!OpenFile(&file, path)) return false;
+  // The file has all its bytes before the first block is written.
+  u8 last = 0;
+  if (file.Read(&last, 1, total - 1) != 1) return false;
+  file.Close();
+  file.Open(path, sys::File::kRead);
+  if (!file.IsOpen()) return false;
+  s64 skip = 0;
+  for (u32 i = 0; i < savedata::SaveData::kSegmentCount; i++) {
+    u32 size = 0;
+    u8* data = save.GetSegmentData(i, &size);
+    if (i == kPositionBlock) {
+      // The place of the player goes through the move, not through its block.
+      if (file.Read(position, size, skip) != static_cast<s32>(size)) {
+        return false;
+      }
+    } else {
+      WriteBlock(&file, i, data, size, skip);
+    }
+    skip = ((size + mask) & ~mask) - size;
+  }
+  const bool moves = position[kMoveOnAt] != 0;
+  const u8* at = position + (moves ? kMoveAt : kPlayerAt);
+  Header header = {};
+  header.map = at[moves ? 2 : 0] | (at[moves ? 3 : 1] << 8);
+  header.facing = at[moves ? 6 : 2];
+  std::memcpy(&header.x, at + 0x10, 4);
+  std::memcpy(&header.y, at + 0x14, 4);
+  std::memcpy(&header.z, at + 0x18, 4);
+  MovePlayer(header);
+  return true;
+#else
+  (void)path;
+  (void)alignment;
+  return false;
+#endif
+}
 
 void StudioSave::Load() {
 #ifdef GAME_ORAS

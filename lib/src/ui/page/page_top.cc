@@ -63,6 +63,9 @@ void LoadTopPage(MainApplication& app, void* args) {
      .Add("Save Data", LoadSaveDataPage)
      .WithDescription("The save file: money, badges, bag, team, boxes... "
          "Change it with care.")
+     .Add("Save Slots", LoadSaveSlotsPage)
+     .WithDescription("Eight slots on the SD card: save in a slot or load "
+         "one.")
      .Add("Game Data", LoadGameDataPage)
      .WithDescription("The tables of the game: species, moves, TMs, items "
          "and the type chart.")
