@@ -214,6 +214,9 @@ static constexpr u32 kLayoutToken = 0x23000000;
 // The files of the battle backgrounds that Sango Studio replaces (the archive
 // 136), compressed as in the archive.
 static constexpr u32 kStudioBackgroundToken = 0x22000000;
+// The packs of the weather of the world that Sango Studio replaces (the archive
+// 60, eight files), compressed as in the archive.
+static constexpr u32 kStudioWeatherToken = 0x19000000;
 // The camera animations of the battles that Sango Studio changes (the archive
 // 3), not compressed.
 static constexpr u32 kStudioCameraToken = 0x20000000;
@@ -314,6 +317,7 @@ static OverrideEntry text_entries[8][kMaxTextFiles];
 // the sets of these archives share this list of entries.
 static OverrideEntry studio_background_entries[160];
 static OverrideEntry studio_camera_entries[256];
+static OverrideEntry studio_weather_entries[16];
 #include "core/data/layout_pool.inc"
 static OverrideEntry layout_entries[kLayoutPoolSize];
 static OverrideSet override_sets[] = {
@@ -510,6 +514,12 @@ static OverrideSet override_sets[] = {
     {ArchiveId::kBattleBackground, u"sdmc:/sango-studio/battle/background/index.bin",
      u"sdmc:/sango-studio/battle/background/%d.bin", kStudioBackgroundToken, true,
      studio_background_entries, 160, 0, false},
+    // The weather of the world: one pack for each weather, with the bytes of the
+    // file of the archive (compressed). The game reads this archive in its fast
+    // mode: not tested with a replaced file.
+    {ArchiveId::kWeather, u"sdmc:/sango-studio/weather/world/index.bin",
+     u"sdmc:/sango-studio/weather/world/%d.bin", kStudioWeatherToken, true,
+     studio_weather_entries, 16, 0, false},
     // The camera animations of the battles: the files have the bytes of the
     // files of the archive (not compressed).
     {ArchiveId::kBattle3d, u"sdmc:/sango-studio/battle/camera/index.bin",
