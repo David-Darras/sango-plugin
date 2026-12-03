@@ -25,6 +25,7 @@
 #include "battle/patch/battle.h"
 #include "battle/patch/idle_effect.h"
 #include "battle/patch/rest_camera.h"
+#include "battle/patch/status_reaction.h"
 #include "battle/patch/item_extension.h"
 #include "battle/patch/trainer_model_extension.h"
 
@@ -77,6 +78,7 @@ constexpr u32 kLevelUpSlots = 6;
 void Battle::Initialize() {
   TypeChart::Initialize();
   IdleEffects::Initialize();
+  StatusReaction::Initialize();
   level_up_hook.Install(address::kLevelUp, LevelUpHook, address::kVtable);
   start_mega_evolution_animation_hook.Install(
       address::kStartMegaEvolutionAnimation, StartMegaEvolutionAnimationHook,
@@ -160,6 +162,7 @@ void Battle::PatchLoad() {
   ItemExtension::PatchBattleLoad();
   IdleEffects::OnBattleStart();
   RestCamera::OnBattleStart();
+  StatusReaction::PatchLoad();
 
   auto& feat = GetInstance();
   if (!feat.can_use_item) {

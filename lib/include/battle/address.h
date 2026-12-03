@@ -53,6 +53,25 @@ constexpr uptr kInverseBattleFlag = GAME_ADDRESS(0, 0x08152AD9);
 /// The function that shows the icon of a type in a pane of a battle layout
 /// (this, the layout, the pane, the type). ORAS only.
 constexpr uptr kShowTypeIcon = GAME_ADDRESS(0, 0x0074B2DC);
+
+/// The numbers of the status conditions in the code of the battle (see
+/// battle/patch/status_reaction.h). ORAS only. The damage at the end of a turn
+/// (the Pokémon, the condition), the stat of a Pokémon (the Pokémon, the
+/// number of the stat), then the instructions that hold a number of the game.
+constexpr uptr kCalcStatusDamage = GAME_ADDRESS(0, 0x007C5104);
+constexpr uptr kGetBattleStat = GAME_ADDRESS(0, 0x0076D934);
+constexpr uptr kParalysisCannotMoveCompare = GAME_ADDRESS(0, 0x0071AD1C);
+constexpr uptr kParalysisSpeedMultiply = GAME_ADDRESS(0, 0x007604D8);
+constexpr uptr kFreezeThawCompare = GAME_ADDRESS(0, 0x0071AA58);
+constexpr uptr kBurnPhysicalDamage = GAME_ADDRESS(0, 0x00763380);
+constexpr uptr kConfusionHitItselfCompare = GAME_ADDRESS(0, 0x007146F4);
+constexpr uptr kInfatuationCompare = GAME_ADDRESS(0, 0x0071766C);
+constexpr uptr kSleepTurnsRange = GAME_ADDRESS(0, 0x007587F4);
+constexpr uptr kSleepTurnsMinimum = GAME_ADDRESS(0, 0x00758800);
+constexpr uptr kYawnSleepTurnsRange = GAME_ADDRESS(0, 0x0079BB4C);
+constexpr uptr kYawnSleepTurnsMinimum = GAME_ADDRESS(0, 0x0079BB58);
+constexpr uptr kConfusionTurnsRange = GAME_ADDRESS(0, 0x007433C4);
+constexpr uptr kConfusionTurnsMinimum = GAME_ADDRESS(0, 0x007433D0);
 constexpr uptr kGetEffectiveness = GAME_ADDRESS(0x00719DB8, 0x00769D1C);
 constexpr uptr kGetPokemonTypes = GAME_ADDRESS(0x00719E4C, 0x00769DB0);
 

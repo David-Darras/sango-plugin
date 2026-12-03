@@ -41,6 +41,11 @@ namespace renderer {
  * The image is 50 x 20 pixels, in the format RGBA4, as the icons of the game
  * (see tools/png_to_bclim.py).
  *
+ * The same function gives the six icons of the status conditions (50 x 10
+ * pixels): the image comes from sdmc:/sango-studio/status/icon/<number>.bclim,
+ * or from the folder of the language, and without the file the game keeps its
+ * icon.
+ *
  * The buttons of the moves of a battle also have the colour of the type: the
  * game picks it with a frame of an animation, and a new type has none. The
  * plugin gives the frame of the colour_type of the type to its buttons. ORAS

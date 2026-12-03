@@ -90,6 +90,10 @@ public:
   /// folder). The English icon file is the icon of every language for a new
   /// type, and the icon of English only for a type of the game.
   static bool IsEnglish();
+
+  /// Returns the name of the SD card folder of the language of the game ("fr",
+  /// "de"...), or nullptr for English (and for a language without folder).
+  static const c16* GetLanguageFolder();
 };
 
 } // namespace battle

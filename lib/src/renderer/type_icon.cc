@@ -74,6 +74,12 @@ constexpr u32 kFooterFileSizeOffset = 0x0C;
 constexpr u32 kAlignment = 128;
 constexpr u32 kMaxFileSize = 16 * 1024;
 
+// In the same resource: the images of the six status conditions (paralysis,
+// sleep, freeze, burn, poison, bad poison). They are 50 x 10 images.
+constexpr u32 kFirstStatusIcon = 17;
+constexpr u32 kStatusIconCount = 6;
+constexpr u16 kStatusIconHeight = 10;
+
 // The first parameter is the place of the returned texture.
 core::Hook<void(void*, const void*, u32)> get_image_hook;
 core::Hook<void(void*, u32, f32)> seek_animation_hook;
@@ -100,6 +106,67 @@ State states[kMaxTypes];
 bool IsTypeIcon(const LayoutTexture& texture) {
   return texture.physical_address != 0 && texture.width == kIconWidth &&
          texture.height == kIconHeight;
+}
+
+// The texture of each status condition that has an image of the user.
+LayoutTexture status_textures[kStatusIconCount];
+State status_states[kStatusIconCount];
+
+// Writes "sdmc:/sango-studio/status/icon/[<folder>/]<number>.bclim".
+void MakeStatusPath(u32 number, const c16* folder, c16* out) {
+  static const c16 kRoot[] = u"sdmc:/sango-studio/status/icon/";
+  static const c16 kSuffix[] = u".bclim";
+  u32 at = 0;
+  for (const c16* c = kRoot; *c != 0; c++) out[at++] = *c;
+  if (folder != nullptr) {
+    for (const c16* c = folder; *c != 0; c++) out[at++] = *c;
+    out[at++] = u'/';
+  }
+  out[at++] = static_cast<c16>(u'0' + number);
+  for (const c16* c = kSuffix; *c != 0; c++) out[at++] = *c;
+  out[at] = 0;
+}
+
+// Reads the image of a status condition (0 to 5) from the SD card, and asks the
+// game to make a texture of it. Returns the texture, or null: the game then
+// keeps its own icon. The file of the language comes first; the English file is
+// only for English, as for the types of the game.
+const LayoutTexture* LoadStatusImage(u32 index) {
+  static const c16* last_folder = reinterpret_cast<const c16*>(1);
+  const c16* folder = battle::StudioTypes::GetLanguageFolder();
+  if (folder != last_folder) {
+    last_folder = folder;
+    for (u32 i = 0; i < kStatusIconCount; i++) status_states[i] = State::kNotTried;
+  }
+  if (status_states[index] == State::kReady) return &status_textures[index];
+  if (status_states[index] == State::kFailed) return nullptr;
+  status_states[index] = State::kFailed;
+
+  c16 path[64];
+  MakeStatusPath(index + 1, folder, path);
+  core::HeapBuffer file(kMaxFileSize);
+  if (!file.IsValid()) return nullptr;
+  const u32 size = TypeIcon::ReadFile(path, file.Get(), file.Size());
+  if (size == 0) return nullptr;
+  auto* image =
+      static_cast<u8*>(core::GameFile::AllocateDevice(size, kAlignment));
+  if (image == nullptr) return nullptr;
+  memcpy(image, file.Get(), size);
+  svcFlushProcessDataCache(CUR_PROCESS_HANDLE, reinterpret_cast<u32>(image),
+                           size);
+  LayoutTexture texture;
+  memset(&texture, 0, sizeof(texture));
+  core::GameFunction<void(void*, const void*, u32, u32)>::Call(
+      address::kLayoutMakeImage, &texture, image, size, kMemoryFromFile);
+  if (texture.physical_address == 0 || texture.width != kIconWidth ||
+      texture.height != kStatusIconHeight) {
+    ui::Log::Print(u"status icon %u: the game refused the image (%ux%u)",
+                   index + 1, texture.width, texture.height);
+    return nullptr;
+  }
+  status_textures[index] = texture;
+  status_states[index] = State::kReady;
+  return &status_textures[index];
 }
 
 // The type that has an image to give, or null.
@@ -181,6 +248,21 @@ const LayoutTexture* LoadTypeImage(u32 type) {
 // they are the type icons, the resource is the one of the common graphic font,
 // and the numbers after them are for the types that the plugin adds.
 void GetImageHook(void* out, const void* self, u32 id) {
+  if (id >= kFirstStatusIcon && id < kFirstStatusIcon + kStatusIconCount) {
+    // A status icon of the common graphic font: the image of the user, when
+    // there is one. The same resource has the type icons after it.
+    LayoutTexture last_type;
+    get_image_hook(&last_type, self, kFirstIcon + kGameTypeCount - 1);
+    if (IsTypeIcon(last_type)) {
+      const LayoutTexture* texture = LoadStatusImage(id - kFirstStatusIcon);
+      if (texture != nullptr) {
+        memcpy(out, texture, sizeof(*texture));
+        return;
+      }
+    }
+    get_image_hook(out, self, id);
+    return;
+  }
   const u32 type = id >= kFirstIcon ? id - kFirstIcon : kMaxTypes;
   const bool is_new = type >= kGameTypeCount && type < kMaxTypes;
   const bool wants_image = FindImageType(type) != nullptr;

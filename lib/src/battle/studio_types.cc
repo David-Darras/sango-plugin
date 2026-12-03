@@ -381,6 +381,10 @@ bool StudioTypes::IsEnglish() {
   return LanguageFolder(sys::Core::GetInstance().GetLanguage()) == nullptr;
 }
 
+const c16* StudioTypes::GetLanguageFolder() {
+  return LanguageFolder(sys::Core::GetInstance().GetLanguage());
+}
+
 void StudioTypes::RefreshLanguage() {
   const sys::Language language = sys::Core::GetInstance().GetLanguage();
   if (language == loaded_language) return;
