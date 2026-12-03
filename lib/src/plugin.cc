@@ -50,6 +50,7 @@
 #include "overworld/patch/trigger_editor.h"
 #include "core/patch/process_patch.h"
 #include "core/patch/studio_files.h"
+#include "core/patch/mixer.h"
 #include "core/patch/music_lock.h"
 #include "core/patch/script_loader.h"
 #include "overworld/patch/auto_surf.h"
@@ -156,6 +157,7 @@ void InitializeEngine() {
   renderer::ModelFilter::Initialize();
   battle::Battle::Initialize();
   core::MusicLock::Initialize();
+  core::Mixer::Initialize();
   battle::ShinyEntry::Initialize();
   overworld::PlayerCheats::Initialize();
   core::ProcessPatch::Initialize();
@@ -224,6 +226,7 @@ void UpdateFrame() {
   application->Update(controller);
   ui::ScreenshotMode::Update();
   core::CheatCodeManager::GetInstance().Update();
+  core::Mixer::Update();
 
   // The features of AddFrameListener(), before the characters that they add.
   frame_listeners.Emit();

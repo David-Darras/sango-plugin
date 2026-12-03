@@ -106,6 +106,15 @@ constexpr uptr kSoundFadeInMusic = GAME_ADDRESS(0, 0x0044D35C);
 /// The sound manager of the game: the pointer at +4 leads to the music
 /// player, which keeps the id of the playing music at +0x20 (ORAS only).
 constexpr uptr kSoundManager = GAME_ADDRESS(0, 0x005F4F88);
+/// Writes the volume of a group of sounds (a player of the sound system).
+/// Parameters: the sound system, the id of the group, the volume.
+constexpr uptr kSoundSetPlayerVolume = GAME_ADDRESS(0, 0x0011BFA0);
+/// Reads the volume of a group of sounds. Parameters: the sound system, the
+/// id of the group.
+constexpr uptr kSoundGetPlayerVolume = GAME_ADDRESS(0, 0x004CF118);
+/// Gives the id that the sound system uses for a sound id of the game (a
+/// group of sounds has one). Parameter: the sound id.
+constexpr uptr kSoundGetItemId = GAME_ADDRESS(0, 0x00115904);
 /// Opens a file of the sound archive by its path (a music file).
 constexpr uptr kSoundOpenStreamFile = GAME_ADDRESS(0x0031B3B4, 0x0032FCE8);
 

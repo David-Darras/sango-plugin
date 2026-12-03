@@ -20,6 +20,7 @@
  * @brief The menu page of the sounds and the music.
  */
 
+#include "core/patch/mixer.h"
 #include "core/patch/music_files.h"
 #include "core/patch/music_lock.h"
 #include "ui/page/enum_names.h"
@@ -27,17 +28,15 @@
 #include "system/native/sound.h"
 
 namespace ui {
-static f32 pokemon_cry_volume = 1.0f;
 static SpeciesId pokemon_cry_species = SpeciesId::kNone;
 static u16 sound_effect_id = 0;
 static BackgroundMusicId background_music = BackgroundMusicId::kDefault;
+static const c8* const kVolumeDescription =
+    "1 is the volume of the game. 0 is silent. A value above 1 can distort "
+    "the sound.";
 static u32 sd_music = 0;
 static u32 sd_music_count = 0;
 static const c8* sd_music_names[core::MusicFiles::kMaxFiles];
-
-void ChangePokemonCryVolume(void*) {
-  sys::Sound::ChangePokemonCryVolume(pokemon_cry_volume);
-}
 
 void PlayPokemonCry(void*) {
   sys::Sound::PlayPokemonCry(pokemon_cry_species);
@@ -58,6 +57,7 @@ void PlaySdMusic(void*) {
 
 void LoadSoundPage(MainApplication& app, void* args) {
   auto& files = core::MusicFiles::GetInstance();
+  auto& mixer = core::Mixer::GetInstance();
   sd_music_count = files.LoadList();
   for (u32 i = 0; i < sd_music_count; i++) {
     sd_music_names[i] = files.GetTitle(i);
@@ -68,10 +68,21 @@ void LoadSoundPage(MainApplication& app, void* args) {
                        "change in a battle, when the zone changes, or in "
                        "the other places where the game changes its music. "
                        "The music of this page still plays.")
-      .Add("Pokemon Cry Volume", pokemon_cry_volume)
+      .Add("Music Volume", mixer.music)
+      .WithMin(0)
+      .WithMax(2)
       .WithFactor(0.1f)
-      .WithCallback(ChangePokemonCryVolume)
-      .WithDescription("Press {A} to use this volume. 1 is the normal volume.")
+      .WithDescription(kVolumeDescription)
+      .Add("Sound Effects Volume", mixer.effects)
+      .WithMin(0)
+      .WithMax(2)
+      .WithFactor(0.1f)
+      .WithDescription(kVolumeDescription)
+      .Add("Pokemon Cries Volume", mixer.cries)
+      .WithMin(0)
+      .WithMax(2)
+      .WithFactor(0.1f)
+      .WithDescription(kVolumeDescription)
       .AddSpecies("Pokemon Cry", pokemon_cry_species)
       .WithCallback(PlayPokemonCry)
       .WithDescription("Press {A} to play the cry.")

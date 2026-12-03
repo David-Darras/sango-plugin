@@ -38,6 +38,7 @@
 #include "core/ini.h"
 #include "core/parse_float.h"
 #include "core/patch/game_speed.h"
+#include "core/patch/mixer.h"
 #include "core/patch/music_files.h"
 #include "core/patch/music_lock.h"
 #include "core/patch/studio_files.h"
@@ -312,6 +313,9 @@ const Setting kSettings[] = {
     SANGO_FEATURE("system.music_files",
                   MusicFiles::GetInstance().is_enabled),
     SANGO_FEATURE("system.music_lock", MusicLock::GetInstance().is_enabled),
+    SANGO_FEATURE("system.music_volume", Mixer::GetInstance().music),
+    SANGO_FEATURE("system.effects_volume", Mixer::GetInstance().effects),
+    SANGO_FEATURE("system.cries_volume", Mixer::GetInstance().cries),
     SANGO_FEATURE("system.free_keyboard",
                   ui::KeyboardPatch::GetInstance().is_enabled),
     SANGO_FEATURE("system.performance",
