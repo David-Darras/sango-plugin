@@ -60,6 +60,7 @@
 #include "core/patch/script_loader.h"
 #include "overworld/patch/auto_surf.h"
 #include "overworld/patch/fishing_help.h"
+#include "overworld/patch/fixed_pokemon.h"
 #include "pokemon/patch/machine_moves.h"
 #include "overworld/patch/camera.h"
 #include "overworld/patch/overworld.h"
@@ -304,6 +305,7 @@ void DrawFrame() {
   core::CrashReport::Update();
   overworld::FishingHelp::Update();
   pokemon::MachineMoves::Update();
+  overworld::FixedPokemon::Update();
   core::StudioFeatures::Update();
 }
 } // namespace plugin
