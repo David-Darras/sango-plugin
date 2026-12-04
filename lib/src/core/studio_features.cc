@@ -54,6 +54,7 @@
 #include "renderer/patch/lighting.h"
 #include "renderer/patch/model_filter.h"
 #include "ui/patch/app_status.h"
+#include "pokemon/patch/egg_design.h"
 #include "ui/patch/starter_choice.h"
 #include "ui/patch/keyboard_patch.h"
 #include "ui/patch/new_game.h"
@@ -482,6 +483,8 @@ const Setting kSettings[] = {
                   overworld::MapGraft::GetInstance().is_enabled),
     SANGO_FEATURE("pokemon.starter_preview",
                   ui::StarterChoice::GetInstance().show_real_pokemon),
+    SANGO_FEATURE("pokemon.egg_designs",
+                  pokemon::EggDesign::GetInstance().is_enabled),
     SANGO_FEATURE("pokemon.random_gifts",
                   overworld::GiftPokemon::GetInstance().randomize_species),
     SANGO_FEATURE("pokemon.random_trades",

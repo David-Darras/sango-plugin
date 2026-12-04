@@ -42,6 +42,7 @@
 #include "ui/main_application.h"
 #include "ui/page/pages.h"
 #include "ui/patch/app_status.h"
+#include "pokemon/patch/egg_design.h"
 #include "ui/patch/starter_choice.h"
 #include "pokemon/data/za_mega.inc"
 
@@ -246,6 +247,11 @@ void LoadPokemonPage(MainApplication& app, void* args) {
      .Add("Randomize Trades",
           overworld::Trade::GetInstance().randomize_species)
      .WithDescription("The Pokemon of the in-game trades are random.")
+#ifdef GAME_ORAS
+     .Add("Egg Designs", pokemon::EggDesign::GetInstance().is_enabled)
+     .WithDescription("On: the Eggs of the species of egg_designs.csv show "
+                      "the model and the icon that Sango Studio gave them.")
+#endif
      .Add("Show Real Starters",
           ui::StarterChoice::GetInstance().show_real_pokemon)
      .WithDescription("On: the starter choice screen shows the Pokemon that "

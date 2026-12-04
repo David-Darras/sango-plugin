@@ -28,6 +28,7 @@
 #include "core/hook.h"
 #include "core/problems.h"
 #include "pokemon/address.h"
+#include "pokemon/patch/egg_design.h"
 #include "system/native/file.h"
 
 namespace pokemon {
@@ -53,6 +54,18 @@ core::Hook<u32(u32, u32, u32, bool, u32, bool)> icon_file_hook;
 // species 0.
 u32 GetIconFileHook(u32 species, u32 form, u32 sex, bool egg, u32 animation,
                     bool flip) {
+  // An Egg with a design shows the icon of its design.
+  if (egg) {
+    SpeciesId design_species;
+    FormId design_form;
+    if (EggDesign::Find(static_cast<SpeciesId>(species),
+                        static_cast<FormId>(form), design_species,
+                        design_form)) {
+      species = static_cast<u32>(design_species);
+      form = static_cast<u32>(design_form);
+      egg = false;
+    }
+  }
   // A form that a pack adds to a species of the game has its icon in the table.
   if (species < SpeciesPacks::kFirstSpecies && form != 0 && !egg) {
     const u32 file = SpeciesPacks::IconFile(static_cast<u16>(species),

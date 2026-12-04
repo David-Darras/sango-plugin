@@ -32,6 +32,7 @@
 #include "renderer/patch/type_icon.h"
 #include "core/hook.h"
 #include "core/problems.h"
+#include "pokemon/patch/egg_design.h"
 #include "core/utils.h"
 #include "system/native/file.h"
 #include "system/address.h"
@@ -635,8 +636,24 @@ static void LoadOverrideIndex(OverrideSet& set) {
   set.count = complete < count ? complete : count;
 }
 
+// The file of the Egg of the hatching sequence (the archive of the cutscene
+// models): when the Pokémon that hatches has an egg design, the file comes from
+// species/hatch of the SD card. Returns its size, or 0 for the file of the game.
+static constexpr u32 kHatchEggFile = 1053;
+static u32 HatchEggFile(const OverrideSet& set, u32 file_id,
+                        const c16*& path) {
+  if (set.archive != ArchiveId::kCutsceneData || file_id != kHatchEggFile) {
+    return 0;
+  }
+  return pokemon::EggDesign::FindHatchFile(path);
+}
+
 // Returns the size of the file of the SD card, or 0 when it is not there.
 static u32 OverrideSize(OverrideSet& set, u32 file_id) {
+  const c16* hatch_path = nullptr;
+  if (const u32 hatch_size = HatchEggFile(set, file_id, hatch_path)) {
+    return hatch_size;
+  }
   LightLock_Lock(&override_index_lock);
   LoadOverrideIndex(set);
   u32 size = 0;
@@ -826,8 +843,10 @@ static void ServeFile(OverrideSet& set, u32 file_id, void* buffer, u32 size) {
   }
   c16 path[64];
   Utils::Format(path, set.file_format, file_id);
+  const c16* open_path = path;
+  HatchEggFile(set, file_id, open_path);
   sys::File file;
-  if (!OpenSd(&file, path)) return;
+  if (!OpenSd(&file, open_path)) return;
   file.Read(buffer, size);
   file.Close();
   if (set.archive == ArchiveId::kBattleMoveChoreography) {
@@ -857,8 +876,10 @@ static void ServePart(OverrideSet& set, u32 file_id, u32 position, void* buffer,
   if (set.token != kStudioToken) {
     Utils::Format(path, set.file_format, file_id);
   }
+  const c16* open_path = path;
+  HatchEggFile(set, file_id, open_path);
   sys::File file;
-  if (!OpenSd(&file, set.token == kStudioToken ? kStudioPokedexPath : path)) {
+  if (!OpenSd(&file, set.token == kStudioToken ? kStudioPokedexPath : open_path)) {
     return;
   }
   file.Read(buffer, size, position);

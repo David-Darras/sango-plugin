@@ -24,6 +24,7 @@
 
 #include "pokemon/patch/model_replacement.h"
 #include "core/hook.h"
+#include "pokemon/patch/egg_design.h"
 #include "pokemon/patch/species_table.h"
 #include "pokemon/address.h"
 
@@ -40,6 +41,7 @@ void ModelReplacement::Initialize() {
 void ModelReplacement::CreateHook(void* model, PokeInfo* info, void* p0, void* p1,
                               void* p2, void* p3) {
   auto& feat = GetInstance();
+  EggDesign::PatchModelRequest(info);
   SpeciesTable::PatchModelRequest(info);
   feat.on_create.Emit(info);
   create_hook(model, info, p0, p1, p2, p3);
