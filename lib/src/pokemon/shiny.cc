@@ -26,6 +26,7 @@
 
 #include "core/hook.h"
 #include "core/address.h"
+#include "core/utils.h"
 #include "pokemon/address.h"
 
 namespace pokemon {
@@ -56,6 +57,20 @@ u32 Shiny::ToNormalHook(u32 id, u32 pid) {
   if (GetInstance().rate == ShinyRate::kOff && threshold == kGameThreshold)
     return to_normal_hook(id, pid);
   return kForcedNormal;
+}
+
+bool Shiny::IsCustom() {
+  return GetInstance().rate != ShinyRate::kOff || threshold != kGameThreshold;
+}
+
+bool Shiny::Roll() {
+  const ShinyRate rate = GetInstance().rate;
+  if (rate != ShinyRate::kOff) {
+    const u32 bits = static_cast<u32>(rate) - 1u;
+    return core::Utils::GetRandomValue(1u << bits) == 0u;
+  }
+  if (threshold == kGameThreshold) return core::Utils::GetRandomValue(4096) == 0u;
+  return core::Utils::GetRandomValue(65536) < threshold;
 }
 
 bool Shiny::IsShinyHook(u32 id, u32 pid) {

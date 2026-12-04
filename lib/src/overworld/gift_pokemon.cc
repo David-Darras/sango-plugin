@@ -25,6 +25,8 @@
 #include "overworld/patch/gift_pokemon.h"
 #include "core/hook.h"
 #include "pokemon/native/gift_pokemon_data.h"
+#include "pokemon/native/species_data.h"
+#include "pokemon/patch/shiny.h"
 #include "core/utils.h"
 #include "overworld/address.h"
 #include "pokemon/address.h"
@@ -55,8 +57,51 @@ void GiftPokemon::RandomizeSpecies(u32 idx) {
   entry.form = FormId::kNormal;
 }
 
+namespace {
+constexpr u32 kStarterCount = 3;
+bool is_prepared[kStarterCount] = {false, false, false};
+// What the game data says before the first draw: the draw starts from it each time.
+ShinyRoll saved_shiny[kStarterCount];
+GenderRoll saved_gender[kStarterCount];
+bool is_saved[kStarterCount] = {false, false, false};
+} // namespace
+
+bool GiftPokemon::IsStarterPrepared(u32 idx) {
+  return idx < kStarterCount && is_prepared[idx];
+}
+
+void GiftPokemon::PrepareStarter(u32 idx) {
+  if (idx >= kStarterCount) return;
+  auto& entry = pokemon::GiftPokemonData::GetInstance(idx);
+  if (!is_saved[idx]) {
+    saved_shiny[idx] = entry.shiny;
+    saved_gender[idx] = entry.gender;
+    is_saved[idx] = true;
+  }
+  if (GetInstance().randomize_species) RandomizeSpecies(idx);
+
+  entry.shiny = saved_shiny[idx];
+  if (entry.shiny == ShinyRoll::kRandom) {
+    entry.shiny = pokemon::Shiny::Roll() ? ShinyRoll::kShiny : ShinyRoll::kNotShiny;
+  }
+  entry.gender = saved_gender[idx];
+  if (entry.gender == GenderRoll::kRandom) {
+    const u8 ratio = pokemon::SpeciesData::GetInstance(entry.species, entry.form).gender_ratio;
+    if (ratio == 0) {
+      entry.gender = GenderRoll::kMale;
+    } else if (ratio == 254) {
+      entry.gender = GenderRoll::kFemale;
+    } else if (ratio != 255) {
+      entry.gender = core::Utils::GetRandomValue(256) < ratio ? GenderRoll::kFemale
+                                                              : GenderRoll::kMale;
+    }
+  }
+  is_prepared[idx] = true;
+}
+
 s32 GiftPokemon::ScriptAddPokemonToTeamHook(u32* a1, u32* a2) {
-  if (GetInstance().randomize_species) RandomizeSpecies(a2[1]);
+  // A starter that the screen showed keeps its species.
+  if (GetInstance().randomize_species && !IsStarterPrepared(a2[1])) RandomizeSpecies(a2[1]);
   return script_add_pokemon_to_team_hook(a1, a2);
 }
 

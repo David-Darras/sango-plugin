@@ -56,6 +56,13 @@ struct Shiny : public ShinySettings {
   /// pokemon/patch/studio_formulas.h).
   static void SetThreshold(u32 threshold);
 
+  /// Returns true when the chance of a shiny Pokémon is not the chance of the game.
+  static bool IsCustom();
+
+  /// Draws once with the current chance (the setting `rate`, the number of SetThreshold() or the
+  /// chance of the game). Returns true for a shiny Pokémon.
+  static bool Roll();
+
 private:
   static u32 ToShinyHook(u32 id, u32 pid);
   static u32 ToNormalHook(u32 id, u32 pid);

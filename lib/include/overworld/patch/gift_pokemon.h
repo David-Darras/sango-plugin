@@ -38,8 +38,20 @@ public:
   /// Runs the script function that gives a Pokémon, without the randomizer.
   static s32 AddPokemonWithoutRandomizer(u32* a1, u32* a2);
 
+  /**
+   * @brief Draws the random parts of a starter, once, and writes the result in its gift.
+   *
+   * The species (when `randomize_species` is on), the shininess and the gender are
+   * drawn here and stored in the gift data. The starter selection screen shows this
+   * result and the gift gives the same Pokémon: the screen and the battle never differ.
+   * Call it each time the screen loads: it draws again.
+   * @param idx The gift of the starter (0 to 2).
+   */
+  static void PrepareStarter(u32 idx);
+
 private:
   static void RandomizeSpecies(u32 idx);
+  static bool IsStarterPrepared(u32 idx);
   static s32 ScriptAddPokemonToTeamHook(u32* a1, u32* a2);
 };
 

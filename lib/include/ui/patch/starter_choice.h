@@ -25,6 +25,11 @@
 #include "common.h"
 #include "pokemon/constant/species.h"
 
+namespace pokemon {
+struct GiftPokemonData;
+struct PokeInfo;
+} // namespace pokemon
+
 namespace ui {
 
 /// Changes the three starter Pokémon of the starter selection.
@@ -36,6 +41,9 @@ public:
   SpeciesId candidates[kCount] = {SpeciesId::kNone, SpeciesId::kNone,
                                 SpeciesId::kNone};
   bool is_egg[kCount] = {false, false, false};
+  /// true: the screen shows the Pokémon that the game will give (shiny, form, gender and the random
+  /// choices are drawn when the screen opens). false: the screen of the game.
+  bool show_real_pokemon = false;
 
   static void PatchLoad();
 
@@ -43,7 +51,7 @@ private:
   static constexpr u32 kViewStride = 0x54;
   static constexpr u32 kModelStride = 0x170;
 
-  static void Apply(PokeInfo* info, SpeciesId species, bool is_egg);
+  static void Apply(PokeInfo* info, const pokemon::GiftPokemonData& gift);
 };
 
 } // namespace ui

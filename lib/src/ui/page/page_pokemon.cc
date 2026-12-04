@@ -42,6 +42,7 @@
 #include "ui/main_application.h"
 #include "ui/page/pages.h"
 #include "ui/patch/app_status.h"
+#include "ui/patch/starter_choice.h"
 #include "pokemon/data/za_mega.inc"
 
 namespace ui {
@@ -245,6 +246,10 @@ void LoadPokemonPage(MainApplication& app, void* args) {
      .Add("Randomize Trades",
           overworld::Trade::GetInstance().randomize_species)
      .WithDescription("The Pokemon of the in-game trades are random.")
+     .Add("Show Real Starters",
+          ui::StarterChoice::GetInstance().show_real_pokemon)
+     .WithDescription("On: the starter choice screen shows the Pokemon that "
+                      "the game gives (shiny, form, gender, random choices).")
      .AddSection("Rules")
      .Add("No EV Limit", pokemon::ItemCustomizer::GetInstance().remove_limit)
      .WithDescription("The items that raise the EVs (vitamins, wings) work "

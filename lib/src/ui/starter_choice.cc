@@ -24,25 +24,39 @@
 
 #include "ui/patch/starter_choice.h"
 #include "core/address.h"
+#include "overworld/patch/gift_pokemon.h"
+#include "pokemon/native/gift_pokemon_data.h"
+#include "pokemon/native/species_data.h"
+#include "pokemon/patch/shiny.h"
 
 namespace ui {
 
 void StarterChoice::PatchLoad() {
-  auto& feat = GetInstance();
-  if (feat.candidates[0] == SpeciesId::kNone) return;
+#ifdef GAME_ORAS
+  const auto& feat = GetInstance();
+  if (!feat.show_real_pokemon) return;
   for (u32 i = 0; i < kCount; i++) {
-    Apply((PokeInfo*)(core::address::kStarter + kViewStride * i), feat.candidates[i], feat.is_egg[i]);
-    Apply((PokeInfo*)(core::address::kStarterModel + kModelStride * i),
-          feat.candidates[i], feat.is_egg[i]);
+    // The gift of the same number gives the Pokémon, so the screen shows the gift.
+    overworld::GiftPokemon::PrepareStarter(i);
+    const auto& gift = pokemon::GiftPokemonData::GetInstance(i);
+    Apply((PokeInfo*)(core::address::kStarter + kViewStride * i), gift);
+    Apply((PokeInfo*)(core::address::kStarterModel + kModelStride * i), gift);
   }
+#endif
 }
 
-void StarterChoice::Apply(PokeInfo* info, SpeciesId species, bool is_egg) {
-  info->species = species;
-  info->form = FormId::kNormal;
-  info->gender = Gender::kMale;
-  info->is_shiny = false;
-  info->is_egg = is_egg;
+void StarterChoice::Apply(PokeInfo* info, const pokemon::GiftPokemonData& gift) {
+  info->species = gift.species;
+  info->form = gift.form;
+  info->gender = gift.gender == GenderRoll::kFemale ? Gender::kFemale : Gender::kMale;
+  if (gift.gender == GenderRoll::kRandom) {
+    // A Pokémon without a gender.
+    info->gender = pokemon::SpeciesData::GetInstance(gift.species, gift.form).gender_ratio == 255
+                       ? Gender::kUnknown
+                       : Gender::kMale;
+  }
+  info->is_shiny = gift.shiny == ShinyRoll::kShiny;
+  info->is_egg = gift.egg_place != pokemon::GiftPokemonData::kNotAnEgg;
 }
 
 } // namespace ui
