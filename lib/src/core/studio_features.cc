@@ -45,6 +45,7 @@
 #include "core/patch/time_override.h"
 #include "overworld/patch/auto_surf.h"
 #include "overworld/patch/camera.h"
+#include "overworld/patch/fishing_help.h"
 #include "overworld/patch/day_care.h"
 #include "overworld/patch/weather_override.h"
 #include "pokemon/patch/mega_evolution.h"
@@ -316,6 +317,10 @@ const Setting kSettings[] = {
     SANGO_FEATURE("pokemon.instant_max_exp",
                   overworld::DayCare::GetInstance().instant_max_exp),
     // Overworld.
+    SANGO_FEATURE("overworld.fishing_instant_bite",
+                  overworld::FishingHelp::GetInstance().instant_bite),
+    SANGO_FEATURE("overworld.fishing_no_escape",
+                  overworld::FishingHelp::GetInstance().never_escapes),
     SANGO_FEATURE("overworld.auto_surf",
                   overworld::AutoSurf::GetInstance().is_enabled),
     SANGO_FEATURE("weather.keep_indoors",

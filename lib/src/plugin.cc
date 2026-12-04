@@ -59,6 +59,8 @@
 #include "core/patch/music_lock.h"
 #include "core/patch/script_loader.h"
 #include "overworld/patch/auto_surf.h"
+#include "overworld/patch/fishing_help.h"
+#include "pokemon/patch/machine_moves.h"
 #include "overworld/patch/camera.h"
 #include "overworld/patch/overworld.h"
 #include "overworld/patch/field_move.h"
@@ -300,6 +302,8 @@ void DrawFrame() {
   }
   core::FrameTrace::EndFrame();
   core::CrashReport::Update();
+  overworld::FishingHelp::Update();
+  pokemon::MachineMoves::Update();
   core::StudioFeatures::Update();
 }
 } // namespace plugin

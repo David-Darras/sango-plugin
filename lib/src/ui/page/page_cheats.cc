@@ -22,6 +22,7 @@
  */
 
 #include "overworld/patch/auto_surf.h"
+#include "overworld/patch/fishing_help.h"
 #include "overworld/patch/day_care.h"
 #include "overworld/patch/field_move.h"
 #include "overworld/patch/healer_follower.h"
@@ -67,6 +68,14 @@ void LoadCheatsPage(MainApplication& app, void* args) {
 #endif
      .Add("Auto Surf", overworld::AutoSurf::GetInstance().is_enabled)
      .WithDescription("The player surfs at once when walking into water.")
+#ifdef GAME_ORAS
+     .Add("Fishing: Instant Bite", overworld::FishingHelp::GetInstance().instant_bite)
+     .WithDescription("The fish bites at once after the cast. The game still "
+                      "decides if a Pokémon comes.")
+     .Add("Fishing: Fish Never Escapes", overworld::FishingHelp::GetInstance().never_escapes)
+     .WithDescription("The player has all the time to pull the rod when the "
+                      "fish bites.")
+#endif
      .Add("Run Animation", overworld::RunAnimation::GetInstance().enabled)
      .WithDescription("The characters that have no run animation of their "
                       "own use a faster walk animation when they run.")
