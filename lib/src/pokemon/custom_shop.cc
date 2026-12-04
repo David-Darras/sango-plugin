@@ -31,6 +31,7 @@
 #include "pokemon/native/gift_pokemon_data.h"
 #include "pokemon/native/shop_data.h"
 #include "savedata/native/pokemon_team.h"
+#include "system/native/file.h"
 #include "ui/log.h"
 #include "ui/native/app_layout_manager.h"
 #include "core/address.h"
@@ -122,6 +123,10 @@ bool CustomShop::IsPokemonShop(const ShopData* data) {
 const ShopPokemon* CustomShop::GetPokemon(const ShopData* data, s32 index) {
   auto& shop = GetInstance();
   if (!IsPokemonShop(data)) return nullptr;
+  if (shop.is_file_shop_) {
+    if (index < 0 || (u32)index >= shop.file_pokemon_count_) return nullptr;
+    return &shop.file_pokemons_[index];
+  }
   if (index < 0 || (u32)index >= shop.pokemon_count) return nullptr;
   return &shop.pokemons[index];
 }
@@ -202,8 +207,16 @@ void CustomShop::LoadShopItemsHook(ShopData* data, ShopType type, u32 id,
 
   auto& shop = GetInstance();
   shop.pokemon_data = nullptr;
+  shop.is_file_shop_ = false;
   if (shop.log_shop_ids) {
     ui::Log::Print(u"shop: type=%u id=%u", type, id);
+  }
+
+  // A file of the Shop page of the studio comes first.
+  if (LoadShopFile(data, type, id)) {
+    shop.pokemon_data = data;
+    shop.is_file_shop_ = true;
+    return;
   }
 
   if (shop.is_pokemon_shop_enabled_ && shop.pokemons != nullptr &&
@@ -238,6 +251,121 @@ void CustomShop::LoadShopItemsHook(ShopData* data, ShopType type, u32 id,
     data->items[i].price = list->items[i].price;
   }
   data->count = count;
+}
+
+namespace {
+/// The folders of the shop files on the SD card, for each ShopType.
+const c16* const kShopFolders[] = {u"money", u"points", u"tutor", u"miles",
+                                   u"decoration"};
+
+/// Writes `sdmc:/sango-studio/shop/<folder>/<id>.csv`.
+void MakeShopPath(c16* path, const c16* folder, u32 id) {
+  static const c16 kRoot[] = u"sdmc:/sango-studio/shop/";
+  u32 at = 0;
+  for (const c16* c = kRoot; *c != 0; c++) path[at++] = *c;
+  for (const c16* c = folder; *c != 0; c++) path[at++] = *c;
+  path[at++] = u'/';
+  c16 digits[10];
+  u32 count = 0;
+  do {
+    digits[count++] = static_cast<c16>(u'0' + id % 10);
+    id /= 10;
+  } while (id != 0 && count < 10);
+  while (count > 0) path[at++] = digits[--count];
+  for (const c16* c = u".csv"; *c != 0; c++) path[at++] = *c;
+  path[at] = 0;
+}
+
+/// Reads the numbers of one line, split by commas. Returns the count.
+u32 ReadLine(const c8*& text, const c8* end, u32* numbers, u32 capacity) {
+  u32 count = 0;
+  while (text < end && *text != '\n') {
+    while (text < end && (*text == ' ' || *text == '\r')) text++;
+    if (text < end && *text == '#') {
+      while (text < end && *text != '\n') text++;
+      break;
+    }
+    if (text < end && *text >= '0' && *text <= '9') {
+      u32 value = 0;
+      while (text < end && *text >= '0' && *text <= '9') {
+        value = value * 10 + (u32)(*text - '0');
+        text++;
+      }
+      if (count < capacity) numbers[count++] = value;
+    } else if (text < end && *text != '\n') {
+      text++;
+    }
+  }
+  if (text < end && *text == '\n') text++;
+  return count;
+}
+} // namespace
+
+bool CustomShop::LoadShopFile(ShopData* data, ShopType type, u32 id) {
+  if ((u32)type >= SIZE(kShopFolders)) return false;
+  static c8 text[2048];
+  c16 path[96];
+  auto& shop = GetInstance();
+
+  // The Pokémon shops: a file of the money shops with the species.
+  if (type == ShopType::kNormal) {
+    MakeShopPath(path, u"pokemon", id);
+    const u32 size = sys::File::ReadAll(path, text, sizeof(text));
+    if (size > 0) {
+      const c8* at = text;
+      const c8* end = text + size;
+      u32 count = 0;
+      while (at < end && count < ShopData::kMaxItems) {
+        u32 n[4];
+        // species, form, level, price
+        if (ReadLine(at, end, n, 4) < 4 || n[0] == 0 || n[0] > 0xFFFF) continue;
+        shop.file_pokemons_[count] = {static_cast<SpeciesId>(n[0]),
+                                      static_cast<FormId>(n[1] & 0xFF),
+                                      static_cast<u8>(n[2] ? n[2] : 1), n[3]};
+        data->items[count].id = kIcon;
+        data->items[count].price = n[3];
+        count++;
+      }
+      if (count > 0) {
+        shop.file_pokemon_count_ = count;
+        data->count = count;
+        return true;
+      }
+    }
+  }
+
+  MakeShopPath(path, kShopFolders[(u32)type], id);
+  const u32 size = sys::File::ReadAll(path, text, sizeof(text) - 1);
+  if (size == 0) return false;
+  text[size] = '\0';
+  // The game made its list already: a price of 0 keeps the price that the
+  // game gave to the same entry, else 100.
+  ShopItem original[ShopData::kMaxItems];
+  const u32 original_count = data->count < ShopData::kMaxItems
+                                 ? data->count
+                                 : ShopData::kMaxItems;
+  for (u32 i = 0; i < original_count; i++) original[i] = data->items[i];
+
+  const c8* at = text;
+  const c8* end = text + size;
+  u32 count = 0;
+  while (at < end && count < ShopData::kMaxItems) {
+    u32 n[2];
+    if (ReadLine(at, end, n, 2) < 2 || n[0] == 0 || n[0] > 0xFFFF) continue;
+    u32 price = n[1];
+    if (price == 0) {
+      price = 100;
+      for (u32 i = 0; i < original_count; i++) {
+        if (static_cast<u32>(original[i].id) == n[0]) price = original[i].price;
+      }
+    }
+    data->items[count].id = static_cast<ItemId>(n[0]);
+    data->items[count]._0 = 0;
+    data->items[count].price = price;
+    count++;
+  }
+  if (count > 0) data->count = count;
+  return false;
 }
 
 void CustomShop::UnloadShopItemsHook(ShopData* data) {

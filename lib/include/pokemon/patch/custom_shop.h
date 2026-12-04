@@ -131,6 +131,9 @@ private:
   static void PurchaseItemHook(uptr event);
   static bool AddItemHook(void* bag, ItemId item, u16 count, void* heap);
   static s32 GetSelectedIndex(uptr event);
+  /// Replaces the list of the shop that has a file on the SD card (the Shop
+  /// page of the studio). Returns true when the shop sells Pokémon.
+  static bool LoadShopFile(ShopData* data, ShopType type, u32 id);
 
   // The item lists of SetItems().
   struct ItemList {
@@ -144,6 +147,10 @@ private:
   u32 pokemon_shop_id = kDefaultShopId;
   ShopData* pokemon_data = nullptr;
   bool skip_bag_add = false;
+  /// The Pokémon of the file of the shop that is open (see LoadShopFile()).
+  ShopPokemon file_pokemons_[ShopData::kMaxItems];
+  u32 file_pokemon_count_ = 0;
+  bool is_file_shop_ = false;
   bool is_pokemon_shop_enabled_ = false;
 };
 } // namespace pokemon
