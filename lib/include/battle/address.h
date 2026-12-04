@@ -116,6 +116,15 @@ constexpr uptr kRegisterTemporaryItemListener = GAME_ADDRESS(0, 0x007A821C);
 /// The two places of the battle code that compare the item of a Pokémon with
 /// the number of items of the game (776). The battle removes an item that is
 /// above this number. ORAS only.
+/// The code of the Run command (ORAS only). The first is the branch that
+/// sends a trainer battle to the message "no running from a trainer": the
+/// target of the branch decides. The second compares the result of the test
+/// of the trapping abilities and moves with "no trap" (5). The third is the
+/// test of the player's chance in the code that makes the Pokémon run away:
+/// the game skips the chance when the battle is not a wild one.
+constexpr uptr kRunTrainerBranch = GAME_ADDRESS(0, 0x006F90D8);
+constexpr uptr kRunTrapCompare = GAME_ADDRESS(0, 0x006F9148);
+constexpr uptr kRunChanceCompare = GAME_ADDRESS(0, 0x00763C94);
 constexpr uptr kItemLimitCheck1 = GAME_ADDRESS(0, 0x0076F7C4);
 constexpr uptr kItemLimitCheck2 = GAME_ADDRESS(0, 0x007962D4);
 /// The check of the second function (a Pokémon number, and the number 5).

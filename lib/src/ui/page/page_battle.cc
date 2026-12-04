@@ -200,6 +200,15 @@ void LoadBattleSettingsPage(MainApplication& app, void* args) {
      // The options that are already on in the game: the player rarely
      // changes them, so they come last.
      .AddSection("Game Rules")
+#ifdef GAME_ORAS
+     .Add("Always Escape Wild", ctx.always_escape_wild)
+     .WithDescription("Run always works in a wild battle: no chance to fail, "
+                      "and no trapping ability or move. Applies at the next "
+                      "battle.")
+     .Add("Escape From Trainers", ctx.escape_from_trainers)
+     .WithDescription("Run works in a trainer battle. Applies at the next "
+                      "battle.")
+#endif
      .Add("Can Use Items", ctx.can_use_item)
      .WithDescription("Off: the player cannot use the items of the Bag in "
                       "battle.")

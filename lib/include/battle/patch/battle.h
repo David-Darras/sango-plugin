@@ -63,6 +63,8 @@ struct BattleSettings {
   f32 money_multiplier = 1.0f; ///< Multiplies the money after a battle.
 
   bool short_trainer_intro = false; ///< A trainer battle starts without the VS screen and the camera (ShortTrainerIntro). ORAS only.
+  bool always_escape_wild = false; ///< A wild battle always lets the player run away: no odds, no trapping ability or move. The battles of the story that forbid it still forbid it. ORAS only.
+  bool escape_from_trainers = false; ///< The player can run away from a trainer battle. ORAS only.
   bool idle_effects = false; ///< A species shows an effect while it waits (IdleEffects). ORAS only.
 };
 static_assert(std::is_standard_layout<BattleSettings>::value,

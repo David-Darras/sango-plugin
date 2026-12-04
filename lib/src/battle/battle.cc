@@ -163,6 +163,21 @@ void Battle::PatchLoad() {
   IdleEffects::OnBattleStart();
   RestCamera::OnBattleStart();
   StatusReaction::PatchLoad();
+#ifdef GAME_ORAS
+  {
+    // The Run command. Each word has the instruction of the game when the setting is off.
+    const auto& run = GetInstance();
+    // Trainer: the branch goes to the test of the trapping abilities, not to the message.
+    core::Write<u32>(address::kRunTrainerBranch,
+                     run.escape_from_trainers ? 0x0A000013 : 0x0A000002);
+    // "cmp r0, r0": no trapping ability or move stops the player.
+    core::Write<u32>(address::kRunTrapCompare,
+                     run.always_escape_wild ? 0xE1500000 : 0xE3500005);
+    // "cmn r0, #1": the chance of running away is never tested.
+    core::Write<u32>(address::kRunChanceCompare,
+                     run.always_escape_wild ? 0xE3700001 : 0xE3500000);
+  }
+#endif
 
   auto& feat = GetInstance();
   if (!feat.can_use_item) {
