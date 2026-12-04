@@ -55,6 +55,10 @@
 #include "ui/patch/keyboard_patch.h"
 #include "ui/patch/new_game.h"
 #include "ui/patch/title_screen.h"
+#include "core/crash_report.h"
+#include "ui/flag_watcher.h"
+#include "ui/script_log.h"
+#include "ui/tile_info.h"
 #include "ui/performance_overlay.h"
 #ifdef GAME_ORAS
 #include "net/remote_avatars.h"
@@ -320,6 +324,10 @@ const Setting kSettings[] = {
                   ui::KeyboardPatch::GetInstance().is_enabled),
     SANGO_FEATURE("system.performance",
                   ui::PerformanceOverlay::GetInstance().is_enabled),
+    SANGO_FEATURE("system.flag_watcher", ui::FlagWatcher::GetInstance().is_enabled),
+    SANGO_FEATURE("system.script_log", ui::ScriptLog::GetInstance().is_enabled),
+    SANGO_FEATURE("system.crash_report", core::CrashReport::is_enabled),
+    SANGO_FEATURE("system.tile_info", ui::TileInfo::GetInstance().is_enabled),
     SANGO_FEATURE("system.change_message",
                   StudioFiles::GetInstance().show_change_message),
 #ifdef GAME_ORAS

@@ -22,12 +22,16 @@
 
 #include "ui/log.h"
 #include "ui/main_application.h"
+#include "core/crash_report.h"
 #include "core/frame_trace.h"
 #include "core/patch/game_speed.h"
 #include "core/patch/studio_files.h"
 #include "overworld/patch/studio_map.h"
 #include "core/problems.h"
 #include "ui/page/pages.h"
+#include "ui/flag_watcher.h"
+#include "ui/script_log.h"
+#include "ui/tile_info.h"
 #include "ui/performance_overlay.h"
 #include "ui/patch/keyboard_patch.h"
 
@@ -106,6 +110,20 @@ void LoadSystemPage(MainApplication& app, void* args) {
           PerformanceOverlay::GetInstance().is_enabled)
      .WithDescription("Shows the frames per second and the free memory at "
                       "the bottom of the top screen, when the menu is closed.")
+     .Add("Flag Watcher", FlagWatcher::GetInstance().is_enabled)
+     .WithDescription("Shows at the top-left of the top screen the event "
+                      "flags and the script variables that change, for "
+                      "about five seconds. Use it to see what a script "
+                      "does.")
+     .Add("Script Log", ScriptLog::GetInstance().is_enabled)
+     .WithDescription("Shows at the top-right of the top screen the scripts "
+                      "that start, with their number and their zone. When "
+                      "the game stops on a script that does not exist, the "
+                      "last line is its number.")
+     .Add("Tile Info", TileInfo::GetInstance().is_enabled)
+     .WithDescription("Shows at the bottom-left of the top screen the zone, "
+                      "the tile, the event and the weather under the "
+                      "player. Use it to work on the maps.")
      .Add("Studio Change Message",
           core::StudioFiles::GetInstance().show_change_message)
      .WithDescription("After a change in Sango Studio, the top screen shows "
@@ -126,6 +144,10 @@ void LoadSystemPage(MainApplication& app, void* args) {
      .WithDescription("Writes the state of the menu and of the GPU to the SD "
                       "card three times each second, to find a crash. It can "
                       "make the game stutter: keep it off.")
+     .Add("Crash Report (crash_report.txt)", core::CrashReport::is_enabled)
+     .WithDescription("Keeps on the SD card the last scripts that started, "
+                      "the zone, the process and the event. After a crash "
+                      "or a freeze, read the file to see where it stopped.")
      .AddSection("Game Time");
   LoadGameTimePage(app, args);
 }

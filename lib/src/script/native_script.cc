@@ -26,6 +26,8 @@
 
 #include "core/hook.h"
 #include "core/address.h"
+#include "core/crash_report.h"
+#include "ui/script_log.h"
 
 Coroutine* Coroutine::self_ = nullptr;
 
@@ -43,6 +45,9 @@ void NativeScript::Initialize() {
 void NativeScript::DescriptorSetupHook(ScriptDescriptor* descriptor,
                                        u16 zone_id, s32 script_id,
                                        void* zone_data) {
+  // Note the start before the game checks the number.
+  ui::ScriptLog::Record(zone_id, script_id);
+  core::CrashReport::OnScriptStart();
   const bool custom = IsRegistered((ScriptId)script_id);
   descriptor_setup_hook(descriptor, zone_id,
                         custom ? kBorrowedScriptId : script_id, zone_data);

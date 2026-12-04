@@ -30,10 +30,14 @@
 #include "battle/patch/xy_background.h"
 #include "battle/patch/trainer_model_extension.h"
 #include "battle/patch/type_helper.h"
+#include "ui/flag_watcher.h"
+#include "ui/script_log.h"
+#include "ui/tile_info.h"
 #include "ui/performance_overlay.h"
 #include "ui/screenshot_mode.h"
 #include "ui/splash.h"
 #include "core/event.h"
+#include "core/crash_report.h"
 #include "core/frame_trace.h"
 #include "core/hook.h"
 #include "core/problems.h"
@@ -275,6 +279,9 @@ void DrawFrame() {
       ui::KeyboardPatch::DrawTop();
       battle::TypeHelper::DrawTop();
       ui::PerformanceOverlay::DrawTop();
+      ui::FlagWatcher::DrawTop();
+      ui::ScriptLog::DrawTop();
+      ui::TileInfo::DrawTop();
       core::StudioFiles::DrawTop();
       ui::Splash::DrawTop();
       core::Problems::DrawTop();
@@ -292,5 +299,6 @@ void DrawFrame() {
     sys::Graphics::DisableScissor();
   }
   core::FrameTrace::EndFrame();
+  core::CrashReport::Update();
 }
 } // namespace plugin
