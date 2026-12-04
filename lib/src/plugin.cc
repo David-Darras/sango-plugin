@@ -300,5 +300,6 @@ void DrawFrame() {
   }
   core::FrameTrace::EndFrame();
   core::CrashReport::Update();
+  core::StudioFeatures::Update();
 }
 } // namespace plugin

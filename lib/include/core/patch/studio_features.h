@@ -53,5 +53,12 @@ public:
   /// settings of the product, and core::StudioFiles calls it again after a
   /// change. Without the file, nothing changes.
   static void Apply();
+
+  /// Writes the file when the player changes a setting in the menu: the file
+  /// holds the settings that differ from the game, and keeps the lines that
+  /// the plugin does not know. plugin::DrawFrame() calls it for each frame; it
+  /// looks at the settings twice each second and writes at most every five
+  /// seconds.
+  static void Update();
 };
 } // namespace core

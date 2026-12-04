@@ -99,7 +99,7 @@ void ScriptLog::DrawTop() {
                           (long)line.script_id, (unsigned long)line.zone_id,
                           (unsigned long)line.count);
     }
-    sys::Graphics::DrawText(204, 13 + kLineHeight * i, text,
+    sys::Graphics::DrawText(200 * 32 / 25 + 5, 2 + kLineHeight * i, text,
                             Color(0.6f, 0.85f, 1, 1));
   }
 }

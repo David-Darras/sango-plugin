@@ -46,9 +46,9 @@ namespace core {
 class Ini {
 public:
   /// The maximum size of the file, in bytes.
-  static constexpr u32 kMaxSize = 6144;
+  static constexpr u32 kMaxSize = 8192;
   /// The maximum number of values.
-  static constexpr u32 kMaxValues = 160;
+  static constexpr u32 kMaxValues = 256;
 
   Ini() : size_(0), count_(0) { text_[0] = '\0'; }
 
@@ -65,6 +65,17 @@ public:
   bool GetBool(const c8* section, const c8* key, bool fallback) const;
   /// Returns the value of a key as a hexadecimal number without 0x.
   u32 GetHex(const c8* section, const c8* key, u32 fallback) const;
+
+  /// Returns the number of values that Load() read.
+  u32 GetCount() const { return count_; }
+  /// Gives the section, the key and the value of a value that Load() read
+  /// (`index` below GetCount()).
+  void GetEntry(u32 index, const c8** section, const c8** key,
+                const c8** value) const {
+    *section = values_[index].section;
+    *key = values_[index].key;
+    *value = values_[index].value;
+  }
 
   /// Removes all the values. Use it before you write a new file.
   void Clear();

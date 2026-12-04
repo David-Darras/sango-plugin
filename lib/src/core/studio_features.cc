@@ -44,6 +44,7 @@
 #include "core/patch/studio_files.h"
 #include "core/patch/time_override.h"
 #include "overworld/patch/auto_surf.h"
+#include "overworld/patch/camera.h"
 #include "overworld/patch/day_care.h"
 #include "overworld/patch/weather_override.h"
 #include "pokemon/patch/mega_evolution.h"
@@ -56,6 +57,11 @@
 #include "ui/patch/new_game.h"
 #include "ui/patch/title_screen.h"
 #include "core/crash_report.h"
+#include "core/frame_trace.h"
+#include "system/native/file.h"
+#include <cstdio>
+#include <cstring>
+#include <strings.h>
 #include "ui/flag_watcher.h"
 #include "ui/script_log.h"
 #include "ui/tile_info.h"
@@ -136,6 +142,37 @@ Read(const c8* text, T& value) {
   value = static_cast<T>(is_negative ? -number : number);
 }
 
+// The text of a value, as Read() reads it.
+void Write(c8* out, u32 size, bool value) {
+  snprintf(out, size, "%d", value ? 1 : 0);
+}
+
+void Write(c8* out, u32 size, f32 value) {
+  snprintf(out, size, "%.4f", (double)value);
+}
+
+void Write(c8* out, u32 size, const Color& value) {
+  const auto byte = [](f32 part) -> u32 {
+    const s32 number = (s32)(part * 255.0f + 0.5f);
+    return number < 0 ? 0 : number > 255 ? 255 : (u32)number;
+  };
+  snprintf(out, size, "%02X%02X%02X", (unsigned)byte(value.r),
+           (unsigned)byte(value.g), (unsigned)byte(value.b));
+}
+
+template <class T>
+typename std::enable_if<std::is_integral<T>::value &&
+                        !std::is_same<T, bool>::value>::type
+Write(c8* out, u32 size, T value) {
+  snprintf(out, size, "%ld", (long)value);
+}
+
+template <class T>
+typename std::enable_if<std::is_enum<T>::value>::type Write(c8* out, u32 size,
+                                                            T value) {
+  snprintf(out, size, "%ld", (long)static_cast<s32>(value));
+}
+
 // The lines of a setting. The variable is asked only when the file has the
 // line: some features are made at their first use.
 struct Setting {
@@ -143,6 +180,8 @@ struct Setting {
   void (*set)(const c8* text);
   /// The bytes of the variable, to keep the value that it had before the file.
   void* (*variable)(u32* size);
+  /// The text of the line of the variable, for the file.
+  void (*write)(c8* out, u32 size);
 };
 
 /// The most bytes of a variable of a setting (a color).
@@ -156,7 +195,8 @@ constexpr u32 kMaxValueSize = 16;
                         "a value that is too big");             \
           *size = sizeof(expression);                           \
           return &(expression);                                 \
-        }                                                       \
+        },                                                      \
+        [](c8* out, u32 size) { Write(out, size, expression); } \
   }
 
 const Setting kSettings[] = {
@@ -197,6 +237,13 @@ const Setting kSettings[] = {
                   ui::NewGame::GetInstance().skip_intro),
     SANGO_FEATURE("new_game.player_gender",
                   ui::NewGame::GetInstance().player_gender),
+    SANGO_FEATURE("new_game.start_zone", ui::NewGame::GetInstance().start_zone),
+    SANGO_FEATURE("new_game.start_tile_x",
+                  ui::NewGame::GetInstance().start_tile_x),
+    SANGO_FEATURE("new_game.start_tile_z",
+                  ui::NewGame::GetInstance().start_tile_z),
+    SANGO_FEATURE("new_game.start_facing",
+                  ui::NewGame::GetInstance().start_facing),
     // Battle.
     SANGO_FEATURE("battle.exp_multiplier",
                   battle::Battle::GetInstance().exp_multiplier),
@@ -326,6 +373,7 @@ const Setting kSettings[] = {
                   ui::PerformanceOverlay::GetInstance().is_enabled),
     SANGO_FEATURE("system.flag_watcher", ui::FlagWatcher::GetInstance().is_enabled),
     SANGO_FEATURE("system.script_log", ui::ScriptLog::GetInstance().is_enabled),
+    SANGO_FEATURE("system.black_box", core::FrameTrace::is_enabled),
     SANGO_FEATURE("system.crash_report", core::CrashReport::is_enabled),
     SANGO_FEATURE("system.tile_info", ui::TileInfo::GetInstance().is_enabled),
     SANGO_FEATURE("system.change_message",
@@ -382,6 +430,18 @@ const Setting kSettings[] = {
     SANGO_FEATURE("grass.radius", overworld::TallGrass::GetInstance().radius),
     SANGO_FEATURE("grass.density",
                   overworld::TallGrass::GetInstance().density),
+    SANGO_FEATURE("camera.distance", overworld::Camera::GetInstance().tps_dist),
+    SANGO_FEATURE("camera.height", overworld::Camera::GetInstance().tps_height),
+    SANGO_FEATURE("camera.shoulder",
+                  overworld::Camera::GetInstance().tps_offset),
+    SANGO_FEATURE("camera.eye_height",
+                  overworld::Camera::GetInstance().fpv_height),
+    SANGO_FEATURE("camera.eye_offset",
+                  overworld::Camera::GetInstance().fpv_offset),
+    SANGO_FEATURE("camera.orbit_radius", overworld::Camera::GetInstance().radius),
+    SANGO_FEATURE("camera.orbit_height", overworld::Camera::GetInstance().height),
+    SANGO_FEATURE("camera.orbit_speed",
+                  overworld::Camera::GetInstance().theta_speed),
     SANGO_FEATURE("marks.enabled",
                   overworld::WorldOverlay::GetInstance().is_enabled),
     SANGO_FEATURE("marks.tiles",
@@ -454,11 +514,122 @@ void ApplyCheatCode(const c8* text, CheatCodeId id, CheatOriginal& original) {
   }
   if (code->IsEnabled() != wanted) code->Toggle();
 }
+
+// The cheat codes that the file can turn on, with their keys.
+struct CheatKey {
+  const c8* key;
+  CheatCodeId id;
+};
+const CheatKey kCheatKeys[] = {{"overworld.noclip", CheatCodeId::kNoclip},
+                               {"overworld.swarm", CheatCodeId::kSwarmMod},
+                               {"pokemon.shop", CheatCodeId::kPokemonShop}};
+
+// 8 KB: out of the stack. Apply() and Save() read the file with it.
+Ini ini;
+// The output of Save().
+Ini output;
+
+// The values that the plugin has without a line in the file: the file
+// holds only the settings that differ.
+u8 defaults[kSettingCount][kMaxValueSize];
+bool is_default_known = false;
+
+// A number that changes when any setting changes.
+u32 GetChecksum() {
+  u32 hash = 2166136261u;
+  const auto add = [&hash](const void* bytes, u32 size) {
+    for (u32 i = 0; i < size; i++) {
+      hash = (hash ^ static_cast<const u8*>(bytes)[i]) * 16777619u;
+    }
+  };
+  for (u32 i = 0; i < kSettingCount; i++) {
+    u32 size = 0;
+    add(kSettings[i].variable(&size), size);
+  }
+  for (const CheatKey& cheat : kCheatKeys) {
+    CheatCode* code = CheatCodeManager::GetInstance().Get(cheat.id);
+    const u8 is_on = code != nullptr && code->IsEnabled() ? 1 : 0;
+    add(&is_on, 1);
+  }
+  return hash;
+}
+
+// The checksum of the last file that was read or written, and the one that
+// the settings had at the last check.
+u32 saved_checksum = 0;
+u32 pending_checksum = 0;
 } // namespace
 
+void StudioFeatures::Update() {
+  static u32 frame = 0;
+  static u32 last_write_frame = 0;
+  if (!is_default_known || ++frame % 30 != 0) return;
+  const u32 checksum = GetChecksum();
+  if (checksum == saved_checksum) {
+    pending_checksum = checksum;
+    return;
+  }
+  // The change must stay for one check (a slider that moves changes at each
+  // frame), and the file is written five seconds apart at most.
+  if (checksum != pending_checksum) {
+    pending_checksum = checksum;
+    return;
+  }
+  if (last_write_frame != 0 && frame - last_write_frame < 300) return;
+  last_write_frame = frame;
+  saved_checksum = checksum;
+
+  // The lines of the file that this version does not know stay as they are.
+  const bool is_loaded = ini.Load(kPath);
+  output.Clear();
+  output.AddComment("The settings of the plugin. Sango Studio and the menu of "
+                    "the plugin both write this file.");
+  output.AddComment("A setting that is not here has the value of the game.");
+  output.AddSection(kSection);
+  const auto is_known = [](const c8* key) {
+    for (const Setting& setting : kSettings) {
+      if (strcasecmp(setting.key, key) == 0) return true;
+    }
+    for (const CheatKey& cheat : kCheatKeys) {
+      if (strcasecmp(cheat.key, key) == 0) return true;
+    }
+    return false;
+  };
+  for (u32 i = 0; is_loaded && i < ini.GetCount(); i++) {
+    const c8* section;
+    const c8* key;
+    const c8* value;
+    ini.GetEntry(i, &section, &key, &value);
+    if (strcasecmp(section, kSection) == 0 && !is_known(key)) {
+      output.Set(key, value);
+    }
+  }
+  for (u32 i = 0; i < kSettingCount; i++) {
+    u32 size = 0;
+    if (std::memcmp(kSettings[i].variable(&size), defaults[i], size) == 0) {
+      continue;
+    }
+    c8 text[24];
+    kSettings[i].write(text, sizeof(text));
+    output.Set(kSettings[i].key, text);
+  }
+  for (const CheatKey& cheat : kCheatKeys) {
+    CheatCode* code = CheatCodeManager::GetInstance().Get(cheat.id);
+    if (code != nullptr && code->IsEnabled()) output.Set(cheat.key, "1");
+  }
+  sys::File::CreateDirectory(u"sdmc:/sango-studio");
+  output.Save(kPath);
+}
+
 void StudioFeatures::Apply() {
-  // 8 KB: out of the stack.
-  static Ini ini;
+  if (!is_default_known) {
+    // The first call: the plugin still has the values of the game.
+    for (u32 i = 0; i < kSettingCount; i++) {
+      u32 size = 0;
+      std::memcpy(defaults[i], kSettings[i].variable(&size), size);
+    }
+    is_default_known = true;
+  }
   // Without the file, every setting takes back its value.
   const bool is_loaded = ini.Load(kPath);
   const auto line = [&](const c8* key) -> const c8* {
@@ -485,8 +656,10 @@ void StudioFeatures::Apply() {
   }
   static CheatOriginal noclip;
   static CheatOriginal swarm;
+  static CheatOriginal shop;
   ApplyCheatCode(line("overworld.noclip"), CheatCodeId::kNoclip, noclip);
   ApplyCheatCode(line("overworld.swarm"), CheatCodeId::kSwarmMod, swarm);
+  ApplyCheatCode(line("pokemon.shop"), CheatCodeId::kPokemonShop, shop);
 #ifdef GAME_ORAS
   pokemon::ItemCustomizer::UpdateLimitPatch();
   // As the menu does after a change: a feature that is off stops what it did.
@@ -495,5 +668,8 @@ void StudioFeatures::Apply() {
   // The short intro changes choreography files: they are built again.
   battle::MoveChoreographies::Invalidate();
 #endif
+  // What the file gave is not a change to write again.
+  saved_checksum = GetChecksum();
+  pending_checksum = saved_checksum;
 }
 } // namespace core

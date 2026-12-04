@@ -142,7 +142,7 @@ void TileInfo::DrawTop() {
                           4 * kLineHeight + 5, Color(0, 0, 0, 0.6f));
   sys::Graphics::SetTextScale(0.45f, 0.45f);
   for (u32 i = 0; i < 4; i++) {
-    sys::Graphics::DrawText(4, 240 - 4 * kLineHeight - 5 + 11 + kLineHeight * i,
+    sys::Graphics::DrawText(4, (240 - 4 * kLineHeight - 5) * 16 / 15 + 2 + kLineHeight * i,
                             lines[i], Color(1, 1, 1, 1));
   }
 #endif

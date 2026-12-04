@@ -161,7 +161,7 @@ void FlagWatcher::DrawTop() {
                           (unsigned long)line.new_value);
       color = Color(1, 0.9f, 0.4f, 1);
     }
-    sys::Graphics::DrawText(4, 13 + kLineHeight * i, text, color);
+    sys::Graphics::DrawText(4, 2 + kLineHeight * i, text, color);
   }
 }
 } // namespace ui
