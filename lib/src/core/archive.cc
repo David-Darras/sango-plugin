@@ -313,6 +313,10 @@ static OverrideEntry title_data_entries[16];
 static OverrideEntry title_sequence_entries[kMaxCutsceneSequences];
 static constexpr u32 kMaxTextFiles = 128;
 static OverrideEntry text_entries[8][kMaxTextFiles];
+// The texts of the story (the archives 79 to 86): a game has 636 files in each
+// language, and a translation can change them all.
+static constexpr u32 kMaxStoryFiles = 640;
+static OverrideEntry story_entries[8][kMaxStoryFiles];
 // The changed files of the archives with layouts (see tools/gen_layout_sets.py):
 // the sets of these archives share this list of entries.
 static OverrideEntry studio_background_entries[160];
@@ -508,6 +512,32 @@ static OverrideSet override_sets[] = {
     {ArchiveId::kGameTextKorean, u"sdmc:/sango-studio/game_text/ko/index.bin",
      u"sdmc:/sango-studio/game_text/ko/%d.bin", kTextTokenFirst + 0x07000000,
      true, text_entries[7], kMaxTextFiles, 0, false},
+    // The texts of the story, one archive for each language. The token can be the
+    // one of the other texts: a set is found by its archive.
+    {ArchiveId::kScriptMessageJapanese, u"sdmc:/sango-studio/story_text/ja/index.bin",
+     u"sdmc:/sango-studio/story_text/ja/%d.bin", kTextTokenFirst,
+     true, story_entries[0], kMaxStoryFiles, 0, false},
+    {ArchiveId::kScriptMessageJapaneseKanji, u"sdmc:/sango-studio/story_text/ja_kanji/index.bin",
+     u"sdmc:/sango-studio/story_text/ja_kanji/%d.bin", kTextTokenFirst + 0x01000000,
+     true, story_entries[1], kMaxStoryFiles, 0, false},
+    {ArchiveId::kScriptMessageEnglish, u"sdmc:/sango-studio/story_text/en/index.bin",
+     u"sdmc:/sango-studio/story_text/en/%d.bin", kTextTokenFirst + 0x02000000,
+     true, story_entries[2], kMaxStoryFiles, 0, false},
+    {ArchiveId::kScriptMessageFrench, u"sdmc:/sango-studio/story_text/fr/index.bin",
+     u"sdmc:/sango-studio/story_text/fr/%d.bin", kTextTokenFirst + 0x03000000,
+     true, story_entries[3], kMaxStoryFiles, 0, false},
+    {ArchiveId::kScriptMessageItalian, u"sdmc:/sango-studio/story_text/it/index.bin",
+     u"sdmc:/sango-studio/story_text/it/%d.bin", kTextTokenFirst + 0x04000000,
+     true, story_entries[4], kMaxStoryFiles, 0, false},
+    {ArchiveId::kScriptMessageGerman, u"sdmc:/sango-studio/story_text/de/index.bin",
+     u"sdmc:/sango-studio/story_text/de/%d.bin", kTextTokenFirst + 0x05000000,
+     true, story_entries[5], kMaxStoryFiles, 0, false},
+    {ArchiveId::kScriptMessageSpanish, u"sdmc:/sango-studio/story_text/es/index.bin",
+     u"sdmc:/sango-studio/story_text/es/%d.bin", kTextTokenFirst + 0x06000000,
+     true, story_entries[6], kMaxStoryFiles, 0, false},
+    {ArchiveId::kScriptMessageKorean, u"sdmc:/sango-studio/story_text/ko/index.bin",
+     u"sdmc:/sango-studio/story_text/ko/%d.bin", kTextTokenFirst + 0x07000000,
+     true, story_entries[7], kMaxStoryFiles, 0, false},
     // The pieces of the battle backgrounds (the ground, the plate...): the files
     // have the bytes of the files of the archive. This set comes after the one of
     // the pieces of X and Y: a piece that Sango Studio replaces is found first.

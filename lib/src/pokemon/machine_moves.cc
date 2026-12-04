@@ -26,6 +26,7 @@
 #include "pokemon/patch/machine_moves.h"
 
 #include "core/line_reader.h"
+#include "core/memory.h"
 #include "pokemon/native/technical_machine_table.h"
 #include "ui/log.h"
 
@@ -34,6 +35,23 @@ namespace pokemon {
 namespace {
 /// The TMs and the HMs of ORAS.
 constexpr s32 kMachineCount = 107;
+/// The four tables of the moves of the Battle Point tutors. Each one ends with
+/// the number 622. The numbers 108 to 170 of the file are their moves, one
+/// table after the other.
+constexpr u32 kTutorTableCount = 4;
+constexpr uptr kTutorTables[kTutorTableCount] = {0x5961E0, 0x596200, 0x596224, 0x596246};
+constexpr u32 kTutorLengths[kTutorTableCount] = {15, 17, 16, 15};
+constexpr s32 kTutorCount = 63;
+
+void SetTutorMove(s32 index, u16 move) {
+  for (u32 table = 0; table < kTutorTableCount; table++) {
+    if (index < static_cast<s32>(kTutorLengths[table])) {
+      WRITE16(kTutorTables[table] + 2 * static_cast<u32>(index), move);
+      return;
+    }
+    index -= static_cast<s32>(kTutorLengths[table]);
+  }
+}
 } // namespace
 
 void MachineMoves::Update() {
@@ -56,11 +74,15 @@ void MachineMoves::Update() {
     while (*p == ' ') p++;
     if (*p == ',') p++;
     if (!core::ParseInt(p, move, false) || number < 1 ||
-        number > kMachineCount || move < 1 || move > 0xFFFF) {
+        number > kMachineCount + kTutorCount || move < 1 || move > 0xFFFF) {
       ui::Log::Print(u"machine moves: line %u is not valid", reader.GetLineNumber());
       continue;
     }
-    table[number - 1] = static_cast<MoveId>(move);
+    if (number <= kMachineCount) {
+      table[number - 1] = static_cast<MoveId>(move);
+    } else {
+      SetTutorMove(number - kMachineCount - 1, static_cast<u16>(move));
+    }
   }
 #endif
 }
