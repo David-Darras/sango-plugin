@@ -23,6 +23,7 @@
  */
 
 #include "net/network.h"
+#include "net/soc.h"
 
 #include <3ds/result.h>
 #include <3ds/services/soc.h>
@@ -49,9 +50,6 @@ static const c16* kStatusFilename =
 static const c16* kConfigFilename =
     u"sdmc:/luma/plugins/000400000011C500/net.txt";
 
-static constexpr int kHeapIdNetwork = 13;
-
-static constexpr u32 kSocketBufferSize = 0x20000;
 static constexpr u32 kWorkerStackSize = 0x8000;
 static constexpr s32 kWorkerPriority = 0x30;
 static constexpr int kPollTimeoutMs = 20;
@@ -88,10 +86,9 @@ bool Network::Ring::Pop(Entry& out) {
 void Network::WorkerMain(void*) {
   Network& self = GetInstance();
 
-  srvInit();
-  Result rc = socInit((u32*)self.socket_buffer_, kSocketBufferSize);
-  if (R_FAILED(rc)) {
-    self.worker_result_ = (s32)rc;
+  const s32 rc = OpenSoc();
+  if (rc != 0) {
+    self.worker_result_ = rc;
     self.state_ = State::kFailed;
     return;
   }
@@ -100,7 +97,6 @@ void Network::WorkerMain(void*) {
   if (fd < 0) {
     self.worker_result_ = -errno;
     self.state_ = State::kFailed;
-    socExit();
     return;
   }
 
@@ -167,17 +163,11 @@ void Network::Start() {
     }
   }
 
-  void* heap = core::GameFunction<void*(int)>::Call(
-      sys::address::kGetHeapById, kHeapIdNetwork);
-  void* raw = heap ? core::GameFunction<void*(void*, u32, u32)>::Call(
-      sys::address::kHeapAlloc, heap, kSocketBufferSize + 0x1000, 4)
-                   : nullptr;
-  if (raw == nullptr) {
+  if (!PrepareSoc()) {
     worker_result_ = -ENOMEM;
     state_ = State::kFailed;
     return;
   }
-  socket_buffer_ = (void*)(((uptr)raw + 0xFFF) & ~(uptr)0xFFF);
 
   if (!threadCreate(WorkerMain, nullptr, kWorkerStackSize, kWorkerPriority, -1,
                     true)) {

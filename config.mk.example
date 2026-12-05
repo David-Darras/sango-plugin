@@ -24,6 +24,10 @@ EMULATOR := "C:/Program Files/Azahar/azahar.exe"
 ORAS_GAME_PATH := "C:/Games/3DS/alpha_sapphire.3ds"
 XY_GAME_PATH   := "C:/Games/3DS/pokemon_x.3ds"
 
+# The FTP server of your console (an FTP application on the 3DS shows its address and port).
+# `make send-overlay` builds the plugin and sends it to the folder of the plugins of the console.
+# CONSOLE_FTP := 192.168.1.20:5000
+
 # The links of the packs (Pokemon models, overworld models, music, trainer models) that `make release` writes in the
 # README.txt and in the notes of the GitHub release.
 # POKEMON_MODELS_URL   := https://drive.google.com/...

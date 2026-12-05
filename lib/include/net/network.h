@@ -91,7 +91,6 @@ private:
   Ring outgoing_;
   Ring incoming_;
 
-  void* socket_buffer_ = nullptr;
   u32 target_ip_ = 0x7F000001;
   u16 target_port_ = 5000;
   c8 name_[wire::kNameLength] = {};

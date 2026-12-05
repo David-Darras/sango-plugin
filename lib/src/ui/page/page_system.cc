@@ -20,6 +20,9 @@
  * @brief The menu pages of the System family.
  */
 
+#include <cstdio>
+
+#include "net/studio_link.h"
 #include "ui/log.h"
 #include "ui/main_application.h"
 #include "core/crash_report.h"
@@ -105,7 +108,31 @@ void LoadProblemsPage(MainApplication& app, void* args) {
 }
 
 void LoadSystemPage(MainApplication& app, void* args) {
-  app.AddSection("Developer")
+  auto& link = net::StudioLink::GetInstance();
+  static c8 link_state[48];
+  static c8 link_address[48];
+  static c8 link_code[24];
+  c8 address[24];
+  link.FormatAddress(address, sizeof(address));
+  snprintf(link_state, sizeof(link_state), "State: %s", link.GetStateText());
+  snprintf(link_address, sizeof(link_address), "Address: %s", address);
+  static c8 link_error[128];
+  link.FormatError(link_error, sizeof(link_error));
+  if (link.GetState() != net::StudioLink::State::kFailed && link.GetState() != net::StudioLink::State::kNoNetwork) link_error[0] = '\0';
+  snprintf(link_code, sizeof(link_code), "Code: %06u", (unsigned)link.GetCode());
+  app.AddSection("Sango Studio Link (Wi-Fi)")
+     .Add("Studio Link", link.is_enabled)
+     .WithDescription("Lets Sango Studio on your computer send its changes "
+                      "to this console over Wi-Fi. Switch it on, then give "
+                      "the address and the code below to the page Home of "
+                      "Sango Studio. Use it on your own network only.")
+     .Add("Read Again", [](void*) { MainApplication::GetInstance().Refresh(); })
+     .WithDescription("Shows the state, the address and the code again.")
+     .Add(link_state).WithDescription(link_state)
+     .Add(link_address).WithDescription(link_address)
+     .Add(link_code).WithDescription(link_code)
+     .Add(link_error[0] ? link_error : "No error").WithDescription(link_error)
+     .AddSection("Developer")
      .Add("Performance Overlay",
           PerformanceOverlay::GetInstance().is_enabled)
      .WithDescription("Shows the frames per second and the free memory at "

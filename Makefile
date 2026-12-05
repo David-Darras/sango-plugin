@@ -8,6 +8,8 @@
 #   make GAME=XY          builds for Pokemon X instead of Alpha Sapphire
 #   make run-overlay      builds one product, copies it to the SD card of the
 #                         emulator and starts the game (needs config.mk)
+#   make send-overlay     builds one product and sends it by FTP to the console
+#                         (CONSOLE_FTP in config.mk, for example 192.168.1.94:5000)
 #   make release-pack     builds the Alpha Sapphire plugin
 #                         and makes dist/Sango-Plugin-<version>.zip
 #   make release          makes the zip, then publishes it on GitHub (needs gh)
@@ -208,6 +210,18 @@ $(addprefix run-,$(PRODUCTS)): run-%:
 	@mkdir -p "$(DEST)"
 	@cp $($*_TARGET)-release.3gx "$(DEST)/sango_plugin.3gx"
 	@$(EMULATOR) $(GAME_PATH)
+
+# `make send-<product>` builds one product and sends it by FTP to the folder of the
+# plugins of the console (the FTP server of the console must run, and CONSOLE_FTP
+# is set in config.mk). The console loads it the next time that the game starts.
+.PHONY: $(addprefix send-,$(PRODUCTS))
+
+$(addprefix send-,$(PRODUCTS)): send-%:
+	@test -n "$(CONSOLE_FTP)" || { echo "Set CONSOLE_FTP in config.mk, like 192.168.1.94:5000"; exit 1; }
+	@rm -f *.elf *.3gx
+	@$(MAKE) --no-print-directory $*
+	curl --silent --show-error --ftp-create-dirs -T $($*_TARGET)-release.3gx "ftp://$(CONSOLE_FTP)/luma/plugins/$(TITLE_ID)/sango_plugin.3gx"
+	@echo "Sent to $(CONSOLE_FTP). Start the game again on the console."
 
 #---------------------------------------------------------------------------------
 else ifneq ($(BUILD),$(notdir $(CURDIR)))
