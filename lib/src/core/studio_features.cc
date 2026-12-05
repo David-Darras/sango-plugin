@@ -318,8 +318,6 @@ const Setting kSettings[] = {
                   battle::Setup::GetInstance().inverse_teams),
     // Pokémon.
     SANGO_FEATURE("pokemon.shiny_rate", pokemon::Shiny::GetInstance().rate),
-    SANGO_FEATURE("pokemon.mega_mime_jr",
-                  pokemon::MegaEvolution::GetInstance().has_mega_mime_jr),
     SANGO_FEATURE("pokemon.summary_editor",
                   ui::AppStatus::GetInstance().is_enabled),
     SANGO_FEATURE("pokemon.instant_egg_hatch",

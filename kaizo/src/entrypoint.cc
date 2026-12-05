@@ -133,7 +133,6 @@ void InstallCallbacks() {
   battle::TrainerModelExtension::GetInstance().is_enabled = true;
   ui::KeyboardPatch::GetInstance().is_enabled = true;
   overworld::FieldMove::GetInstance().fly_anywhere = true;
-  pokemon::MegaEvolution::GetInstance().has_mega_mime_jr = true;
   // Kaizo has the summary editor, with only the nature, the ability and the
   // form (the editor is off by default).
   ui::AppStatus::GetInstance().is_enabled = true;

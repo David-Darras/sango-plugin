@@ -28,18 +28,11 @@
 
 namespace pokemon {
 
-/// The form of Mega Mime Jr. It is a form of the plugin, not of the game:
-/// it is a constant, not a value of FormId.
-constexpr FormId kFormMimeJrMega = static_cast<FormId>(10);
-
 /// Changes the Mega Evolution data when the game loads it.
 class MegaEvolution {
   MAKE_SINGLETON(MegaEvolution)
 
 public:
-  /// true: Mime Jr. can Mega Evolve with the Life Orb (a form of the plugin).
-  bool has_mega_mime_jr = false;
-
   static void Initialize();
 
 private:

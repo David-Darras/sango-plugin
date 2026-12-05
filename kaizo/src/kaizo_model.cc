@@ -117,7 +117,6 @@ void PatchPokemonModels(PokeInfo* poke_info) {
 }
 
 static bool is_enabled = false;
-static s32 mega_step = 0;
 
 void ShouldReplacePokemonModel(bool no_yes) {
   is_enabled = no_yes;
@@ -126,27 +125,6 @@ void ShouldReplacePokemonModel(bool no_yes) {
 static void OnPokemonModel(PokeInfo* poke_info) {
   if (is_enabled) {
     PatchPokemonModels(poke_info);
-  }
-  if (poke_info->species == SpeciesId::kMimeJr
-      && poke_info->form == pokemon::kFormMimeJrMega) {
-    mega_step++;
-    if (mega_step == 1) {
-      poke_info->species = SpeciesId::kSmoochum;
-      poke_info->is_shiny = false;
-      poke_info->form = FormId::kNormal;
-    } else if (mega_step == 2) {
-      poke_info->species = SpeciesId::kJynx;
-      poke_info->is_shiny = false;
-      poke_info->form = FormId::kNormal;
-    } else if (mega_step == 3) {
-      poke_info->species = SpeciesId::kGardevoir;
-      poke_info->is_shiny = false;
-      poke_info->form = FormId::kNormal;
-    } else if (mega_step == 4) {
-      poke_info->species = SpeciesId::kGarchomp;
-      poke_info->is_shiny = true;
-      poke_info->form = FormId::kGarchompMega;
-    }
   }
 }
 
