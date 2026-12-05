@@ -42,6 +42,15 @@ constexpr uptr kEventScriptVtable = GAME_ADDRESS(0x0059C630, 0x005DF018);
 constexpr uptr kStarter = GAME_ADDRESS(0, 0x0804F3F0);
 constexpr uptr kStarterModel = GAME_ADDRESS(0, 0x08249898);
 
+/// The state function of the title event (the event, the manager). It
+/// returns 0 while the event goes on.
+constexpr uptr kTitleEventUpdate = GAME_ADDRESS(0, 0x0041AC7C);
+/// Returns true when the main save data is loaded (the save manager).
+constexpr uptr kIsSaveLoaded = GAME_ADDRESS(0, 0x004A7320);
+/// The instruction that sets the "back to the title screen" flag of the
+/// title event: it stores r9 (the flag that the game gives).
+constexpr uptr kTitleEventBackFlag = GAME_ADDRESS(0, 0x0033B588);
+
 constexpr uptr kTitleScreenTopVideoId = GAME_ADDRESS(0, 0x00740378);
 constexpr uptr kTitleScreenBottomVideoId = GAME_ADDRESS(0, 0x0074039C);
 constexpr uptr kTitleScreenDelay = GAME_ADDRESS(0, 0x00740390);

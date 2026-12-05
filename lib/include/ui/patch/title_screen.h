@@ -48,8 +48,17 @@ class TitleScreen : public TitleScreenSettings {
   MAKE_SINGLETON(TitleScreen)
 
 public:
+  /// true: the game skips the title screen and loads the save at once.
+  bool skip_screen = false;
+  /// true: with a save, the game skips the title menu and goes to the map
+  /// (the choice "Continue").
+  bool skip_menu = false;
+
   static void Initialize();
   static void PatchLoad();
+  /// Applies skip_screen. It must run before the game makes the title event:
+  /// plugin::Start() calls it while the game waits (see boot::ReleaseGame()).
+  static void ApplySkipScreen();
   /// Returns true when a setting is not the one of the game.
   static bool IsChanged();
 

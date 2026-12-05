@@ -22,6 +22,7 @@
 
 #include "plugin.h"
 
+#include "boot/boot.h"
 #include "battle/patch/battle.h"
 #include "battle/patch/game_extension.h"
 #include "battle/patch/item_extension.h"
@@ -218,6 +219,10 @@ void Start(void (*every_frame)()) {
   // The features that Sango Studio turns on or off, over the ones of the
   // product.
   core::StudioFeatures::Apply();
+  // The patches of the start of the game, before the game runs.
+  ui::TitleScreen::ApplySkipScreen();
+  // The game was waiting for the plugin: it can run now.
+  boot::ReleaseGame();
   entrypoint_hook.Install(sys::address::kEntrypoint, every_frame);
 }
 

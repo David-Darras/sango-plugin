@@ -24,6 +24,7 @@
 
 #include "ui/patch/title_screen.h"
 
+#include "core/game_function.h"
 #include "core/hook.h"
 #include "core/address.h"
 #include "system/address.h"
@@ -32,7 +33,45 @@ namespace ui {
 
 namespace {
 core::Hook<void(uptr)> sequence_sync_hook;
+
+// The fields of the title event.
+constexpr uptr kOffsetState = 0x18;
+constexpr uptr kOffsetMenuResult = 0x1D; ///< 0: Continue.
+constexpr uptr kOffsetMenuCancel = 0x1E;
+constexpr uptr kOffsetSaveManager = 0x1C; ///< In the manager.
+constexpr u32 kStateOpenMenu = 2;
+constexpr u32 kStateMenuResult = 3;
+/// strb r8, [r4, #78]: r8 is 0 here, so the event does not go back.
+constexpr u32 kStoreZeroBackFlag = 0xE5C4804E;
+/// strb r9, [r4, #78]: the instruction of the game.
+constexpr u32 kStoreBackFlag = 0xE5C4904E;
+
+// The game opens the title menu in the state 2 and reads its choice in the
+// state 3. With a save, the choice is made here: Continue.
+HOOK(s32, TitleEventUpdate, (u8* title_event, u8* manager),
+     core::address::kTitleEventUpdate) {
+  if (TitleScreen::GetInstance().skip_menu &&
+      READ32(title_event + kOffsetState) == kStateOpenMenu &&
+      core::GameFunction<s32(u32)>::Call(
+          core::address::kIsSaveLoaded,
+          READ32(manager + kOffsetSaveManager)) != 0) {
+    title_event[kOffsetMenuResult] = 0;
+    title_event[kOffsetMenuCancel] = 0;
+    WRITE32(title_event + kOffsetState, kStateMenuResult);
+    return 0;
+  }
+  return original(title_event, manager);
+}
+
 } // namespace
+
+void TitleScreen::ApplySkipScreen() {
+  const uptr address = core::address::kTitleEventBackFlag;
+  if (address == 0 || !GetInstance().skip_screen) return;
+  if (READ32(address) != kStoreBackFlag) return; // Not the code that we know.
+  MEMORY_SCOPE(address, sizeof(u32));
+  WRITE32(address, kStoreZeroBackFlag);
+}
 
 void TitleScreen::Initialize() {
   sequence_sync_hook.Install(core::address::kTitleScreenSequenceSync,

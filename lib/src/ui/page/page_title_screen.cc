@@ -147,7 +147,14 @@ void LoadNewGamePage(MainApplication& app, void* args) {
 void LoadTitleScreenPage(MainApplication& app, void* args) {
   auto& title_screen = TitleScreen::GetInstance();
 
-  app.AddSection("Title Screen")
+  app.AddSection("Start of the Game")
+     .Add("Skip Title Screen", title_screen.skip_screen)
+     .WithDescription("The game loads the save without the title screen. "
+                      "Restart the game to apply it.")
+     .Add("Skip Title Menu", title_screen.skip_menu)
+     .WithDescription("With a save, the game goes to the map at once, as "
+                      "if you chose Continue.")
+     .AddSection("Title Screen")
      .Add("No Delay", title_screen.no_delay)
      .WithDescription("The title screen of the game is the one with the "
                       "videos 3 and 86, and the cry of Kyogre.")

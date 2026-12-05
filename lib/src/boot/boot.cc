@@ -40,10 +40,13 @@
 
 #include <3ds.h>
 
+#include "boot/boot.h"
 #include "boot/csvc.h"
 #include "boot/plgldr.h"
 #include "boot/runtime.h"
+#include "core/hook.h"
 #include "core/types.h"
+#include "system/address.h"
 
 /// The function of the product. It installs the hooks and the patches.
 extern void Initialize();
@@ -72,9 +75,32 @@ constexpr u64 kPollTime = 250000000ull;
 /// The result of svcWaitSynchronization when the time ended.
 constexpr Result kTimeout = 0x09401BFE;
 
+/// The time between two checks of the game thread and the keep thread, in
+/// nanoseconds.
+constexpr u64 kGatePollTime = 1000000ull;
+/// The longest time that the game waits for the plugin, in nanoseconds. After
+/// it, the game runs without the plugin ready.
+constexpr u64 kGateTimeout = 30000000000ull;
+
 alignas(8) u8 keep_stack[kKeepStackSize];
 Handle continue_event = 0;
 Handle keep_thread = 0;
+
+core::Hook<void()> gate_hook;
+volatile bool gate_reached = false; ///< The game thread is in the gate.
+volatile bool gate_open = false; ///< The plugin is ready.
+
+// Replaces the function of each frame of the game until the plugin is ready.
+// The game thread waits here, before its first frame, so all the hooks and
+// patches are in place before the game does anything.
+void GateFunction() {
+  gate_reached = true;
+  for (u64 waited = 0; !gate_open && waited < kGateTimeout;
+       waited += kGatePollTime) {
+    svcSleepThread(kGatePollTime);
+  }
+  gate_hook();
+}
 
 // Calls the function of the product.
 void MainThread(void* /*argument*/) { Initialize(); }
@@ -112,10 +138,18 @@ void KeepThread(void* /*argument*/) {
   InitializeRuntime();
   ConnectToLoader();
 
+  // The game stops in the gate at its first frame.
+  gate_hook.Install(sys::address::kEntrypoint, GateFunction);
+
   // The game can run now.
   svcSignalEvent(continue_event);
 
-  svcSleepThread(kBootDelay);
+  // The game is ready for the hooks when it reaches its first frame. If it
+  // does not (the address is not known), the old delay is the limit.
+  for (u64 waited = 0; !gate_reached && waited < kBootDelay;
+       waited += kGatePollTime) {
+    svcSleepThread(kGatePollTime);
+  }
   if (threadCreate(MainThread, nullptr, kMainStackSize, kMainPriority, -1,
                    true) == nullptr) {
     ShowError("Fatal plugin error", "The main thread did not start.", 0);
@@ -133,6 +167,11 @@ void KeepThread(void* /*argument*/) {
 }
 
 } // namespace
+
+void ReleaseGame() {
+  gate_hook.Disable();
+  gate_open = true;
+}
 
 } // namespace boot
 
