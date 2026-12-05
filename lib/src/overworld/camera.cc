@@ -27,6 +27,7 @@
 
 #include <cmath>
 #include "battle/native/manager.h"
+#include "battle/patch/dynamax.h"
 #include "core/hook.h"
 #include "core/native/process_manager.h"
 #include "overworld/constant/facing.h"
@@ -260,6 +261,7 @@ Mtx34* Camera::UpdateLookAtHook(Mtx34* output, Vec3* pos, Vec3* up,
 
     case CameraState::kIdle:
     default:
+      if (is_battle) battle::Dynamax::ModifyCamera(pos, up, target);
       break;
   }
 

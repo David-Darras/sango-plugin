@@ -51,10 +51,8 @@ struct Lighting : public LightingSettings {
     ambient_color = Color(r, g, b, a);
   }
 
-  /// Uses the ambient light of the game again.
-  void ResetAmbient() {
-    use_ambient_light = false;
-  }
+  /// Uses the ambient light of the game again, at once.
+  void ResetAmbient();
 
   /// Replaces the diffuse light color.
   void SetDiffuse(f32 r, f32 g, f32 b, f32 a = 1.0f) {
@@ -62,10 +60,8 @@ struct Lighting : public LightingSettings {
     diffuse_color = Color(r, g, b, a);
   }
 
-  /// Uses the diffuse light of the game again.
-  void ResetDiffuse() {
-    use_diffuse_light = false;
-  }
+  /// Uses the diffuse light of the game again, at once.
+  void ResetDiffuse();
 
   static void Initialize();
 

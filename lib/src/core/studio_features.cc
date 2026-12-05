@@ -283,6 +283,7 @@ const Setting kSettings[] = {
                   battle::Battle::GetInstance().escape_from_trainers),
     SANGO_FEATURE("battle.idle_effects",
                   battle::Battle::GetInstance().idle_effects),
+    SANGO_FEATURE("battle.dynamax", battle::Battle::GetInstance().dynamax),
     SANGO_FEATURE("battle.fixed_camera",
                   battle::Battle::GetInstance().fixed_camera),
     SANGO_FEATURE("battle.encounter_animation",

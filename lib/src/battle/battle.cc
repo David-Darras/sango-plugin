@@ -23,6 +23,7 @@
  */
 
 #include "battle/patch/battle.h"
+#include "battle/patch/dynamax.h"
 #include "battle/patch/idle_effect.h"
 #include "battle/patch/rest_camera.h"
 #include "battle/patch/status_reaction.h"
@@ -78,6 +79,7 @@ constexpr u32 kLevelUpSlots = 6;
 void Battle::Initialize() {
   TypeChart::Initialize();
   IdleEffects::Initialize();
+  Dynamax::Initialize();
   StatusReaction::Initialize();
   level_up_hook.Install(address::kLevelUp, LevelUpHook, address::kVtable);
   start_mega_evolution_animation_hook.Install(
@@ -162,6 +164,7 @@ void Battle::PatchLoad() {
   ItemExtension::PatchBattleLoad();
   IdleEffects::OnBattleStart();
   RestCamera::OnBattleStart();
+  Dynamax::OnBattleStart();
   StatusReaction::PatchLoad();
 #ifdef GAME_ORAS
   {
@@ -271,7 +274,10 @@ void Battle::UpdateGaugeHook(uptr gauge, u16 max_hp, u32 new_hp) {
 }
 
 void Battle::UpdateViewHook(uptr self) {
-  if (kCameraOffset != 0 && GetInstance().fixed_camera) {
+  // The camera of the game does not zoom or move: with the setting, and while
+  // Dynamax lasts.
+  if (kCameraOffset != 0 &&
+      (GetInstance().fixed_camera || Dynamax::IsActive())) {
     u32* camera = *(u32**)(self + kCameraOffset);
     camera[4] = 0; ///< Do not use the split view.
     camera[5] = 0x7FFFFFFF; ///< Disable the camera animation.
@@ -279,7 +285,9 @@ void Battle::UpdateViewHook(uptr self) {
 
   IdleEffects::Update(self);
   RestCamera::Update();
+  Dynamax::Update(self);
   update_view_hook(self);
+  Dynamax::AfterUpdate(self);
 }
 
 void Battle::PokemonModelSettingsHook(uptr model, uptr p0, uptr p1) {

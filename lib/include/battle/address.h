@@ -152,6 +152,12 @@ constexpr uptr kLoadEffect = GAME_ADDRESS(0, 0x0076728C);
 /// ORAS only.
 constexpr uptr kCreateEffect = GAME_ADDRESS(0, 0x007501F0);
 
+/// The update of the move choice of a battle of one against one (a virtual
+/// function of the screen), and the function that shows or hides a pane of a
+/// layout (the layout, its number, the pane, true to show). ORAS only.
+constexpr uptr kMoveSelectUpdate = GAME_ADDRESS(0, 0x0078CDB0);
+constexpr uptr kSetPaneVisibility = GAME_ADDRESS(0, 0x006F46B0);
+
 constexpr uptr kGetHpGaugePane = GAME_ADDRESS(0x0048D760, 0x004BCD08);
 constexpr uptr kPokemonModelTable = GAME_ADDRESS(0, 0x083F84C0);
 

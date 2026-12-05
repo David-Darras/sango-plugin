@@ -24,6 +24,7 @@
 
 #include "renderer/patch/lighting.h"
 
+#include "battle/patch/dynamax.h"
 #include "core/hook.h"
 #include "renderer/address.h"
 
@@ -33,7 +34,29 @@ namespace {
 core::Hook<void(void*, f32, f32, f32)> change_outline_scale_hook;
 core::Hook<void(void*, Color*)> change_ambient_light_color_hook;
 core::Hook<void(void*, Color*)> change_diffuse_light_color_hook;
+/// The last light of the game and the object that the game gave with it: they
+/// give the light back at once when a setting stops.
+void* ambient_manager = nullptr;
+void* diffuse_manager = nullptr;
+Color game_ambient = Color(1, 1, 1, 1);
+Color game_diffuse = Color(1, 1, 1, 1);
 } // namespace
+
+void Lighting::ResetAmbient() {
+  use_ambient_light = false;
+  if (ambient_manager != nullptr) {
+    ambient_color = game_ambient;
+    change_ambient_light_color_hook(ambient_manager, &ambient_color);
+  }
+}
+
+void Lighting::ResetDiffuse() {
+  use_diffuse_light = false;
+  if (diffuse_manager != nullptr) {
+    diffuse_color = game_diffuse;
+    change_diffuse_light_color_hook(diffuse_manager, &diffuse_color);
+  }
+}
 
 void Lighting::Initialize() {
   change_outline_scale_hook.Install(address::kChangeOutlineScale,
@@ -68,7 +91,10 @@ void Lighting::ChangeOutlineScaleHook(void* outline_manager, f32 screen_width,
 }
 
 void Lighting::ChangeAmbientLightColorHook(void* light_manager, Color* color) {
+  battle::Dynamax::OnLightChange();
   auto& ctx = GetInstance();
+  ambient_manager = light_manager;
+  game_ambient = *color;
 
   if (!ctx.use_ambient_light) {
     ctx.ambient_color = *color;
@@ -78,7 +104,10 @@ void Lighting::ChangeAmbientLightColorHook(void* light_manager, Color* color) {
 }
 
 void Lighting::ChangeDiffuseLightColorHook(void* light_manager, Color* color) {
+  battle::Dynamax::OnLightChange();
   auto& ctx = GetInstance();
+  diffuse_manager = light_manager;
+  game_diffuse = *color;
 
   if (!ctx.use_diffuse_light) {
     ctx.diffuse_color = *color;

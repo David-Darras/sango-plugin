@@ -23,6 +23,7 @@
  */
 
 #include "battle/patch/game_extension.h"
+#include "battle/patch/dynamax.h"
 #include "randomizer/randomizer.h"
 #include "core/data_folder.h"
 #include "battle/patch/item_extension.h"
@@ -478,6 +479,8 @@ bool GameExtension::PatchAbilityDescription(AbilityId ability, String* output) {
 uptr GameExtension::GetBattleAbilityHandlerHook(Pokemon* pkm) {
   // The rules of the status condition that Sango Studio adds.
   StudioStatus::RegisterFor(pkm);
+  // The reactions of Dynamax for the Pokémon of the player.
+  Dynamax::RegisterFor(pkm);
   // The effects of the start of the battle that a trainer of Sango Studio
   // asks for: the first Pokémon that enters gets one more listener.
   if (StudioTrainers::WantsStartListener()) {

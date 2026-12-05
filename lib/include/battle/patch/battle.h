@@ -66,6 +66,7 @@ struct BattleSettings {
   bool always_escape_wild = false; ///< A wild battle always lets the player run away: no odds, no trapping ability or move. The battles of the story that forbid it still forbid it. ORAS only.
   bool escape_from_trainers = false; ///< The player can run away from a trainer battle. ORAS only.
   bool idle_effects = false; ///< A species shows an effect while it waits (IdleEffects). ORAS only.
+  bool dynamax = false; ///< The move choice has a Dynamax button (the Mega Evolution button moves left): the first Pokémon of the player grows for three turns (Dynamax). ORAS only.
 };
 static_assert(std::is_standard_layout<BattleSettings>::value,
               "BattleSettings must have standard layout");
