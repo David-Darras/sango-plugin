@@ -672,16 +672,6 @@ void Dynamax::AfterUpdate(uptr view) {
     for (u32 k = 0; k < 3; k++) {
       normal_offset[k] = ToFloat(READ32(scaled_model + kModelOffsetOffset + 4 * k));
     }
-    tinted_model = reinterpret_cast<BaseModel*>(scaled_model)->h3d_model;
-    TintModel(tinted_model, &saved_player, kTint[0], kTint[1], kTint[2]);
-    // No culling: a Pokémon this big shows holes otherwise.
-    if (tinted_model != nullptr) {
-      const s32 count = tinted_model->GetMaterialCount();
-      for (s32 i = 0; i < count; i++) {
-        core::GameFunction<void(renderer::H3dModel*, s32, s32)>::Call(
-            renderer::address::kH3dModelSetCullingMode, tinted_model, i, 0);
-      }
-    }
     ui::Log::Print(u"dynamax: model %x at %d %d %d", scaled_model,
                    static_cast<s32>(ToFloat(READ32(scaled_model + 4))),
                    static_cast<s32>(ToFloat(READ32(scaled_model + 8))),
@@ -694,6 +684,21 @@ void Dynamax::AfterUpdate(uptr view) {
   const f32 grow = 1.0f + (static_cast<f32>(kGrowth - 1000) / 1000.0f) * part;
   for (u32 k = 0; k < 3; k++) {
     WRITE32(scaled_model + kModelScaleOffset + 4 * k, ToBits(normal_scale[k] * grow));
+  }
+  // The colour: the model of the 3D part can come later than the model of the
+  // battle, so it is tried at each frame until it works.
+  if (saved_player.count == 0) {
+    renderer::H3dModel* h3d = reinterpret_cast<BaseModel*>(scaled_model)->h3d_model;
+    if (h3d != nullptr) {
+      tinted_model = h3d;
+      TintModel(tinted_model, &saved_player, kTint[0], kTint[1], kTint[2]);
+      // No culling: a Pokémon this big shows holes otherwise.
+      const s32 count = tinted_model->GetMaterialCount();
+      for (s32 i = 0; i < count; i++) {
+        core::GameFunction<void(renderer::H3dModel*, s32, s32)>::Call(
+            renderer::address::kH3dModelSetCullingMode, tinted_model, i, 0);
+      }
+    }
   }
   // The game hides a Pokémon when the camera is inside its box, or when it is
   // less than 32 steps in front of the camera of the game (a big Pokémon, or
