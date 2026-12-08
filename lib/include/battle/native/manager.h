@@ -71,11 +71,6 @@ public:
     return (GetInstance().client_.teams[team_idx]);
   }
 
-  /// Lets each trainer Mega Evolve again.
-  INLINE void ResetMegaEvolutions() {
-    *(u32*)has_mega_evolved_ = 0;
-  }
-
 private:
   void* heaps_[4];
   Config* config_;

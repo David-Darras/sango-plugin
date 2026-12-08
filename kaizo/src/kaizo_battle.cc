@@ -85,6 +85,7 @@ void PatchBattle() {
   battle.fix_pokemon_size = true;
   battle.no_shader = false;
   battle.mega_restriction = false;
+  battle.two_mega_per_turn = true;
   battle.same_ratio_for_all_pokeball = true;
   battle.encounter_animation = battle::AnimationLength::kShort;
   battle.mega_evolve_animation = battle::AnimationLength::kLong;

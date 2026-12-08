@@ -54,8 +54,8 @@ struct BattleSettings {
   bool metronome_only = false; ///< All the moves are Metronome.
   bool show_type_helper = false; ///< Shows the effectiveness of the moves.
 
-  bool mega_restriction = true; ///< true: the rule of the game (one Mega Evolution in each battle). false: no limit.
-  bool unlimited_mega_evolution = true; ///< When mega_restriction is false: the game always accepts a Mega Evolution.
+  bool mega_restriction = true; ///< true: the rule of the game (one Mega Evolution for each side in a battle). false: the player and the trainers can Mega Evolve several Pokémon.
+  bool two_mega_per_turn = false; ///< When mega_restriction is false: two Pokémon of a side can Mega Evolve in the same turn.
 
   f32 exp_multiplier = 1.0f; ///< Multiplies the experience after a battle.
   f32 catch_multiplier = 1.0f; ///< Multiplies the catch rate of the Poke Balls.

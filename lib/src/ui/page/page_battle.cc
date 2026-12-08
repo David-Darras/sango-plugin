@@ -209,11 +209,13 @@ void LoadBattleSettingsPage(MainApplication& app, void* args) {
      .WithDescription("Off: the player cannot use the items of the Bag in "
                       "battle.")
      .Add("One Mega Evolution", ctx.mega_restriction)
-     .WithDescription("On: the rule of the game, one Mega Evolution in each "
-                      "battle. Off: no limit.")
-     .Add("Unlimited Mega Evolutions", ctx.unlimited_mega_evolution)
-     .WithDescription("When One Mega Evolution is Off: the game always "
-                      "accepts a Mega Evolution.")
+     .WithDescription("On: the rule of the game, one Mega Evolution for "
+                      "each side in a battle. Off: you and the trainers can "
+                      "Mega Evolve several Pokemon.")
+     .Add("Two Megas In A Turn", ctx.two_mega_per_turn)
+     .WithDescription("When One Mega Evolution is Off: in a Double Battle, "
+                      "two Pokemon of a side can Mega Evolve in the same "
+                      "turn.")
      .Add("Real Pokemon Sizes", ctx.fix_pokemon_size)
      .WithDescription("Shows the Pokemon with their real sizes.");
 }

@@ -171,9 +171,16 @@ constexpr uptr kMasterBallBranch = GAME_ADDRESS(0x006D8348, 0x007227B8);
 
 constexpr uptr kBallCatchRate = GAME_ADDRESS(0x006D8EF4, 0x007232E4);
 
-constexpr uptr kMegaRestrictionCheck = GAME_ADDRESS(0x006B63D4, 0x007007C0);
-constexpr uptr kMegaRestrictionCheck2 = GAME_ADDRESS(0x006B378C, 0x006FDA74);
-constexpr uptr kCanMegaEvolved = GAME_ADDRESS(0x004A2A28, 0x004D2970);
+/// Opponent: the write that says "a Mega Evolution is chosen this turn".
+constexpr uptr kMegaChosenThisTurn = GAME_ADDRESS(0x006B63D4, 0x007007C0);
+/// Opponent: the write that says "this trainer used its Mega Evolution".
+constexpr uptr kMegaUsedByOpponent = GAME_ADDRESS(0x006B378C, 0x006FDA74);
+/// Player, Mega Evolution button: the call that asks "was a Mega Evolution
+/// used in this battle?".
+constexpr uptr kMegaButtonUsedCall = GAME_ADDRESS(0x0074D248, 0x0079FA98);
+/// Player, Mega Evolution button: the branch taken when another Pokemon chose
+/// a Mega Evolution this turn.
+constexpr uptr kMegaButtonTurnBranch = GAME_ADDRESS(0x0074D268, 0x0079FAB8);
 
 } // namespace address
 } // namespace battle

@@ -103,7 +103,6 @@ void OnOverworldLoad() {
 
 void InstallCallbacks() {
   auto& battle = battle::Battle::GetInstance();
-  battle.unlimited_mega_evolution = false;
   battle.is_capture_allowed = IsCaptureAllowed;
   battle.on_captured = OnCaptured;
 

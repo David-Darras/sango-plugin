@@ -125,10 +125,6 @@ void Battle::PatchUpdate() {
     }
   }
 
-  if (!feat.mega_restriction) {
-    Manager::GetInstance().ResetMegaEvolutions();
-  }
-
   if (feat.sync_team_hp) {
     bool kill_all = false;
     auto& server_team = Manager::GetTeam(true, 0);
@@ -191,12 +187,15 @@ void Battle::PatchLoad() {
     ARM_RET(renderer::address::kApplyShader2);
   }
 
+  // Only the limits go away: a Pokemon still needs its Mega Stone.
   if (!feat.mega_restriction) {
-    ARM_NOP(address::kMegaRestrictionCheck);
-    ARM_NOP(address::kMegaRestrictionCheck2);
+    ARM_NOP(address::kMegaUsedByOpponent);
+    // "mov r0, #0": no Mega Evolution was used.
+    core::Write<u32>(address::kMegaButtonUsedCall, 0xE3A00000);
 
-    if (feat.unlimited_mega_evolution) {
-      ARM_RETURN_TRUE(address::kCanMegaEvolved);
+    if (feat.two_mega_per_turn) {
+      ARM_NOP(address::kMegaChosenThisTurn);
+      ARM_NOP(address::kMegaButtonTurnBranch);
     }
   }
 }
