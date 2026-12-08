@@ -27,6 +27,7 @@
 #include "common.h"
 #include "core/event.h"
 #include "battle/constant/animation_length.h"
+#include "battle/constant/trainer_mode.h"
 #include "battle/native/entry_animation_data.h"
 #include "battle/native/level_up_data.h"
 #include "battle/native/team.h"
@@ -81,6 +82,18 @@ public:
 
   CaptureAllowedCallback is_capture_allowed = nullptr;
   core::Event<void()> on_captured;
+
+  /// The game modes of the next battle and of the battle that runs
+  /// (battle::TrainerMode). battle::Setup fills the first one before a trainer
+  /// battle; PatchLoad() moves it to the second one, so a mode never stays
+  /// after its battle.
+  u16 next_modes = 0;
+  u16 modes = 0;
+
+  /// true when the battle that runs has this mode.
+  bool HasMode(TrainerMode mode) const {
+    return (modes & static_cast<u16>(mode)) != 0;
+  }
 
   static void Initialize();
   /// Called at each frame of a battle.

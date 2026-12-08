@@ -44,6 +44,16 @@ core::Hook<void(Config*, void*, void*, void*, Format, u32, void*)>
     setup_wild_hook;
 core::Hook<void(Config*, void*, TrainerId, void*, Format, void*)>
     setup_trainer_hook;
+
+/// Exchanges the team of the player and the team of the opponent (and the two
+/// other teams of a Multi Battle).
+void SwapTeams(Config& config) {
+  for (u32 first = 0; first < 4; first += 2) {
+    savedata::PokemonTeam* team = config.pokemon_teams[first];
+    config.pokemon_teams[first] = config.pokemon_teams[first + 1];
+    config.pokemon_teams[first + 1] = team;
+  }
+}
 } // namespace
 
 void Setup::Initialize() {
@@ -70,8 +80,14 @@ void Setup::SetupTrainerHook(Config* config, void* game_manager,
   // functions of the product change the battle.
   if (feat.apply_trainer_teams) TrainerTeams::Apply(*config, trainer_id);
   // What Sango Studio adds to the team: the nature, the EVs, the start of the battle...
-  StudioTrainers::Apply(*config, trainer_id);
+  const u16 modes = StudioTrainers::Apply(*config, trainer_id);
   feat.on_trainer_battle.Emit(*config, trainer_id);
+  // The game modes of this trainer. The teams are exchanged last, after all
+  // the changes of the team of the trainer.
+  Battle::GetInstance().next_modes = modes;
+  if ((modes & static_cast<u16>(TrainerMode::kSwapTeams)) != 0) {
+    SwapTeams(*config);
+  }
 }
 
 void Setup::SetupWildHook(Config* config,
@@ -90,16 +106,9 @@ void Setup::SetupWildHook(Config* config,
                   p2);
 
   auto& ctx = GetInstance();
+  Battle::GetInstance().next_modes = 0;
 
-  if (ctx.inverse_teams) {
-    savedata::PokemonTeam* team = config->pokemon_teams[0];
-    config->pokemon_teams[0] = config->pokemon_teams[1];
-    config->pokemon_teams[1] = team;
-
-    team = config->pokemon_teams[2];
-    config->pokemon_teams[2] = config->pokemon_teams[3];
-    config->pokemon_teams[3] = team;
-  }
+  if (ctx.inverse_teams) SwapTeams(*config);
 
   if (ctx.is_enabled) {
     config->format = ctx.format;

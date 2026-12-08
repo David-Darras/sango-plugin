@@ -49,7 +49,8 @@ public:
   /// Reads the extras of the trainer and applies them to the team of the
   /// opponent. Call it after the team of the game is made. Does nothing when
   /// the trainer has no file.
-  static void Apply(Config& config, TrainerId trainer);
+  /// @return the game modes of the trainer (the bits of battle::TrainerMode).
+  static u16 Apply(Config& config, TrainerId trainer);
 
   /// The reactions of the start of the battle (the terrain and the effects on
   /// the field). The listener of the first Pokémon that enters takes them.

@@ -259,8 +259,6 @@ const Setting kSettings[] = {
                   battle::Battle::GetInstance().money_multiplier),
     SANGO_FEATURE("battle.same_catch_rate",
                   battle::Battle::GetInstance().same_ratio_for_all_pokeball),
-    SANGO_FEATURE("battle.shared_team_hp",
-                  battle::Battle::GetInstance().sync_team_hp),
     SANGO_FEATURE("battle.can_use_items",
                   battle::Battle::GetInstance().can_use_item),
     SANGO_FEATURE("battle.one_mega_evolution",
@@ -303,9 +301,6 @@ const Setting kSettings[] = {
                   battle::TrainerModelExtension::GetInstance().is_enabled),
     SANGO_FEATURE("battle.player_model",
                   battle::TrainerModelExtension::GetInstance().player_model),
-    // Wild battles.
-    SANGO_FEATURE("wild.inverse_teams",
-                  battle::Setup::GetInstance().inverse_teams),
     // Pokémon.
     SANGO_FEATURE("pokemon.shiny_rate", pokemon::Shiny::GetInstance().rate),
     SANGO_FEATURE("pokemon.summary_editor",

@@ -147,12 +147,16 @@ void Battle::Initialize() {
 
 void Battle::PatchUpdate() {
   auto& feat = GetInstance();
-  if (!feat.metronome_only && !feat.sync_team_hp) return;
+  const bool metronome =
+      feat.metronome_only || feat.HasMode(TrainerMode::kMetronomeOnly);
+  const bool shared_hp =
+      feat.sync_team_hp || feat.HasMode(TrainerMode::kFaintTogether);
+  if (!metronome && !shared_hp) return;
   if (!Process::GetInstance().HasManager()) return;
 
   // Each frame: the other Pokemon must faint before the game asks for the next
   // one.
-  if (feat.metronome_only) {
+  if (metronome) {
     for (u32 j = 0; j < 2; j++) {
       for (u32 is_server = 0; is_server < 2; is_server++) {
         Team& team = Manager::GetTeam(is_server != 0, j);
@@ -163,7 +167,7 @@ void Battle::PatchUpdate() {
     }
   }
 
-  if (feat.sync_team_hp && HasNewFaint(Manager::GetTeam(true, 0))) {
+  if (shared_hp && HasNewFaint(Manager::GetTeam(true, 0))) {
     FaintTeam(Manager::GetTeam(true, 0));
     FaintTeam(Manager::GetTeam(false, 0));
   }
@@ -196,7 +200,9 @@ void Battle::PatchLoad() {
 #endif
 
   auto& feat = GetInstance();
-  if (!feat.can_use_item) {
+  feat.modes = feat.next_modes;
+  feat.next_modes = 0;
+  if (!feat.can_use_item || feat.HasMode(TrainerMode::kNoBagItems)) {
     WRITE8(address::kMenuEntryHpPp, 2);
     WRITE8(address::kMenuEntryStatus, 2);
     WRITE8(address::kMenuEntryBattle, 2);

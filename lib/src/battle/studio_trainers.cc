@@ -29,6 +29,7 @@
 #include "battle/constant/field_effect_kind.h"
 #include "battle/constant/mutation_kind.h"
 #include "battle/constant/terrain_kind.h"
+#include "battle/constant/trainer_mode.h"
 #include "battle/constant/weather.h"
 #include "battle/native/config.h"
 #include "battle/native/controller.h"
@@ -115,7 +116,7 @@ void StudioTrainers::StartListenerMade() {
   start_effects.listener_made = true;
 }
 
-void StudioTrainers::Apply(Config& config, TrainerId trainer) {
+u16 StudioTrainers::Apply(Config& config, TrainerId trainer) {
   start_effects = {false, false, 0, 0};
   c16 path[96];
   studio::MakePath(u"sdmc:/sango-studio/trainer/extra/",
@@ -123,10 +124,15 @@ void StudioTrainers::Apply(Config& config, TrainerId trainer) {
   static u8 file[kMaxFile];
   const u32 size = sys::File::ReadAll(path, file, sizeof(file));
   if (size < kHeaderSize || std::memcmp(file, "STRX", 4) != 0 || file[4] != 1) {
-    return;
+    return 0;
   }
   u32 count = file[5];
-  if (count > 6 || size < kHeaderSize + kPokemonSize * count) return;
+  if (count > 6 || size < kHeaderSize + kPokemonSize * count) return 0;
+
+  const u16 modes = Read16(file + 10);
+  if ((modes & static_cast<u16>(TrainerMode::kInverse)) != 0) {
+    config.is_inverse_battle = true;
+  }
 
   if (file[6] != kUnchanged && file[6] < static_cast<u8>(Weather::kInvalid)) {
     config.weather = static_cast<Weather>(file[6]);
@@ -136,7 +142,7 @@ void StudioTrainers::Apply(Config& config, TrainerId trainer) {
   start_effects.pending = start_effects.terrain != 0 || start_effects.field != 0;
 
   savedata::PokemonTeam* opponents = config.pokemon_teams[1];
-  if (opponents == nullptr) return;
+  if (opponents == nullptr) return modes;
   if (count > opponents->count) count = opponents->count;
   pokemon::EditTeam edit(opponents->pokemons, count);
   for (u32 i = 0; i < count; i++) {
@@ -170,6 +176,7 @@ void StudioTrainers::Apply(Config& config, TrainerId trainer) {
       pkm.SetNickname(nickname);
     }
   }
+  return modes;
 }
 
 } // namespace battle
