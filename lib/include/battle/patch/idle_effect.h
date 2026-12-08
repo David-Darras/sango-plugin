@@ -47,7 +47,7 @@ namespace battle {
  *   Pokémon, in percent of its height.
  * A line that starts with `#` is a comment.
  *
- * The setting is BattleSettings::idle_effects. ORAS only.
+ * There is no setting: a species that has a line shows its effect. ORAS only.
  */
 class IdleEffects {
 public:

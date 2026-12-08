@@ -54,7 +54,6 @@
 #include "renderer/patch/lighting.h"
 #include "renderer/patch/model_filter.h"
 #include "ui/patch/app_status.h"
-#include "pokemon/patch/egg_design.h"
 #include "ui/patch/starter_choice.h"
 #include "ui/patch/keyboard_patch.h"
 #include "ui/patch/new_game.h"
@@ -280,8 +279,6 @@ const Setting kSettings[] = {
                   battle::Battle::GetInstance().always_escape_wild),
     SANGO_FEATURE("battle.escape_from_trainers",
                   battle::Battle::GetInstance().escape_from_trainers),
-    SANGO_FEATURE("battle.idle_effects",
-                  battle::Battle::GetInstance().idle_effects),
     SANGO_FEATURE("battle.dynamax", battle::Battle::GetInstance().dynamax),
     SANGO_FEATURE("battle.fixed_camera",
                   battle::Battle::GetInstance().fixed_camera),
@@ -471,8 +468,6 @@ const Setting kSettings[] = {
                   overworld::MapGraft::GetInstance().is_enabled),
     SANGO_FEATURE("pokemon.starter_preview",
                   ui::StarterChoice::GetInstance().show_real_pokemon),
-    SANGO_FEATURE("pokemon.egg_designs",
-                  pokemon::EggDesign::GetInstance().is_enabled),
     SANGO_FEATURE("pokemon.random_gifts",
                   overworld::GiftPokemon::GetInstance().randomize_species),
     SANGO_FEATURE("pokemon.random_trades",
@@ -524,8 +519,7 @@ struct CheatKey {
   CheatCodeId id;
 };
 const CheatKey kCheatKeys[] = {{"overworld.noclip", CheatCodeId::kNoclip},
-                               {"overworld.swarm", CheatCodeId::kSwarmMod},
-                               {"pokemon.shop", CheatCodeId::kPokemonShop}};
+                               {"overworld.swarm", CheatCodeId::kSwarmMod}};
 
 // 8 KB: out of the stack. Apply() and Save() read the file with it.
 Ini ini;
@@ -659,10 +653,8 @@ void StudioFeatures::Apply() {
   }
   static CheatOriginal noclip;
   static CheatOriginal swarm;
-  static CheatOriginal shop;
   ApplyCheatCode(line("overworld.noclip"), CheatCodeId::kNoclip, noclip);
   ApplyCheatCode(line("overworld.swarm"), CheatCodeId::kSwarmMod, swarm);
-  ApplyCheatCode(line("pokemon.shop"), CheatCodeId::kPokemonShop, shop);
 #ifdef GAME_ORAS
   pokemon::ItemCustomizer::UpdateLimitPatch();
   // As the menu does after a change: a feature that is off stops what it did.

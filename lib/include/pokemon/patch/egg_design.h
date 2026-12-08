@@ -38,14 +38,10 @@ namespace pokemon {
  * A line that starts with `#` is a comment. An Egg without a line keeps the
  * look of the game.
  *
- * The setting is EggDesign::is_enabled. ORAS only.
+ * There is no setting: an Egg that has a line shows its design. ORAS only.
  */
 class EggDesign {
-  MAKE_SINGLETON(EggDesign)
-
 public:
-  bool is_enabled = false;
-
   /// The most lines of the file.
   static constexpr u32 kMaxEntries = 256;
 

@@ -89,7 +89,6 @@ void EggDesign::Reload() { ReadFile(); }
 bool EggDesign::Find(SpeciesId species, FormId form, SpeciesId& design_species,
                      FormId& design_form) {
 #ifdef GAME_ORAS
-  if (!GetInstance().is_enabled) return false;
   if (!is_read) ReadFile();
   const u16 id = static_cast<u16>(species);
   const s16 f = static_cast<s16>(static_cast<u8>(form));
@@ -145,7 +144,6 @@ u32 MeasureFile(const c16* path) {
 
 u32 EggDesign::FindHatchFile(const c16*& path) {
 #ifdef GAME_ORAS
-  if (!GetInstance().is_enabled) return 0;
   if (!is_hatch_found) {
     is_hatch_found = true;
     hatch_size = 0;

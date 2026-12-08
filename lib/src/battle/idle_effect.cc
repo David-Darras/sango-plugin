@@ -25,7 +25,6 @@
 #include "battle/patch/idle_effect.h"
 
 #include "battle/address.h"
-#include "battle/patch/battle.h"
 #include "core/data_folder.h"
 #include "core/game_function.h"
 #include "core/hook.h"
@@ -173,17 +172,12 @@ bool ReadLine(const c8* line, Entry* entry) {
   return true;
 }
 
-/// Reads the list of the effects. It is read when the first frame of a battle
-/// finds the setting on, so a setting that the player changes in a battle
-/// works at once.
+/// Reads the list of the effects, at the first frame of each battle.
 void ReadList() {
   is_list_read = true;
   entry_count = 0;
   core::LineReader reader;
-  if (!reader.Open(kListPath)) {
-    ui::Log::Print(u"idle effects: the file of the list is missing");
-    return;
-  }
+  if (!reader.Open(kListPath)) return;
   c8 line[96];
   while (entry_count < IdleEffects::kMaxEntries &&
          reader.Next(line, sizeof(line))) {
@@ -288,8 +282,9 @@ void IdleEffects::OnChoreographyStart() {
 
 void IdleEffects::Update(uptr view) {
 #ifdef GAME_ORAS
-  if (!Battle::GetInstance().idle_effects || view == 0) return;
+  if (view == 0) return;
   if (!is_list_read) ReadList();
+  if (entry_count == 0) return;
   // A new battle has a new view: the effects of the old one are gone.
   if (view != last_view) {
     for (Slot& slot : slots) slot = Slot();
