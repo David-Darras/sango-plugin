@@ -28,19 +28,23 @@
 
 #include "core/utils.h"
 #include "system/native/graphics.h"
+#include "ui/logo.h"
 #include "ui/theme.h"
 
 namespace ui {
 namespace {
 // The last frames fade out.
 constexpr u32 kFadeFrames = 30;
+// The logo, in pixels of the top screen (400 x 240).
+constexpr s32 kLogoSide = 60;
+constexpr s32 kLogoTop = 8;
 
 // Draws a text at the center of the top screen. The texts of the top screen
 // use a space of 512 x 256.
 void DrawCentered(s32 y, f32 scale, const c16* text, Color color) {
   sys::Graphics::SetTextScale(scale, scale);
   const s32 x = (512 - sys::Graphics::GetTextWidth(text)) / 2;
-  sys::Graphics::DrawTextWithShadow(x, y, text, color);
+  sys::Graphics::DrawText(x, y, text, color);
 }
 } // namespace
 
@@ -55,7 +59,10 @@ void Splash::DrawTop() {
   }
 
   const Theme& theme = Theme::GetInstance();
-  sys::Graphics::FillScreen(Color(0, 0, 0, 0.7f * fade));
+  Color background = theme.background_color;
+  background.a *= fade;
+  sys::Graphics::FillScreen(background);
+  DrawLogo((400 - kLogoSide) / 2, kLogoTop, kLogoSide, fade);
 
   Color title = theme.selected_text_color;
   title.a *= fade;
@@ -69,17 +76,17 @@ void Splash::DrawTop() {
 #else
   static const c16 kJapaneseName[] = {0x300E, 0x3055, 0x3093, 0x3054, 0x300F, 0};
 #endif
-  DrawCentered(52, 0.6f, kJapaneseName, text);
+  DrawCentered(76, 0.5f, kJapaneseName, text);
 
   c16 line[96];
   core::Utils::Format(line, u"%s Plugin", PLUGIN_NAME);
-  DrawCentered(80, 1.1f, line, title);
+  DrawCentered(95, 1.1f, line, title);
   core::Utils::Format(line, u"Version %s", PLUGIN_VERSION);
-  DrawCentered(125, 0.6f, line, text);
+  DrawCentered(135, 0.6f, line, text);
   core::Utils::Format(line, u"Build %s  %s", __DATE__, __TIME__);
-  DrawCentered(150, 0.5f, line, text);
+  DrawCentered(157, 0.5f, line, text);
   core::Utils::Format(line, u"by %s", PLUGIN_CREATOR);
-  DrawCentered(175, 0.6f, line, title);
+  DrawCentered(178, 0.6f, line, title);
 
   // The buttons that open the menu (START when no key is set).
   c8 keys[64] = "";
@@ -91,6 +98,6 @@ void Splash::DrawTop() {
   }
   if (keys[0] == '\0') strcpy(keys, "START");
   core::Utils::Format(line, u"Press %s to open the menu", keys);
-  DrawCentered(205, 0.6f, line, text);
+  DrawCentered(208, 0.6f, line, text);
 }
 } // namespace ui

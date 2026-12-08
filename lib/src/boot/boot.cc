@@ -102,6 +102,37 @@ void GateFunction() {
   gate_hook();
 }
 
+// One instruction of the game code that no hook changes.
+struct GameInstruction {
+  u32 address;
+  u32 value;
+};
+
+// Two calls far from each other: their words change with the version of the
+// game. The addresses of the plugin are right only for this version.
+#ifdef GAME_XY
+constexpr GameInstruction kGameInstructions[] = {
+    {0x0037364C, 0xEBFFBD60}, {0x004A2A34, 0xEBF2C212}};
+constexpr const char* kWrongGame =
+    "The plugin needs Pokemon X v1.5.\nInstall the update of the game.";
+#else
+constexpr GameInstruction kGameInstructions[] = {
+    {0x0038AA94, 0xEBFFBCE8}, {0x004D297C, 0xEBF20257}};
+constexpr const char* kWrongGame =
+    "The plugin needs Pokemon Alpha Sapphire v1.4.\n"
+    "Install the update of the game.";
+#endif
+
+bool IsSupportedGame() {
+  for (const GameInstruction& instruction : kGameInstructions) {
+    if (*reinterpret_cast<const volatile u32*>(instruction.address) !=
+        instruction.value) {
+      return false;
+    }
+  }
+  return true;
+}
+
 // Calls the function of the product.
 void MainThread(void* /*argument*/) { Initialize(); }
 
@@ -137,6 +168,17 @@ PluginEvent RunEventLoop() {
 void KeepThread(void* /*argument*/) {
   InitializeRuntime();
   ConnectToLoader();
+
+  // Another version of the game: the plugin changes nothing. It shows why,
+  // and the game runs alone.
+  if (!IsSupportedGame()) {
+    svcSignalEvent(continue_event);
+    svcSleepThread(kBootDelay);
+    ShowError("Wrong game version", kWrongGame, 0);
+    const PluginEvent event = RunEventLoop();
+    ShutDownRuntime();
+    Reply(event); // This call does not return.
+  }
 
   // The game stops in the gate at its first frame.
   gate_hook.Install(sys::address::kEntrypoint, GateFunction);

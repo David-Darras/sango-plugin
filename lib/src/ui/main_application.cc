@@ -40,6 +40,7 @@
 #include "system/native/graphics.h"
 #include "system/native/sound.h"
 #include "system/native/touch_screen.h"
+#include "ui/logo.h"
 #include "ui/theme.h"
 #include "ui/menu_layout.h"
 #include "ui/page/page_common.h"
@@ -54,10 +55,9 @@ using namespace layout;
 
 namespace {
 
-// The name, the version and the author of the plugin, and the date of the
-// build. The first page shows it.
-const c8* const kCredit = PLUGIN_NAME " " PLUGIN_VERSION " by " PLUGIN_CREATOR
-                          "  |  Build " __DATE__ " " __TIME__;
+// The name, the version and the author of the plugin. The first page shows it.
+// The start screen has the date of the build.
+const c8* const kCredit = PLUGIN_NAME " " PLUGIN_VERSION " by " PLUGIN_CREATOR;
 
 // Each DrawText() adds many commands to the command list of the GPU, and
 // the list has a fixed size: about 100 texts in one frame make the game
@@ -469,22 +469,28 @@ void MainApplication::DrawBottomPage(sys::Graphics& graphics) {
 
   // Where the player is: the names of the open pages. The first page shows
   // the name, the version and the author of the plugin.
-  c8 path[96] = "Menu";
+  c8 path[96] = "";
   for (u32 i = 1; i < contexts_count_; i++) {
     const c8* title = contexts_[i].title;
     if (title == nullptr) continue;
-    strncat(path, " > ", sizeof(path) - strlen(path) - 1);
+    strncat(path, "/", sizeof(path) - strlen(path) - 1);
     strncat(path, title, sizeof(path) - strlen(path) - 1);
   }
   // The help, Undo, and Reset when the value changed since the page opened.
   const bool has_reset = IsChanged(index) && entry.CanWriteValue();
+  // The first page has the logo before the name of the plugin. The logo goes
+  // first: a rectangle changes the scale of the texts.
+  const bool is_first_page = contexts_count_ <= 1;
+  const s32 logo_width = is_first_page ? 15 : 0;
+  if (is_first_page) DrawLogo(5, 1, 12, 1.0f);
   sys::Graphics::SetTextScale(0.45f, 0.45f);
   // The text stops before the first button.
   // The title is quieter than the entry under it.
   Color dim_title = theme_.unselected_text_color;
   dim_title.a *= 0.55f;
-  DrawPart(6, 3, contexts_count_ <= 1 ? kCredit : path,
-           has_reset ? 122 : (undo_count_ != 0 ? 176 : 230), dim_title);
+  DrawPart(6 + logo_width, 3, is_first_page ? kCredit : path,
+           (has_reset ? 122 : (undo_count_ != 0 ? 176 : 230)) - logo_width,
+           dim_title);
   DrawTouch(kTouchHelp, u"?", false);
   DrawTouch(kTouchWalk, u"Walk", false);
   if (undo_count_ != 0) {

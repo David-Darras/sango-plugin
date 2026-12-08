@@ -31,9 +31,10 @@ namespace ui {
 /// The colors, the sounds and the buttons of the menu. The page Plugin Theme changes them.
 struct Theme {
   MAKE_SINGLETON(Theme)
-  Color background_color = Color{0, 0, 0, 0.75f};
-  Color unselected_text_color = Color{1, 1, 1, 1};
-  Color selected_text_color = Color{1, 0.1f, 0.5f, 1};
+  // The colors of Sango Studio: white, dark text, indigo.
+  Color background_color = Color{0.965f, 0.969f, 0.988f, 0.94f};
+  Color unselected_text_color = Color{0.11f, 0.125f, 0.188f, 1};
+  Color selected_text_color = Color{0.31f, 0.275f, 0.898f, 1};
 
   u16 open_sound = 7;
   u16 close_sound = 8;
@@ -77,8 +78,9 @@ struct Theme {
   void ApplyPreset(Preset preset) {
     switch (preset) {
       case Preset::kDefault:
-        SetColors(Color{0, 0, 0, 0.75f}, Color{1, 1, 1, 1},
-                  Color{1, 0.1f, 0.5f, 1});
+        SetColors(Color{0.965f, 0.969f, 0.988f, 0.94f},
+                  Color{0.11f, 0.125f, 0.188f, 1},
+                  Color{0.31f, 0.275f, 0.898f, 1});
         break;
       case Preset::kDark:
         SetColors(Color{0.05f, 0.05f, 0.08f, 0.92f},

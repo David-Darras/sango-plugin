@@ -124,6 +124,13 @@ void MainApplication::LoadSettings() {
         ini.GetHex("theme", "text", ToHex(theme.unselected_text_color)));
     theme.selected_text_color = ToColor(ini.GetHex(
         "theme", "selected_text", ToHex(theme.selected_text_color)));
+    // A file of an older version has the old default colors: the player did
+    // not choose them, thus the colors of Sango Studio replace them.
+    if (ToHex(theme.background_color) == ToHex(Color(0, 0, 0, 0.75f)) &&
+        ToHex(theme.unselected_text_color) == ToHex(Color(1, 1, 1, 1)) &&
+        ToHex(theme.selected_text_color) == ToHex(Color(1, 0.1f, 0.5f, 1))) {
+      theme.ApplyPreset(Theme::Preset::kDefault);
+    }
     theme.open_sound = ini.GetInt("theme", "open_sound", theme.open_sound);
     theme.close_sound = ini.GetInt("theme", "close_sound", theme.close_sound);
     theme.confirm_sound =
