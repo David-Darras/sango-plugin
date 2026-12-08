@@ -259,10 +259,6 @@ const Setting kSettings[] = {
                   battle::Battle::GetInstance().money_multiplier),
     SANGO_FEATURE("battle.same_catch_rate",
                   battle::Battle::GetInstance().same_ratio_for_all_pokeball),
-    SANGO_FEATURE("battle.inverse_stats",
-                  battle::Battle::GetInstance().inverse_stats),
-    SANGO_FEATURE("battle.metronome_only",
-                  battle::Battle::GetInstance().metronome_only),
     SANGO_FEATURE("battle.shared_team_hp",
                   battle::Battle::GetInstance().sync_team_hp),
     SANGO_FEATURE("battle.can_use_items",
@@ -310,10 +306,6 @@ const Setting kSettings[] = {
     SANGO_FEATURE("battle.player_model",
                   battle::TrainerModelExtension::GetInstance().player_model),
     // Wild battles.
-    SANGO_FEATURE("wild.enabled", battle::Setup::GetInstance().is_enabled),
-    SANGO_FEATURE("wild.species", battle::Setup::GetInstance().species),
-    SANGO_FEATURE("wild.form", battle::Setup::GetInstance().form),
-    SANGO_FEATURE("wild.format", battle::Setup::GetInstance().format),
     SANGO_FEATURE("wild.inverse_teams",
                   battle::Setup::GetInstance().inverse_teams),
     // Pokémon.
@@ -337,8 +329,6 @@ const Setting kSettings[] = {
     SANGO_FEATURE("weather.ignore_zone",
                   overworld::WeatherOverride::GetInstance()
                       .ignore_zone_weather),
-    SANGO_FEATURE("weather.rain_color",
-                  overworld::WeatherOverride::GetInstance().mode),
     // Randomizer.
     SANGO_FEATURE("random.seed", randomizer::Randomizer::GetInstance().seed),
     SANGO_FEATURE("random.stats", randomizer::Randomizer::GetInstance().stats),
@@ -402,8 +392,6 @@ const Setting kSettings[] = {
                   overworld::PlayerCheats::GetInstance().walk_frames),
     SANGO_FEATURE("overworld.run_frames",
                   overworld::PlayerCheats::GetInstance().run_frames),
-    SANGO_FEATURE("overworld.reload_changed_map",
-                  overworld::StudioMap::GetInstance().is_enabled),
     SANGO_FEATURE("overworld.other_players",
                   net::RemoteAvatars::GetInstance().is_enabled),
     SANGO_FEATURE("overworld.following_pokemon", FollowingPokemonSwitch()),
@@ -411,8 +399,6 @@ const Setting kSettings[] = {
                   overworld::HealerFollower::GetInstance().is_enabled),
     SANGO_FEATURE("overworld.whos_that_pokemon",
                   overworld::WhosThatPokemon::GetInstance().is_enabled),
-    SANGO_FEATURE("overworld.example_characters",
-                  overworld::MapCharacter::GetInstance().show_examples),
     SANGO_FEATURE("flight.enabled",
                   overworld::PokemonFlight::GetInstance().is_enabled),
     SANGO_FEATURE("flight.species",

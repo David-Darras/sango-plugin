@@ -140,11 +140,6 @@ void LoadBattleSettingsPage(MainApplication& app, void* args) {
      .Add("Same Catch Rate For Every Ball", ctx.same_ratio_for_all_pokeball)
      .WithDescription("All the Poke Balls have the same catch rate, the "
                       "Master Ball too.")
-     .Add("Inverse Stats", ctx.inverse_stats)
-     .WithDescription("Exchanges the physical stats and the special stats "
-                      "of all the Pokemon.")
-     .Add("Metronome Only", ctx.metronome_only)
-     .WithDescription("All the moves of all the Pokemon are Metronome.")
      .Add("Shared Team HP", ctx.sync_team_hp)
      .WithDescription("When one Pokemon of the first team faints, all the "
                       "Pokemon of this team faint.")

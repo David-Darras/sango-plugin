@@ -51,7 +51,6 @@ struct BattleSettings {
   bool fix_pokemon_size = false; ///< Shows the Pokémon with their real sizes.
   bool fixed_camera = false; ///< No split view and no camera animation.
   bool sync_team_hp = false; ///< When one Pokémon of the first team faints, all the Pokémon of this team faint.
-  bool inverse_stats = false; ///< Exchanges the physical and the special stats.
   bool metronome_only = false; ///< All the moves are Metronome.
   bool show_type_helper = false; ///< Shows the effectiveness of the moves.
 

@@ -518,7 +518,6 @@ void PatchTrainerData(battle::Config& config, TrainerId& trainer_id) {
   auto& battle = battle::Battle::GetInstance();
 
   battle.sync_team_hp = false;
-  battle.inverse_stats = false;
   battle.metronome_only = false;
 
   // Copy the first Pokémon to make a team of six Pokémon.

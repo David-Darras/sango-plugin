@@ -38,8 +38,6 @@ namespace overworld {
 class StudioMap {
   MAKE_SINGLETON(StudioMap)
 public:
-  bool is_enabled = false; ///< Loads the changed map again.
-
   /// Follows the map of the player, and loads it again after a change. Call it
   /// at each frame.
   static void Update();

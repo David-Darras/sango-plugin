@@ -114,15 +114,6 @@ void Battle::PatchUpdate() {
 
   auto& feat = GetInstance();
 
-  if (feat.inverse_stats) {
-    auto& server_team = Manager::GetTeam(true, 0);
-    auto& client_team = Manager::GetTeam(false, 0);
-    for (u32 i = 0; i < server_team.count; i++) {
-      server_team.pokemon[i]->InverseStats();
-      client_team.pokemon[i]->InverseStats();
-    }
-  }
-
   if (feat.metronome_only) {
     for (u32 j = 0; j < 2; j++) {
       auto& server_team = Manager::GetTeam(true, j);

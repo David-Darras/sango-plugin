@@ -54,10 +54,6 @@ u32 StudioMap::Hash(u32 map) {
 void StudioMap::Update() {
 #ifdef GAME_ORAS
   StudioMap& self = GetInstance();
-  if (!self.is_enabled) {
-    self.map_ = kNone;
-    return;
-  }
   // In a battle or a menu, a change waits.
   if (!core::ProcessManager::IsOverworldActive()) return;
   MapManager* manager = MapManager::GetInstanceOrNull();
@@ -91,7 +87,7 @@ void StudioMap::Update() {
 
 void StudioMap::OnStudioChange() {
   StudioMap& self = GetInstance();
-  if (!self.is_enabled || self.map_ == kNone) return;
+  if (self.map_ == kNone) return;
   const u32 hash = Hash(self.map_);
   if (hash == self.hash_) return;
   self.hash_ = hash;

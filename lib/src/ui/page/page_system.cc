@@ -29,7 +29,6 @@
 #include "core/frame_trace.h"
 #include "core/patch/game_speed.h"
 #include "core/patch/studio_files.h"
-#include "overworld/patch/studio_map.h"
 #include "core/problems.h"
 #include "ui/page/pages.h"
 #include "ui/flag_watcher.h"
@@ -155,10 +154,6 @@ void LoadSystemPage(MainApplication& app, void* args) {
           core::StudioFiles::GetInstance().show_change_message)
      .WithDescription("After a change in Sango Studio, the top screen shows "
                       "what the plugin read again.")
-     .Add("Reload The Changed Map",
-          overworld::StudioMap::GetInstance().is_enabled)
-     .WithDescription("After a change of the current map in Sango Studio, the "
-                      "map loads again at your next step.")
      .Add("Freeze The Game In The Menu",
           core::GameSpeed::GetInstance().freeze_in_menu)
      .WithDescription("The game stops while the menu is open (not in walk "

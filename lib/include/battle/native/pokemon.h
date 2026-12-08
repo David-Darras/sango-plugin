@@ -106,17 +106,6 @@ struct Pokemon {
   u16 turn_count;
   u8 _7[0xB6];
 
-  /// Exchanges Attack with Sp. Atk, and Defense with Sp. Def.
-  void InverseStats() {
-    u16 tmp = attack;
-    attack = special_attack;
-    special_attack = tmp;
-
-    tmp = defense;
-    defense = special_defense;
-    special_defense = tmp;
-  }
-
   /// Replaces all the moves with Metronome (99 PP).
   void SetMetronome() {
     for (u32 j = 0; j < move_count; j++) {
