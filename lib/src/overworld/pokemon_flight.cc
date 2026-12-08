@@ -43,6 +43,7 @@
 #include "script/native/engine.h"
 #include "system/native/controller.h"
 #include "system/native/stick.h"
+#include "ui/main_application.h"
 #include "ui/page/pages.h"
 
 namespace overworld {
@@ -110,8 +111,43 @@ bool PokemonFlight::IsRiding() {
 
 void PokemonFlight::Apply(void*) {
   auto& self = GetInstance();
+  if (self.is_enabled) self.is_ride_enabled = false;
   // The menu of the plugin is open over the overworld: the scene is there.
   if (!self.is_enabled && !self.is_ride_enabled && self.is_active_) self.Stop();
+}
+
+void PokemonFlight::ApplyFlight(void*) { Apply(nullptr); }
+
+void PokemonFlight::ApplyRide(void*) {
+  auto& self = GetInstance();
+  if (self.is_ride_enabled) self.is_enabled = false;
+  Apply(nullptr);
+}
+
+bool PokemonFlight::ReadMountCombo() {
+  auto& controller = sys::Controller::GetInstance();
+  if (controller.IsKeyPressed(Key::kL)) l_frame_ = frame_;
+  if (controller.IsKeyPressed(Key::kR)) r_frame_ = frame_;
+  const bool is_combo =
+      controller.IsKeyDown(Key::kL) && controller.IsKeyDown(Key::kR);
+  const bool is_started = is_combo && !was_combo_;
+  was_combo_ = is_combo;
+  const u32 apart =
+      l_frame_ > r_frame_ ? l_frame_ - r_frame_ : r_frame_ - l_frame_;
+  return is_started && apart <= kComboFrames;
+}
+
+bool PokemonFlight::CanChangeMount() {
+  // The menu of the plugin uses L + R too.
+  if (ui::MainApplication::GetInstance().IsOpened()) return false;
+  if (!core::ProcessManager::IsOverworldActive()) return false;
+  MapManager* maps = MapManager::GetInstanceOrNull();
+  if (maps == nullptr || maps->GetNextMapId() != MapManager::kNoMap) {
+    return false;
+  }
+  auto* engine = script::Engine::GetInstance();
+  return (engine == nullptr || !engine->IsScriptRunning()) &&
+         core::EventManager::GetInstance().GetGameEvent() == nullptr;
 }
 
 void PokemonFlight::Stop() {
@@ -149,6 +185,9 @@ void PokemonFlight::Stop() {
   has_offset_ = false;
   needs_sit_ = true;
   seat_bone_ = 0xFFFF;
+  seat_[0] = seat_[1] = seat_[2] = 0.0f;
+  // The next model does not load in the frame where this one leaves.
+  ready_frame_ = frame_ + kReadyDelayFrames;
 }
 
 void PokemonFlight::LeaveScene(bool is_scene_alive) {
@@ -165,6 +204,7 @@ void PokemonFlight::LeaveScene(bool is_scene_alive) {
   has_offset_ = false;
   needs_sit_ = true;
   seat_bone_ = 0xFFFF;
+  seat_[0] = seat_[1] = seat_[2] = 0.0f;
   ready_frame_ = frame_ + kReadyDelayFrames;
 }
 
@@ -421,7 +461,14 @@ void PokemonFlight::Update() {
   auto& self = GetInstance();
   self.frame_++;
 
+  const bool is_combo = self.ReadMountCombo();
   if (!self.is_enabled && !self.is_ride_enabled) {
+    self.is_mounted_ = false;
+    if (self.is_active_) self.Stop();
+    return;
+  }
+  if (is_combo && CanChangeMount()) self.is_mounted_ = !self.is_mounted_;
+  if (!self.is_mounted_) {
     if (self.is_active_) self.Stop();
     return;
   }

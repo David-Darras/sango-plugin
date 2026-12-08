@@ -31,6 +31,9 @@ namespace overworld {
 /**
  * @brief The player flies on a flying Pokémon (page Cheats).
  *
+ * The switch makes the mount available: the player gets on it, and off it, by
+ * pressing L and R together. Only one of the flight and the ride can be on.
+ *
  * A Pokémon model is put under the player, and the player sits on it without
  * moving. The plugin moves them both: the Circle Pad gives the direction, and
  * the keys L and R make them go down and up. The speed and the climb are
@@ -56,8 +59,13 @@ public:
   f32 ride_speed = 1.5f; ///< The speed of the player on the mount, compared to the game (1 is the same).
   f32 ride_scale = 0.25f; ///< The size of the model for the ride: 0.25 is the real size (as the Pokémon that follows).
 
-  /// Called when the switch changes: lands the player when it goes off.
+  /// Called when a switch changes: lands the player when it goes off, and
+  /// keeps one switch only (the flight when both are on).
   static void Apply(void*);
+
+  /// The callbacks of the menu: the switch that goes on turns the other off.
+  static void ApplyFlight(void*);
+  static void ApplyRide(void*);
 
   /// Called at each frame by plugin::UpdateFrame().
   static void Update();
@@ -84,6 +92,15 @@ private:
   /// frame (a tile is 18 units).
   static constexpr f32 kBaseSpeed = 4.0f;
 
+  /// The frames between the two keys of L + R to count as one press: a player
+  /// who goes from "up" to "down" in flight does not fall off.
+  static constexpr u32 kComboFrames = 8;
+
+  /// Returns true at the frame when L and R are pressed together.
+  bool ReadMountCombo();
+  /// Returns true when the player walks in the overworld, out of the menus and
+  /// the scripts: the player can then get on or off the mount.
+  static bool CanChangeMount();
   void Fly();
   void Ride();
   f32 Scale() const { return is_riding_ ? ride_scale : scale; }
@@ -103,6 +120,10 @@ private:
   f32 GetRideBack() const;
 
   pokemon::LoadedModel model_;
+  bool is_mounted_ = false; ///< true: the player asked for the mount (L + R).
+  u32 l_frame_ = 0; ///< The frame when L went down.
+  u32 r_frame_ = 0; ///< The frame when R went down.
+  bool was_combo_ = false;
   bool is_riding_ = false; ///< true: the ride is active, false: the flight.
   bool is_active_ = false; ///< true: the switches of the game are changed.
   bool was_following_ = false;

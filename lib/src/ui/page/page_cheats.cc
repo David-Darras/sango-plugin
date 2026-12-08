@@ -98,11 +98,11 @@ void LoadCheatsPage(MainApplication& app, void* args) {
 #ifdef GAME_ORAS
      .AddSection("Flight")
      .Add("Fly On A Pokemon", overworld::PokemonFlight::GetInstance().is_enabled)
-     .WithCallback(overworld::PokemonFlight::Apply)
-     .WithDescription("The player sits on a flying Pokemon: the Circle Pad "
-                      "gives the direction, R goes up and L goes down. No "
-                      "wild Pokemon, no collision. The Pokemon of the team "
-                      "that follows you leaves during the flight.")
+     .WithCallback(overworld::PokemonFlight::ApplyFlight)
+     .WithDescription("Press L and R together to take off and to land. The "
+                      "Circle Pad gives the direction, R goes up and L goes "
+                      "down. No wild Pokemon, no collision. It turns the ride "
+                      "off.")
      .AddSpecies("Flying Pokemon",
                  overworld::PokemonFlight::GetInstance().species)
      .WithBounds(1, static_cast<u32>(SpeciesId::kCount) - 1)
@@ -113,11 +113,10 @@ void LoadCheatsPage(MainApplication& app, void* args) {
      .Add("Climb Speed", overworld::PokemonFlight::GetInstance().climb_speed)
      .WithFactor(0.5f)
      .Add("Ride A Pokemon", overworld::PokemonFlight::GetInstance().is_ride_enabled)
-     .WithCallback(overworld::PokemonFlight::Apply)
-     .WithDescription("The player sits on a Pokemon with four legs and rides "
-                      "it on the ground: walk as usual, the Pokemon walks "
-                      "with you. The flight has the priority when both are "
-                      "on. The Pokemon of the team that follows you leaves.")
+     .WithCallback(overworld::PokemonFlight::ApplyRide)
+     .WithDescription("Press L and R together to get on and off a Pokemon "
+                      "with four legs: walk as usual, the Pokemon walks with "
+                      "you. It turns the flight off.")
      .AddSpecies("Riding Pokemon",
                  overworld::PokemonFlight::GetInstance().ride_species)
      .WithBounds(1, static_cast<u32>(SpeciesId::kCount) - 1)
