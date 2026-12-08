@@ -17,7 +17,7 @@
 
 /**
  * @file fade_color.h
- * @brief The colour of the screens after a fade out.
+ * @brief The color of the screens after a fade out.
  */
 
 #pragma once
@@ -26,7 +26,7 @@
 
 namespace script {
 
-/// The colour of the screens after script::Context::FadeOut().
+/// The color of the screens after script::Context::FadeOut().
 enum class FadeColor : u8 {
   kBlack = 0,
   kWhite = 1,

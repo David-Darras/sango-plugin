@@ -375,7 +375,7 @@ void LoadNatures() {
   natures_loaded = lines != 0;
 }
 
-// The colour of a statistic on the screens of the game: 1 when the nature raises it, -1 when it lowers it.
+// The color of a statistic on the screens of the game: 1 when the nature raises it, -1 when it lowers it.
 // The table of the game has no entry for a new nature.
 s32 TransformHook(u32 nature, u32 power) {
   const bool known = natures_loaded && nature < StudioFormulas::kMaxNatures && nature_has_line[nature];

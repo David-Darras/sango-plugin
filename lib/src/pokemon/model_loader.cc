@@ -348,7 +348,7 @@ void ModelLoader::Discard(LoadedModel* entry) {
 void ModelLoader::UpdatePokemonLight() {
 #ifdef GAME_ORAS
   if (g_light_scene == nullptr || g_light_and_set[0] == nullptr) return;
-  // The hooks of the lighting module keep the colours that the game gives to
+  // The hooks of the lighting module keep the colors that the game gives to
   // the light of the overworld: they change with the time of the day.
   const Color& ambient = renderer::Lighting::GetInstance().ambient_color;
   const Color& diffuse = renderer::Lighting::GetInstance().diffuse_color;

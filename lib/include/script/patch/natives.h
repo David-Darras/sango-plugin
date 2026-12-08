@@ -135,7 +135,7 @@ struct Natives {
   /// Sends the player to a map. Arguments: (map, x, height, z, direction,
   /// keep_music, fade, end_script, show_map_name).
   NativeFunction _MapChangeCore;
-  /// Starts a fade out. Arguments: (colour, screens, frames).
+  /// Starts a fade out. Arguments: (color, screens, frames).
   NativeFunction FadeRequestOut;
   /// Starts a fade in. Arguments: (screens, frames).
   NativeFunction FadeRequestIn;

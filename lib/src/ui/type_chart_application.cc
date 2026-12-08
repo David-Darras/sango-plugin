@@ -250,7 +250,7 @@ void TypeChartApplication::DrawBottom(sys::Graphics& graphics) {
   // The GPU can draw a limited number of commands in one frame: the table shows
   // a part of the chart (the view), with few drawings. One rectangle for the
   // white cells (x1), then one rectangle for each run of cells of the same
-  // colour in a row, then the thin lines between the cells. The table is in the
+  // color in a row, then the thin lines between the cells. The table is in the
   // center of the screen, over a translucent black, as the top screen.
   sys::Graphics::DrawRect(0, 0, 320, 240, Color(0.0f, 0.0f, 0.0f, 0.6f));
   if (type_count_ == 0) return;

@@ -45,7 +45,7 @@ constexpr uptr kCalcSpecialAttack = GAME_ADDRESS(0x001502E0, 0x0014FDF4);
 constexpr uptr kCalcSpecialDefense = GAME_ADDRESS(0x00150310, 0x0014FE24);
 constexpr uptr kCalcSpeed = GAME_ADDRESS(0x00150250, 0x0014FCC4);
 constexpr uptr kCalcNatureCorrection = GAME_ADDRESS(0x00168C20, 0x00169024);
-/// Tells if a nature raises or lowers a statistic. The screens use it to colour the statistics.
+/// Tells if a nature raises or lowers a statistic. The screens use it to color the statistics.
 constexpr uptr kNaturePowerTransform = GAME_ADDRESS(0x0039D2C4, 0x003B41B0);
 constexpr uptr kUtilsToShiny = GAME_ADDRESS(0x00168B68, 0x00168F6C);
 constexpr uptr kUtilsToNormal = GAME_ADDRESS(0x00168BC8, 0x00168FCC);

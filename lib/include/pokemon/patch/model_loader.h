@@ -137,7 +137,7 @@ private:
   /// Gives the memory of the files of a Pokémon model back to the game. Call it
   /// after the model and its resources are destroyed.
   static void ReleasePacks(LoadedModel* entry);
-  /// Gives the light of the Pokémon the colours of the light of the overworld
+  /// Gives the light of the Pokémon the colors of the light of the overworld
   /// (the time of the day). ORAS only.
   static void UpdatePokemonLight();
   /// Removes the light of the Pokémon from the scene when no Pokémon model

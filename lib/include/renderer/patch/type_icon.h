@@ -46,7 +46,7 @@ namespace renderer {
  * or from the folder of the language, and without the file the game keeps its
  * icon.
  *
- * The buttons of the moves of a battle also have the colour of the type: the
+ * The buttons of the moves of a battle also have the color of the type: the
  * game picks it with a frame of an animation, and a new type has none. The
  * plugin gives the frame of the colour_type of the type to its buttons. ORAS
  * only.

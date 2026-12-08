@@ -137,7 +137,7 @@ constexpr uptr kCreateSceneLight = GAME_ADDRESS(0, 0x0045435C);
 /// and removes a node (a light) from the calculation list of a scene. A scene
 /// that keeps a light after the game freed its memory freezes the game. ORAS only.
 constexpr uptr kSceneSetLightSet = GAME_ADDRESS(0, 0x00389FEC);
-/// The colours of a light: ambient, diffuse and the two speculars. Each takes a
+/// The colors of a light: ambient, diffuse and the two speculars. Each takes a
 /// light and three numbers (red, green, blue). ORAS only.
 constexpr uptr kLightSetAmbient = GAME_ADDRESS(0, 0x00386D78);
 constexpr uptr kLightSetDiffuse = GAME_ADDRESS(0, 0x00386EE4);

@@ -117,7 +117,7 @@ struct TypeSpec {
   /// Without the file, a type of the game keeps its icon, and a new type shows
   /// the icon of the type Fairy.
   const c16* name;
-  /// For a new type: the type of the game that gives its colour to the buttons
+  /// For a new type: the type of the game that gives its color to the buttons
   /// of the moves in a battle (for example TypeId::kDragon).
   TypeId colour_type;
   /// Optional: the full path of the icon file, when it is not

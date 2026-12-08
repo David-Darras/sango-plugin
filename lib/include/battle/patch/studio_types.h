@@ -26,7 +26,7 @@
  * - `type/types.csv`: the new types. The header is
  *   `id,name,colour_type,ja,ja_kanji,fr,it,de,es,ko`, with one line for each
  *   new type (the id is from 19 to 31). `name` is the English name and
- *   `colour_type` is the type of the game (0 to 17) whose colour the buttons
+ *   `colour_type` is the type of the game (0 to 17) whose color the buttons
  *   of the moves use in a battle. A language column that is empty means "the
  *   English name". The older header `id,name,colour_type` is read too.
  * - `type/icon/[id].bclim`: the English icon of a type (50 x 20 pixels,

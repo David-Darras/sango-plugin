@@ -87,7 +87,7 @@ constexpr uptr kModelSpeciesOffset = 0x170;
 /// The red light of Dynamax: dark, a little red.
 constexpr f32 kAmbient[3] = {0.65f, 0.15f, 0.15f};
 constexpr f32 kDiffuse[3] = {1.00f, 0.30f, 0.28f};
-/// The colour that the Pokémon is multiplied by (0 to 255): dark red.
+/// The color that the Pokémon is multiplied by (0 to 255): dark red.
 constexpr u8 kTint[3] = {255, 95, 95};
 
 core::Hook<void(uptr)> select_update_hook;
@@ -109,8 +109,8 @@ u32 button_frames = 0; ///< The frames that the button has been shown.
 f32 normal_offset[3] = {0.0f, 0.0f, 0.0f};
 f32 push_dir[3] = {0.0f, 0.0f, 0.0f}; ///< The way back of the Pokémon (flat).
 f32 push_length = 0.0f;               ///< The length of the push at the end.
-renderer::H3dModel* tinted_foe = nullptr; ///< The model of the opponent, with the same colour.
-renderer::H3dModel* tinted_model = nullptr; ///< The model with the dark red colour.
+renderer::H3dModel* tinted_foe = nullptr; ///< The model of the opponent, with the same color.
+renderer::H3dModel* tinted_model = nullptr; ///< The model with the dark red color.
 bool has_light = false; ///< Dynamax changed the lights and has not given them back.
 bool has_camera = false; ///< The camera of the game that Dynamax keeps (frozen).
 uptr last_view = 0;
@@ -201,10 +201,10 @@ void RestoreView() {
   }
 }
 
-// The colour stages of a model (see the setters of the game at the start of
+// The color stages of a model (see the setters of the game at the start of
 // a model): the state of a material has 372 bytes (the stages, 36 bytes each,
-// then the constants of the stages), the constant colours are in a table of
-// pointers (six colours for each material) and in an array of 340 bytes for
+// then the constants of the stages), the constant colors are in a table of
+// pointers (six colors for each material) and in an array of 340 bytes for
 // each material.
 constexpr uptr kStatesOffset = 0x6C;
 constexpr uptr kConstantTableOffset = 0x68;
@@ -218,7 +218,7 @@ constexpr u32 kStages = 6;
 constexpr u32 kMaxMaterials = 16;
 
 /// What a model had before the tint: the exact numbers, so that they come back
-/// the same (a constant colour is shared between the stages of the model).
+/// the same (a constant color is shared between the stages of the model).
 struct SavedModel {
   u32 count = 0;
   u8 state[kMaxMaterials][kStateSize];
@@ -228,7 +228,7 @@ struct SavedModel {
 SavedModel saved_player;
 SavedModel saved_foe;
 
-/// Multiplies the colours of the model of a Pokémon by a colour (0 to 255),
+/// Multiplies the colors of the model of a Pokémon by a color (0 to 255),
 /// with the last stage of its combiner. The model before is kept in `saved`.
 void TintModel(renderer::H3dModel* model, SavedModel* saved, u8 r, u8 g, u8 b) {
   if (model == nullptr || saved->count != 0) return;
@@ -685,7 +685,7 @@ void Dynamax::AfterUpdate(uptr view) {
   for (u32 k = 0; k < 3; k++) {
     WRITE32(scaled_model + kModelScaleOffset + 4 * k, ToBits(normal_scale[k] * grow));
   }
-  // The colour: the model of the 3D part can come later than the model of the
+  // The color: the model of the 3D part can come later than the model of the
   // battle, so it is tried at each frame until it works.
   if (saved_player.count == 0) {
     renderer::H3dModel* h3d = reinterpret_cast<BaseModel*>(scaled_model)->h3d_model;
@@ -708,7 +708,7 @@ void Dynamax::AfterUpdate(uptr view) {
     core::GameFunction<void(renderer::H3dModel*, bool)>::Call(
         renderer::address::kH3dModelSetVisible, tinted_model, true);
   }
-  // The opponent gets the dark red colour too (its model is found once).
+  // The opponent gets the dark red color too (its model is found once).
   if (tinted_foe == nullptr) {
     const Team& foes = Manager::GetTeam(true, 1);
     if (foes.count != 0 && foes.pokemon[0] != nullptr) {

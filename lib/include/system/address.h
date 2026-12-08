@@ -137,7 +137,7 @@ constexpr uptr kStringVtable = GAME_ADDRESS(0x0059B9F8, 0x005DE3BC);
 /// text is drawn (the object of the text box, the code, the state of the
 /// drawing). core/text_tags.cc hooks it.
 constexpr uptr kDoTextTag = GAME_ADDRESS(0x003F7EB0, 0x0041A8A0);
-/// Makes the colours of the corners of the letters again from the colours
+/// Makes the colors of the corners of the letters again from the colors
 /// and the gradient mode of a text writer (the writer).
 constexpr uptr kTextWriterUpdateColors = GAME_ADDRESS(0x00323CB4, 0x00338360);
 /// Gives the character after a tag (the start of the tag).

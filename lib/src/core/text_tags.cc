@@ -17,7 +17,7 @@
 
 /**
  * @file text_tags.cc
- * @brief Adds tags to the texts of the game: any colour, a gradient, a size.
+ * @brief Adds tags to the texts of the game: any color, a gradient, a size.
  *
  * A tag of a text is `0x0010`, the number of the next values, the code of
  * the tag, then its parameters. The code of the game skips a tag of the
@@ -27,7 +27,7 @@
  *
  * | Code   | Parameters                         | Effect on the next letters  |
  * | ------ | ---------------------------------- | --------------------------- |
- * | 0xBD10 | red, green, blue (0 to 255)        | This colour.                |
+ * | 0xBD10 | red, green, blue (0 to 255)        | This color.                |
  * | 0xBD11 | red, green, blue of the top, then of the bottom | A gradient from the top to the bottom. |
  * | 0xBD12 | the size in percent                | This size.                  |
  * | 0xBD13 |                                    | The normal size again.      |
@@ -35,8 +35,8 @@
  * The tag of the game 0xBD01 (`[/color]`) also ends 0xBD10 and 0xBD11.
  *
  * The plugin hooks the function of the text boxes that does the tags while
- * a text is drawn. It changes the colours with the same fields as the
- * colour tags of the game, so that the game puts the colour back at
+ * a text is drawn. It changes the colors with the same fields as the
+ * color tags of the game, so that the game puts the color back at
  * 0xBD01.
  *
  * Not tested in the game yet. The width that the game calculates for a line
@@ -71,12 +71,12 @@ constexpr u32 kWriterScaleX = 0x24;      ///< f32.
 constexpr u32 kWriterScaleY = 0x28;      ///< f32.
 constexpr u8 kGradientTopBottom = 2;
 
-// The fields of the object of a text box that the colour tags of the game use.
-constexpr u32 kBoxSavedTop = 0x04;     ///< u32: the colour before the tag.
-constexpr u32 kBoxSavedBottom = 0x08;  ///< u32: the colour before the tag.
-constexpr u32 kBoxTop = 0x0C;          ///< u32: the colour of the tag.
-constexpr u32 kBoxBottom = 0x10;       ///< u32: the colour of the tag.
-constexpr u32 kBoxColorChanged = 0x1C; ///< u8: 1 when a tag changed the colour.
+// The fields of the object of a text box that the color tags of the game use.
+constexpr u32 kBoxSavedTop = 0x04;     ///< u32: the color before the tag.
+constexpr u32 kBoxSavedBottom = 0x08;  ///< u32: the color before the tag.
+constexpr u32 kBoxTop = 0x0C;          ///< u32: the color of the tag.
+constexpr u32 kBoxBottom = 0x10;       ///< u32: the color of the tag.
+constexpr u32 kBoxColorChanged = 0x1C; ///< u8: 1 when a tag changed the color.
 constexpr u32 kBoxLastText = 0x24;     ///< The furthest character that was done.
 
 /// The state of the drawing of a text: the first field is the text writer,
@@ -102,7 +102,7 @@ template <typename T> T& Field(u8* object, u32 offset) {
   return *reinterpret_cast<T*>(object + offset);
 }
 
-/// A colour of the writer from the parameters red, green, blue.
+/// A color of the writer from the parameters red, green, blue.
 u32 Color(const u16* values) {
   return (values[0] & 0xFF) | (values[1] & 0xFF) << 8 |
          (values[2] & 0xFF) << 16 | 0xFF000000u;
@@ -113,7 +113,7 @@ void UpdateColors(u8* writer) {
       writer);
 }
 
-/// Gives the colours to the writer, like the colour tags of the game do.
+/// Gives the colors to the writer, like the color tags of the game do.
 void SetColors(u8* box, u8* writer, u32 top, u32 bottom, u8 gradient) {
   if (Field<u8>(box, kBoxColorChanged) == 0) {
     Field<u32>(box, kBoxSavedTop) = Field<u32>(writer, kWriterTopColor);
@@ -169,7 +169,7 @@ HOOK(u32, DoTextTag, (u8* box, u16 code, DrawState* state),
   u8* writer = state->writer;
 
   if (index == kColorEnd) {
-    // The game puts the colours back; the plugin puts the gradient mode back.
+    // The game puts the colors back; the plugin puts the gradient mode back.
     u32 result = original(box, code, state);
     if (change.has_gradient && change.writer == writer) {
       Field<u8>(writer, kWriterGradient) = change.gradient;

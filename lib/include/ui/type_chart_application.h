@@ -35,7 +35,7 @@ namespace ui {
 /**
  * @brief Shows the type chart as a table on the bottom screen.
  *
- * A row is an attacking type, and a column is a defending type. The colour of a
+ * A row is an attacking type, and a column is a defending type. The color of a
  * cell is its effect: black for x0, red for x1/2, grey for x1 and green for x2.
  * The screen shows a part of the table (11 rows and 11 columns), as the view of
  * a video game: when the cursor goes to the border, the view moves by one cell.

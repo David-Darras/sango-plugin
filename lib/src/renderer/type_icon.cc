@@ -91,7 +91,7 @@ core::Hook<void(void*, u32, f32)> seek_animation_hook;
 core::Hook<void(void*, u32, void*)> play_material_animation_hook;
 core::Hook<void(void*, void*, u32, u32)> show_type_icon_hook;
 
-// The last frame that a layout got: the game sets the frame of the colour just
+// The last frame that a layout got: the game sets the frame of the color just
 // before it sets the icon of the type.
 struct LastFrame {
   void* layout;
@@ -349,9 +349,9 @@ void SeekAnimationHook(void* layout, u32 animation, f32 frame) {
 }
 
 // The game shows the icon of a type in a pane. The buttons of a battle pick
-// their colour with the frame of an animation, which is the number of the type:
-// a new type is after the last frame. When the frame of the colour was set just
-// before, the frame becomes the one of the colour type of the new type.
+// their color with the frame of an animation, which is the number of the type:
+// a new type is after the last frame. When the frame of the color was set just
+// before, the frame becomes the one of the color type of the new type.
 void ShowTypeIconHook(void* self, void* layout, u32 pane, u32 type) {
   show_type_icon_hook(self, layout, pane, type);
   if (type < kGameTypeCount || type >= kMaxTypes) return;
