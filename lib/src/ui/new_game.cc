@@ -84,15 +84,22 @@ void NewGame::OverworldSetDefaultPositionHook(void* location, MapId zone_id,
     zone_id = feat.start_zone;
   }
   overworld_set_default_position_hook(location, zone_id, heap);
-  if (zone_id != feat.start_zone) return;
+  // The place also changes on the first map of the game: the truck.
+  const MapId first = feat.start_zone != MapId::kNone ? feat.start_zone
+                                                      : MapId::kInsideOfTruck;
+  if (zone_id != first) return;
   if (feat.start_facing != overworld::Facing::kInvalid) {
     READ(overworld::Facing, (uptr)location + kOffsetLocationFacing) =
         feat.start_facing;
   }
-  if (feat.start_tile_x < 0 || feat.start_tile_z < 0) return;
   auto* position = (Vec3*)((uptr)location + kOffsetLocationPosition);
-  position->x = feat.start_tile_x * kTileSize + kTileSize / 2;
-  position->z = feat.start_tile_z * kTileSize + kTileSize / 2;
+  if (feat.start_tile_x >= 0) {
+    position->x = feat.start_tile_x * kTileSize + kTileSize / 2;
+  }
+  if (feat.start_tile_z >= 0) {
+    position->z = feat.start_tile_z * kTileSize + kTileSize / 2;
+  }
+  if (feat.start_height != kNoHeight) position->y = feat.start_height;
 }
 
 } // namespace ui

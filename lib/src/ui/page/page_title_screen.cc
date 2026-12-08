@@ -139,6 +139,7 @@ void LoadNewGamePage(MainApplication& app, void* args) {
      .WithMin(-1)
      .Add("Start Tile Z (-1: default)", new_game.start_tile_z)
      .WithMin(-1)
+     .Add("Start Height (-32768: default)", new_game.start_height)
      .Add("Start Facing", new_game.start_facing)
      .WithArray(FACINGS, SIZE(FACINGS))
      .WithBounds(0, SIZE(FACINGS) - 1);

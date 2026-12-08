@@ -38,10 +38,13 @@ public:
   const c16* player_name = u"Sango";
   Gender player_gender = Gender::kMale;
   MapId start_zone = MapId::kNone; ///< The first map of a new game. kNone: the map of the game.
-  s16 start_tile_x = -1;
-  s16 start_tile_z = -1;
+  s16 start_tile_x = -1; ///< -1: the tile of the map.
+  s16 start_tile_z = -1; ///< -1: the tile of the map.
+  s16 start_height = kNoHeight; ///< kNoHeight: the height of the map.
   overworld::Facing start_facing = overworld::Facing::kInvalid;
   core::Event<void()> on_new_game;
+
+  static constexpr s16 kNoHeight = -32768;
 
   static void Initialize();
   static void OnProcessUpdate(uptr vtable);

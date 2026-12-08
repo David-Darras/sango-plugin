@@ -247,6 +247,8 @@ const Setting kSettings[] = {
                   ui::NewGame::GetInstance().start_tile_x),
     SANGO_FEATURE("new_game.start_tile_z",
                   ui::NewGame::GetInstance().start_tile_z),
+    SANGO_FEATURE("new_game.start_height",
+                  ui::NewGame::GetInstance().start_height),
     SANGO_FEATURE("new_game.start_facing",
                   ui::NewGame::GetInstance().start_facing),
     // Battle.
