@@ -275,7 +275,7 @@ void StudioSave::MovePlayer(const Header& header) {
   position.coords.z = header.z;
   overworld::MapManager::ChangeMap(
       static_cast<overworld::MapId>(header.map), position,
-      static_cast<overworld::Facing>(header.facing & 3), false, true);
+      static_cast<overworld::Facing>(header.facing & 7), false, true);
 }
 
 } // namespace core
