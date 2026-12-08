@@ -43,9 +43,11 @@ public:
   /// Called when the switch changes: the editor stops when it goes off.
   static void Apply(void*);
 
-  /// true: the player can change only the nature, the ability (from the
-  /// abilities of the species) and the form.
-  bool is_restricted = false;
+  /// true (the default): the legal editor. The player can change only the
+  /// nature, the ability (from the abilities of the species), the form, the
+  /// IVs, the EVs (with the limits of the game) and the contest values.
+  /// false: the editor changes all the values.
+  bool is_restricted = true;
 
   static void Initialize();
 

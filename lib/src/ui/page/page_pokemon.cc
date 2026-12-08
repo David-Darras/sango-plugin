@@ -259,9 +259,10 @@ void LoadPokemonPage(MainApplication& app, void* args) {
      .WithDescription("On: the summary screen of the party has the Pokemon "
                       "editor ({Y} starts it). Off: the summary screen is the "
                       "one of the game.")
-     .Add("Restricted Summary Editor", AppStatus::GetInstance().is_restricted)
+     .Add("Legal Summary Editor", AppStatus::GetInstance().is_restricted)
      .WithDescription("On: the summary editor changes only the nature, the "
-                      "ability and the form.")
+                      "ability, the form, the IVs, the EVs and the contest "
+                      "values. Off: it changes all the values.")
      .Add("Pokemon Shop", CheatCodeId::kPokemonShop)
      .WithDescription("The normal Poke Marts sell Pokemon.")
      .AddSection("Tools")

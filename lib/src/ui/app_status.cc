@@ -140,7 +140,7 @@ public:
     print_(print) {
   }
 
-  INLINE void Disable() { is_enabled_ = false; }
+  INLINE void SetEnabled(bool is_enabled) { is_enabled_ = is_enabled; }
   INLINE bool IsEnabled() const { return is_enabled_; }
 
   INLINE bool IsWhite() const { return is_white_; }
@@ -820,16 +820,13 @@ void AppStatus::PatchUpdate() {
 void AppStatus::PatchLoad() {
   MEMORY_SCOPE(sys::address::kMemoryRegionAppStatus, 0x10000);
   GetInstance().Reset();
-  if (GetInstance().is_enabled && GetInstance().is_restricted) {
-    pane_level.Disable();
-    pane_gender.Disable();
-    pane_shiny.Disable();
-    pane_move_0.Disable();
-    pane_move_1.Disable();
-    pane_move_2.Disable();
-    pane_move_3.Disable();
-    pane_species.Disable();
-    pane_item_ball.Disable();
+  // The legal editor locks these values. The switch can change between two
+  // openings of the screen, thus each opening sets them again.
+  Pane* locked_panes[] = {
+      &pane_level, &pane_gender, &pane_shiny, &pane_move_0, &pane_move_1,
+      &pane_move_2, &pane_move_3, &pane_species, &pane_item_ball};
+  for (Pane* pane : locked_panes) {
+    pane->SetEnabled(!GetInstance().is_restricted);
   }
 }
 
