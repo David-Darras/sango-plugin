@@ -51,6 +51,7 @@ constexpr u32 kVersion = 1;
 constexpr u32 kPositionBlock = 4;
 constexpr u32 kPlayTimeBlock = 6;
 constexpr u32 kPartyBlock = 18;
+constexpr u32 kEventBlock = 19;
 
 /// One Pokémon of the block of the party: the saved data, then the calculated
 /// data.
@@ -201,8 +202,14 @@ void StudioSave::Update() {
   if (!CanTakeChanges()) return;
   // All the blocks are good before the first one is written.
   if (ReadBlocks(header, false)) {
+    self.changes_events_ = false;
     ReadBlocks(header, true);
-    if (header.moves_player != 0) MovePlayer(header);
+    // A move loads the map again, which shows the new events too.
+    if (header.moves_player != 0) {
+      MovePlayer(header);
+    } else if (self.changes_events_) {
+      ReloadMap();
+    }
   } else {
     Problems::Add(u"studio: the changes of the save are wrong");
   }
@@ -258,6 +265,7 @@ void StudioSave::WriteBlock(sys::File* file, u32 block, u8* data, u32 size,
     return;
   }
   if (file->Read(data, size, skip) != static_cast<s32>(size)) return;
+  if (block == kEventBlock) GetInstance().changes_events_ = true;
   if (block == kPlayTimeBlock) {
     // The game counts the time in its own object, and saves that one.
     auto& play_time = savedata::PlayTime::GetInstance();
@@ -276,6 +284,13 @@ void StudioSave::MovePlayer(const Header& header) {
   overworld::MapManager::ChangeMap(
       static_cast<overworld::MapId>(header.map), position,
       static_cast<overworld::Facing>(header.facing & 7), false, true);
+}
+
+void StudioSave::ReloadMap() {
+  overworld::ModelManager& models = overworld::ModelManager::GetInstance();
+  overworld::MapManager::ChangeMap(overworld::MapManager::GetInstance().GetMap(),
+                                   models.GetPlayer().world_pos,
+                                   models.GetPlayerFacing(), true, false);
 }
 
 } // namespace core

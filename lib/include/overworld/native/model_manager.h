@@ -64,6 +64,29 @@ public:
     return overworld_models_[0];
   }
 
+  /// Returns the side that the player faces now.
+  Facing GetPlayerFacing() {
+    // The side of the last map change, for a player with no direction.
+    Facing fallback = core::DataManager::GetInstance().GetPlayerDirection();
+    if (fallback >= Facing::kCount) fallback = Facing::kUp;
+    // The game keeps the direction as a vector: x to the right and z to the
+    // bottom of the map.
+    const Vec3& direction = GetPlayer().facing_direction;
+    const f32 ax = direction.x < 0.0f ? -direction.x : direction.x;
+    const f32 az = direction.z < 0.0f ? -direction.z : direction.z;
+    if (ax == 0.0f && az == 0.0f) return fallback;
+    if (ax > az * 2.0f) {
+      return direction.x > 0.0f ? Facing::kRight : Facing::kLeft;
+    }
+    if (az > ax * 2.0f) {
+      return direction.z > 0.0f ? Facing::kDown : Facing::kUp;
+    }
+    if (direction.x > 0.0f) {
+      return direction.z > 0.0f ? Facing::kDownRight : Facing::kUpRight;
+    }
+    return direction.z > 0.0f ? Facing::kDownLeft : Facing::kUpLeft;
+  }
+
   /// Returns the character in a slot.
   INLINE Model& GetModel(u32 idx) {
     return *(Model*)((uptr)overworld_models_ + Model::kSize * idx);

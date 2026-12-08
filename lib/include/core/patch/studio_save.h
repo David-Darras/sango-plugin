@@ -92,9 +92,14 @@ private:
                          s64 skip);
   /// Moves the player to the place of the file.
   static void MovePlayer(const Header& header);
+  /// Loads the current map again, with the player at its place: the map then
+  /// shows the characters of the new events.
+  static void ReloadMap();
 
   u32 frame_ = 0;
   bool is_started_ = false;
+  /// True when the changes have the block of the events.
+  bool changes_events_ = false;
 };
 
 } // namespace core
