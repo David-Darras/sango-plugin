@@ -26,7 +26,6 @@
 
 #include <cstring>
 
-#include "overworld/constant/model.h"
 #include "overworld/patch/map_character.h"
 #include "core/utils.h"
 #include "pokemon/edit_pokemon.h"
@@ -50,12 +49,6 @@ c16 Fold(c16 c) {
 
 void WhosThatPokemon::Initialize() {
   script::NativeScript::Register(ScriptId::kWhosThatPokemon, Run);
-
-  MapCharacter::Add(Character(static_cast<MapId>(6), ModelId::kReporter)
-                        .At(97, 172)
-                        .WithFacing(Facing::kDown)
-                        .WithScript(ScriptId::kWhosThatPokemon)
-                        .EnabledBy(&GetInstance().is_enabled));
 }
 
 pokemon::SpeciesId WhosThatPokemon::PickSpecies() {
@@ -152,8 +145,16 @@ bool WhosThatPokemon::AskName(script::Context& script, c16* name,
 }
 
 void WhosThatPokemon::Run(script::Context& script) {
-  script::Conversation talk(script);
-  Play(script);
+  // A sign or a trigger can also start the script. A conversation needs a
+  // character: the game stops with an error when there is none.
+  const CharacterPlacement* talker = MapCharacter::FindPlacement(
+      static_cast<u16>(script.GetTalkTarget()));
+  if (talker != nullptr && talker->script_id == ScriptId::kWhosThatPokemon) {
+    script::Conversation talk(script);
+    Play(script);
+  } else {
+    Play(script);
+  }
 }
 
 void WhosThatPokemon::Play(script::Context& script) {

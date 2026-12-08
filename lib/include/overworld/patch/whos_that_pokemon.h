@@ -28,13 +28,13 @@
 
 namespace overworld {
 
-/// A character asks the player to name a Pokémon from its shape. The character
-/// is in Littleroot Town only when is_enabled is true.
+/// The player must name a Pokémon from its shape to win it. The game is the
+/// script ScriptId::kWhosThatPokemon: give this id to a character, a sign or a
+/// trigger of a map.
 class WhosThatPokemon {
   MAKE_SINGLETON(WhosThatPokemon)
 
 public:
-  bool is_enabled = false; ///< true: the character is in Littleroot Town.
   u32 reward_level = 50; ///< The level of the Pokémon that the player wins.
   u32 max_species = 721; ///< The highest species of the questions.
 

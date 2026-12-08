@@ -84,7 +84,6 @@
 #include "overworld/patch/tall_grass.h"
 #include "overworld/patch/tile_editor.h"
 #include "overworld/patch/trade.h"
-#include "overworld/patch/whos_that_pokemon.h"
 #include "overworld/patch/world_overlay.h"
 #include "pokemon/patch/item_customizer.h"
 #include "ui/page/pages.h"
@@ -398,8 +397,6 @@ const Setting kSettings[] = {
                   overworld::HealerFollower::GetInstance().is_enabled),
     SANGO_FEATURE("overworld.nurse_model",
                   overworld::HealerFollower::GetInstance().model),
-    SANGO_FEATURE("overworld.whos_that_pokemon",
-                  overworld::WhosThatPokemon::GetInstance().is_enabled),
     SANGO_FEATURE("flight.enabled",
                   overworld::PokemonFlight::GetInstance().is_enabled),
     SANGO_FEATURE("flight.species",

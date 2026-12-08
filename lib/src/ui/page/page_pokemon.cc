@@ -37,7 +37,6 @@
 #include "overworld/patch/static_randomizer.h"
 #include "overworld/patch/trade.h"
 #include "pokemon/patch/shiny.h"
-#include "overworld/patch/whos_that_pokemon.h"
 #include "pokemon/patch/item_customizer.h"
 #include "ui/main_application.h"
 #include "ui/page/pages.h"
@@ -229,8 +228,6 @@ static void LoadZaMegaPage(MainApplication& app, void* args) {
 }
 
 void LoadPokemonPage(MainApplication& app, void* args) {
-  auto& who = overworld::WhosThatPokemon::GetInstance();
-
   app.AddSection("Shiny");
   LoadShinyPage(app, args);
   app.WithDescription("The chance that a new Pokemon is shiny. Off: the "
@@ -277,18 +274,7 @@ void LoadPokemonPage(MainApplication& app, void* args) {
      .WithDescription("Puts each new species and form in the boxes. It "
                       "replaces the Pokemon in the boxes!")
 #endif
-     .AddSection("Who's That Pokemon?")
-     .Add("Character In Littleroot", who.is_enabled)
-     .WithDescription("On: a character of Littleroot Town asks to name a "
-                      "Pokemon from its shape. It shows when the map loads "
-                      "again.")
-     .Add("Reward Level", who.reward_level)
-     .WithBounds(1, 100)
-     .WithDescription("The level of the Pokemon that the player wins.")
-     .Add("Highest Species", who.max_species)
-     .WithBounds(1, static_cast<u32>(SpeciesId::kCount) - 1)
-     .WithDescription("The questions use the species from 1 to this "
-                      "number.");
+      ;
 
   // The entries of the product.
   if (PageExtensions::GetInstance().pokemon_page != nullptr) {

@@ -65,6 +65,11 @@ constexpr ScriptId kMyShop = script::HackScript(1);
 
 Do not use an id of the game: the game script does not run any more.
 
+One script of the library is ready to use. `ScriptId::kWhosThatPokemon` (30510,
+Omega Ruby and Alpha Sapphire) is the game "Who's that Pokémon?": the player
+must name a Pokémon from its shape to win it. Give this id to a character, a
+sign or a trigger.
+
 ### Give the script to a character
 
 A script runs when the player talks to a character.
