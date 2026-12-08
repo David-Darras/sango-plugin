@@ -17,22 +17,21 @@
 
 /**
  * @file text_tags.cc
- * @brief Adds tags to the texts of the game: any color, a gradient, a size.
+ * @brief Adds tags to the texts of the game: any color and a size.
  *
  * A tag of a text is `0x0010`, the number of the next values, the code of
  * the tag, then its parameters. The code of the game skips a tag of the
  * group 0xBD that it does not know, so a text with these tags shows
  * correctly without the plugin (without the effect). Sango Studio writes
- * them (`[color #FF8000]`, `[gradient #FF0000 #0000FF]`, `[size 150]`).
+ * them (`[color #FF8000]`, `[size 150]`).
  *
  * | Code   | Parameters                         | Effect on the next letters  |
  * | ------ | ---------------------------------- | --------------------------- |
  * | 0xBD10 | red, green, blue (0 to 255)        | This color.                |
- * | 0xBD11 | red, green, blue of the top, then of the bottom | A gradient from the top to the bottom. |
  * | 0xBD12 | the size in percent                | This size.                  |
  * | 0xBD13 |                                    | The normal size again.      |
  *
- * The tag of the game 0xBD01 (`[/color]`) also ends 0xBD10 and 0xBD11.
+ * The tag of the game 0xBD01 (`[/color]`) also ends 0xBD10.
  *
  * The plugin hooks the function of the text boxes that does the tags while
  * a text is drawn. It changes the colors with the same fields as the
@@ -54,9 +53,7 @@ namespace {
 constexpr u16 kTagStart = 0x0010;
 /// The group of the general tags.
 constexpr u16 kGeneralGroup = 0xBD;
-constexpr u16 kColorEnd = 0x01;
 constexpr u16 kRgb = 0x10;
-constexpr u16 kGradient = 0x11;
 constexpr u16 kSize = 0x12;
 constexpr u16 kSizeEnd = 0x13;
 
@@ -66,10 +63,8 @@ constexpr u32 kNoSpace = 1;
 // The fields of a text writer.
 constexpr u32 kWriterTopColor = 0x18;    ///< u32: red, green, blue, alpha.
 constexpr u32 kWriterBottomColor = 0x1C; ///< u32: red, green, blue, alpha.
-constexpr u32 kWriterGradient = 0x20;    ///< u8: 0 none, 1 left-right, 2 top-bottom.
 constexpr u32 kWriterScaleX = 0x24;      ///< f32.
 constexpr u32 kWriterScaleY = 0x28;      ///< f32.
-constexpr u8 kGradientTopBottom = 2;
 
 // The fields of the object of a text box that the color tags of the game use.
 constexpr u32 kBoxSavedTop = 0x04;     ///< u32: the color before the tag.
@@ -89,8 +84,6 @@ struct DrawState {
 /// What the plugin changed in a text writer, to put it back.
 struct WriterChange {
   u8* writer = nullptr;
-  u8 gradient = 0;
-  bool has_gradient = false;
   float scale_x = 1.0f;
   float scale_y = 1.0f;
   bool has_scale = false;
@@ -113,22 +106,16 @@ void UpdateColors(u8* writer) {
       writer);
 }
 
-/// Gives the colors to the writer, like the color tags of the game do.
-void SetColors(u8* box, u8* writer, u32 top, u32 bottom, u8 gradient) {
+/// Gives a color to the writer, like the color tags of the game do.
+void SetColor(u8* box, u8* writer, u32 color) {
   if (Field<u8>(box, kBoxColorChanged) == 0) {
     Field<u32>(box, kBoxSavedTop) = Field<u32>(writer, kWriterTopColor);
     Field<u32>(box, kBoxSavedBottom) = Field<u32>(writer, kWriterBottomColor);
   }
-  if (!change.has_gradient || change.writer != writer) {
-    change.writer = writer;
-    change.gradient = Field<u8>(writer, kWriterGradient);
-    change.has_gradient = true;
-  }
-  Field<u32>(box, kBoxTop) = top;
-  Field<u32>(box, kBoxBottom) = bottom;
-  Field<u32>(writer, kWriterTopColor) = top;
-  Field<u32>(writer, kWriterBottomColor) = bottom;
-  Field<u8>(writer, kWriterGradient) = gradient;
+  Field<u32>(box, kBoxTop) = color;
+  Field<u32>(box, kBoxBottom) = color;
+  Field<u32>(writer, kWriterTopColor) = color;
+  Field<u32>(writer, kWriterBottomColor) = color;
   UpdateColors(writer);
   Field<u8>(box, kBoxColorChanged) = 1;
 }
@@ -168,23 +155,12 @@ HOOK(u32, DoTextTag, (u8* box, u16 code, DrawState* state),
   u16 param_count = count > 0 ? count - 1 : 0;
   u8* writer = state->writer;
 
-  if (index == kColorEnd) {
-    // The game puts the colors back; the plugin puts the gradient mode back.
-    u32 result = original(box, code, state);
-    if (change.has_gradient && change.writer == writer) {
-      Field<u8>(writer, kWriterGradient) = change.gradient;
-      change.has_gradient = false;
-      UpdateColors(writer);
-    }
-    return result;
+  if (index != kRgb && index != kSize && index != kSizeEnd) {
+    return original(box, code, state);
   }
-  if (index < kRgb || index > kSizeEnd) return original(box, code, state);
 
   if (index == kRgb && param_count >= 3) {
-    u32 color = Color(params);
-    SetColors(box, writer, color, color, change.writer == writer && change.has_gradient ? change.gradient : Field<u8>(writer, kWriterGradient));
-  } else if (index == kGradient && param_count >= 6) {
-    SetColors(box, writer, Color(params), Color(params + 3), kGradientTopBottom);
+    SetColor(box, writer, Color(params));
   } else if (index == kSize && param_count >= 1) {
     SetSize(writer, params[0]);
   } else if (index == kSizeEnd) {
