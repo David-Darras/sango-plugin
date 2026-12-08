@@ -404,6 +404,9 @@ void StudioFiles::ApplySpeciesData(const c8* path) {
   FullPath(path, full, 96);
   u8 bytes[sizeof(SpeciesData) + 4];
   const u32 size = sys::File::ReadAll(full, bytes, sizeof(bytes));
+  // A file that is gone stays in the list of the studio: the species has its
+  // own data again at the next start.
+  if (size == 0) return;
   if (size != sizeof(SpeciesData)) {
     Problems::Add(u"studio: the file of the species %u has %u bytes", species,
                   size);
