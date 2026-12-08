@@ -17,7 +17,7 @@
 
 /**
  * @file text_tags.cc
- * @brief Adds tags to the texts of the game: any color and a size.
+ * @brief Adds colors and sizes to the texts of the game.
  *
  * A tag of a text is `0x0010`, the number of the next values, the code of
  * the tag, then its parameters. The code of the game skips a tag of the
@@ -33,13 +33,23 @@
  *
  * The tag of the game 0xBD01 (`[/color]`) also ends 0xBD10.
  *
- * The plugin hooks the function of the text boxes that does the tags while
- * a text is drawn. It changes the colors with the same fields as the
+ * A color of the palette takes only one character, to save room in a text:
+ * 0x0011 gives the color of the text box again, and 0x0012 to 0x001F are the
+ * 14 colors of `kPalette` (`[red]`, `[green]`... then `[normal]` in Sango
+ * Studio). The game draws no letter for a character under 0x0020, and no
+ * text of the game uses these.
+ *
+ * The plugin hooks the function of the text boxes that does the tags and
+ * the characters under 0x0020 while a text is drawn. It changes the colors with the same fields as the
  * color tags of the game, so that the game puts the color back at
  * 0xBD01.
  *
+ * The plugin also hooks the function of the game that measures a text, so
+ * that a color of the palette takes no room.
+ *
  * Not tested in the game yet. The width that the game calculates for a line
- * (to put it in the middle or on the right) does not count the size.
+ * (to put it in the middle or on the right) does not count the size. A word
+ * that the game squeezes counts a color of the palette as one letter.
  */
 
 #include "common.h"
@@ -57,8 +67,38 @@ constexpr u16 kRgb = 0x10;
 constexpr u16 kSize = 0x12;
 constexpr u16 kSizeEnd = 0x13;
 
+/// The character that gives the color of the text box again. The colors of
+/// the palette follow it.
+constexpr u16 kNormalColor = 0x0011;
+
+/// A color of a writer: red, green, blue, alpha.
+constexpr u32 Rgb(u32 red, u32 green, u32 blue) {
+  return red | green << 8 | blue << 16 | 0xFF000000u;
+}
+
+/// The colors of the palette, from the character 0x0012. The first nine are
+/// the colors of the tag of the game. Sango Studio has the same list.
+constexpr u32 kPalette[] = {
+    Rgb(255, 0, 0),     Rgb(0, 192, 0),     Rgb(0, 140, 255),
+    Rgb(255, 128, 0),   Rgb(255, 128, 255), Rgb(140, 0, 255),
+    Rgb(80, 200, 228),  Rgb(255, 230, 80),  Rgb(100, 180, 255),
+    Rgb(255, 255, 255), Rgb(0, 0, 0),       Rgb(128, 128, 128),
+    Rgb(150, 90, 40),   Rgb(0, 150, 136),
+};
+constexpr u16 kLastColor = kNormalColor + sizeof(kPalette) / sizeof(u32);
+
+/// The longest text that is measured without its colors.
+constexpr u32 kMeasuredText = 512;
+
 /// The value that the function returns for a tag that takes no space.
 constexpr u32 kNoSpace = 1;
+/// The value that the function returns for a character that changes nothing
+/// to the space between the letters.
+constexpr u32 kDefault = 0;
+
+bool IsColorCharacter(u16 character) {
+  return character >= kNormalColor && character <= kLastColor;
+}
 
 // The fields of a text writer.
 constexpr u32 kWriterTopColor = 0x18;    ///< u32: red, green, blue, alpha.
@@ -120,6 +160,15 @@ void SetColor(u8* box, u8* writer, u32 color) {
   Field<u8>(box, kBoxColorChanged) = 1;
 }
 
+/// Puts back the color that the text had before the first color.
+void ResetColor(u8* box, u8* writer) {
+  if (Field<u8>(box, kBoxColorChanged) == 0) return;
+  Field<u32>(writer, kWriterTopColor) = Field<u32>(box, kBoxSavedTop);
+  Field<u32>(writer, kWriterBottomColor) = Field<u32>(box, kBoxSavedBottom);
+  UpdateColors(writer);
+  Field<u8>(box, kBoxColorChanged) = 0;
+}
+
 /// Changes the size of the next letters, in percent of the size before the
 /// first size tag.
 void SetSize(u8* writer, u16 percent) {
@@ -146,6 +195,14 @@ void EndSize(u8* writer) {
 HOOK(u32, DoTextTag, (u8* box, u16 code, DrawState* state),
      sys::address::kDoTextTag) {
   const u16* tag = state->text - 1;
+  if (IsColorCharacter(*tag)) {
+    if (*tag == kNormalColor) {
+      ResetColor(box, state->writer);
+    } else {
+      SetColor(box, state->writer, kPalette[*tag - kNormalColor - 1]);
+    }
+    return kDefault;
+  }
   if (*tag != kTagStart) return original(box, code, state);
   u16 count = tag[1];
   u16 tag_code = tag[2];
@@ -173,6 +230,32 @@ HOOK(u32, DoTextTag, (u8* box, u16 code, DrawState* state),
   state->text = reinterpret_cast<const u16* (*)(const u16*)>(
       sys::address::kTextSkipTag)(tag);
   return kNoSpace;
+}
+
+/// The width of a text, which the game measures to place it or to squeeze it:
+/// the colors of the palette are taken out first.
+HOOK(int, GetTextWidth,
+     (const u16* text, void* font, int* lines, float font_width),
+     sys::address::kGetTextWidth) {
+  static u16 plain[kMeasuredText];
+  u32 length = 0;
+  bool has_color = false;
+  const u16* at = text;
+  while (*at != 0) {
+    // A tag is copied whole: its values can be any number.
+    u32 size = *at == kTagStart ? at[1] + 2u : 1u;
+    if (IsColorCharacter(*at)) {
+      has_color = true;
+    } else if (length + size < kMeasuredText) {
+      for (u32 i = 0; i < size; i++) plain[length++] = at[i];
+    } else {
+      return original(text, font, lines, font_width);
+    }
+    at += size;
+  }
+  if (!has_color) return original(text, font, lines, font_width);
+  plain[length] = 0;
+  return original(plain, font, lines, font_width);
 }
 
 } // namespace core

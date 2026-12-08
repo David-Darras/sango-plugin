@@ -140,6 +140,9 @@ constexpr uptr kDoTextTag = GAME_ADDRESS(0x003F7EB0, 0x0041A8A0);
 /// Makes the colors of the corners of the letters again from the colors
 /// and the gradient mode of a text writer (the writer).
 constexpr uptr kTextWriterUpdateColors = GAME_ADDRESS(0x00323CB4, 0x00338360);
+/// Gives the width of the longest line of a text (the characters, the font,
+/// the number of lines to give, then the width of a letter).
+constexpr uptr kGetTextWidth = GAME_ADDRESS(0x003F68F8, 0x00419290);
 /// Gives the character after a tag (the start of the tag).
 constexpr uptr kTextSkipTag = GAME_ADDRESS(0x0014EB64, 0x0014E040);
 constexpr uptr kEntrypoint =
