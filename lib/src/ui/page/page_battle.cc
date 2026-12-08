@@ -218,7 +218,8 @@ void LoadBattleSettingsPage(MainApplication& app, void* args) {
                       "turn.")
      .Add("Real Pokemon Sizes", ctx.fix_pokemon_size)
      .WithDescription("Shows the Pokemon with their real sizes. A Pokemon "
-                      "that flies comes down to the ground.");
+                      "that flies comes down to the ground. In the menus, a "
+                      "small Pokemon is smaller in its frame.");
 }
 
 void LoadBattleSetupPage(MainApplication& app, void* args) {

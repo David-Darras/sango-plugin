@@ -51,6 +51,7 @@ core::Hook<void(void*, EntryAnimationData*)> start_entry_animation_hook;
 core::Hook<void(uptr, u16)> play_animation_hook;
 core::Hook<void(uptr)> update_view_hook;
 core::Hook<void(uptr, uptr, uptr)> pokemon_model_settings_hook;
+core::Hook<bool(f32*, uptr, f32, bool)> pokemon_model_frame_box_hook;
 // The update of the model of one Pokémon (sub_47748C, Alpha Sapphire): it reads the model at +0x1D0
 // too, and it runs for each Pokémon of the list that the game keeps (the PC box has them).
 /// The offset of the 3D model of a Pokémon model (PokeModel) in the game (Alpha Sapphire).
@@ -133,6 +134,8 @@ void Battle::Initialize() {
 #endif
   pokemon_model_settings_hook.Install(pokemon::address::kPokemonModelSettings,
                                       PokemonModelSettingsHook);
+  pokemon_model_frame_box_hook.Install(pokemon::address::kPokemonModelFrameBox,
+                                       PokemonModelFrameBoxHook);
   check_pokemon_captured_hook.Install(
       pokemon::address::kBattleCheckPokemonCaptured, CheckPokemonCapturedHook,
       address::kVtable);
@@ -314,6 +317,28 @@ void Battle::PokemonModelSettingsHook(uptr model, uptr p0, uptr p1) {
 
   WRITE32(model + kModelShownHeightOffset, READ32(model + kModelRealHeightOffset));
   WRITE32(model + kModelShownScaleOffset, 0x3F800000);
+}
+
+bool Battle::PokemonModelFrameBoxHook(f32* box, uptr model, f32 yaw,
+                                      bool is_on_ground) {
+  const bool has_box =
+      pokemon_model_frame_box_hook(box, model, yaw, is_on_ground);
+  if (!has_box || model == 0 || !GetInstance().fix_pokemon_size) {
+    return has_box;
+  }
+  // The screen fits the box in its frame, so all the Pokémon look the same
+  // size. A box that is too big for a small Pokémon makes it smaller.
+  s32 height = static_cast<s32>(READ32(model + kModelRealHeightOffset));
+  if (height >= kFullFrameHeight) return has_box;
+  const s32 smallest = kFullFrameHeight * kSmallestFramePart / 100;
+  if (height < smallest) height = smallest;
+  const f32 factor =
+      static_cast<f32>(kFullFrameHeight) / static_cast<f32>(height);
+  // The box is two corners: x, y, z of the lowest one, then of the highest one.
+  box[0] *= factor;
+  box[3] *= factor;
+  box[4] = box[1] + (box[4] - box[1]) * factor;
+  return has_box;
 }
 
 void Battle::PlayAnimationHook(uptr view_manager, u16 id) {

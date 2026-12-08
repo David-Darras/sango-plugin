@@ -91,6 +91,9 @@ constexpr uptr kDayCareMaxExp = GAME_ADDRESS(0x00438DBC, 0x00465A34);
 /// XY: not verified (4 branches).
 constexpr uptr kReplacePokemonModel = GAME_ADDRESS(0x00443818, 0x004713FC);
 constexpr uptr kPokemonModelSettings = GAME_ADDRESS(0x00442000, 0x0046F950);
+/// Gives the box of a model to the screens that fit it in a frame (Boxes,
+/// Summary, Pokédex...).
+constexpr uptr kPokemonModelFrameBox = GAME_ADDRESS(0x00450778, 0x00480074);
 constexpr uptr kEncounterSetPokemon = GAME_ADDRESS(0, 0x0078DB30);
 constexpr uptr kItemDataInitialize = GAME_ADDRESS(0x003A0DE8, 0x003B7B9C);
 /// The two functions that the Bag calls to use a medicine on a Pokémon: the
