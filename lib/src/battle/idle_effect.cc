@@ -280,9 +280,19 @@ void IdleEffects::OnChoreographyStart() {
 #endif
 }
 
+bool IdleEffects::IsChoreographyRunning() {
+#ifdef GAME_ORAS
+  return is_paused;
+#else
+  return false;
+#endif
+}
+
 void IdleEffects::Update(uptr view) {
 #ifdef GAME_ORAS
   if (view == 0) return;
+  // The end of a choreography that the game does not tell about.
+  if (is_paused && ++pause_frames > kMaxPause) is_paused = false;
   if (!is_list_read) ReadList();
   if (entry_count == 0) return;
   // A new battle has a new view: the effects of the old one are gone.
@@ -290,7 +300,6 @@ void IdleEffects::Update(uptr view) {
     for (Slot& slot : slots) slot = Slot();
     last_view = view;
   }
-  if (is_paused && ++pause_frames > kMaxPause) is_paused = false;
   for (u32 i = 0; i < kSlotCount; i++) {
     Slot& slot = slots[i];
     const uptr model = READ32(view + kModelTableOffset + 4 * i);

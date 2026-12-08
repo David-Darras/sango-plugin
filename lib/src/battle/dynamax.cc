@@ -560,6 +560,14 @@ void Dynamax::OnLightChange() {
 #endif
 }
 
+uptr Dynamax::GetBigModel() {
+#ifdef GAME_ORAS
+  return is_active ? scaled_model : 0;
+#else
+  return 0;
+#endif
+}
+
 bool Dynamax::IsActive() {
 #ifdef GAME_ORAS
   return is_active;

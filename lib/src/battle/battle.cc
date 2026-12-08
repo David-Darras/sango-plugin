@@ -24,6 +24,7 @@
 
 #include "battle/patch/battle.h"
 #include "battle/patch/dynamax.h"
+#include "battle/patch/ground.h"
 #include "battle/patch/idle_effect.h"
 #include "battle/patch/rest_camera.h"
 #include "battle/patch/status_reaction.h"
@@ -172,6 +173,7 @@ void Battle::PatchLoad() {
   IdleEffects::OnBattleStart();
   RestCamera::OnBattleStart();
   Dynamax::OnBattleStart();
+  Ground::OnBattleStart();
   StatusReaction::PatchLoad();
   ForgetAlivePokemon();
 #ifdef GAME_ORAS
@@ -299,6 +301,7 @@ void Battle::UpdateViewHook(uptr self) {
   Dynamax::Update(self);
   update_view_hook(self);
   Dynamax::AfterUpdate(self);
+  Ground::Update(self);
 }
 
 void Battle::PokemonModelSettingsHook(uptr model, uptr p0, uptr p1) {
@@ -306,6 +309,7 @@ void Battle::PokemonModelSettingsHook(uptr model, uptr p0, uptr p1) {
   // in the PC box): the game then reads the model at +0x1D0 and crashes. Without the model, do nothing.
   if (model == 0 || READ32(model + kModelPointerOffset) == 0) return;
   pokemon_model_settings_hook(model, p0, p1);
+  Ground::OnModelSettings(model);
   if (!GetInstance().fix_pokemon_size) return;
 
   WRITE32(model + kModelShownHeightOffset, READ32(model + kModelRealHeightOffset));

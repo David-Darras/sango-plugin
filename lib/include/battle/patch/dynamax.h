@@ -39,7 +39,8 @@ struct Pokemon;
  * When the player touches the button (once in a battle), Dynamax starts at
  * the start of the next turn, like an ability would:
  * - The HP and the maximum HP of the Pokémon become 1.5 times bigger.
- * - The model grows, the camera moves back, and the light is dark red.
+ * - The model grows, the camera moves back, and the light is dark red. A
+ *   Pokémon that flies comes down to the ground (see battle::Ground).
  * - After three turns, or when the Pokémon faints, or when the opponent has
  *   no Pokémon left, everything comes back. The HP stay in the same
  *   proportion.
@@ -60,6 +61,9 @@ public:
 
   /// Forgets everything. Call it when a battle starts.
   static void OnBattleStart();
+
+  /// The model of the Pokémon that is big now, or 0.
+  static uptr GetBigModel();
 
   /// Called at each frame of a battle with the view of the battle: it makes
   /// the model grow, moves the camera, and counts the turns.

@@ -63,6 +63,9 @@ public:
   /// Called when the game starts a choreography.
   static void OnChoreographyStart();
 
+  /// True while a choreography plays (ORAS only).
+  static bool IsChoreographyRunning();
+
   /// The most Pokémon in a battle.
   static constexpr u32 kSlotCount = 6;
   /// The most lines of the file.

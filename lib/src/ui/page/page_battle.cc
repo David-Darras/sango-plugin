@@ -217,7 +217,8 @@ void LoadBattleSettingsPage(MainApplication& app, void* args) {
                       "two Pokemon of a side can Mega Evolve in the same "
                       "turn.")
      .Add("Real Pokemon Sizes", ctx.fix_pokemon_size)
-     .WithDescription("Shows the Pokemon with their real sizes.");
+     .WithDescription("Shows the Pokemon with their real sizes. A Pokemon "
+                      "that flies comes down to the ground.");
 }
 
 void LoadBattleSetupPage(MainApplication& app, void* args) {
