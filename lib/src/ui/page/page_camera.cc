@@ -29,8 +29,8 @@
 #include "overworld/address.h"
 
 namespace ui {
-const c8* kCameraStateNames[6] = {"Idle", "Third Person", "Rotate",
-                                  "Top", "First Person", "Free"};
+const c8* kCameraStateNames[6] = {"Game", "Third Person", "Orbit",
+                                  "From Above", "First Person", "Free"};
 
 void AddCameraState(MainApplication& app, overworld::CameraState& state) {
   app.Add("Free Camera", [](void*) { FreeCameraApplication::Open(); })

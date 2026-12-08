@@ -30,6 +30,7 @@
 #include "overworld/patch/pokemon_flight.h"
 #include "overworld/patch/run_animation.h"
 #include "ui/main_application.h"
+#include "ui/page/enum_names.h"
 #include "ui/page/pages.h"
 
 namespace ui {
@@ -86,8 +87,12 @@ void LoadCheatsPage(MainApplication& app, void* args) {
      .Add("Swarm Rotation Speed", swarm.theta_speed)
 #ifdef GAME_ORAS
      .Add("Healer Follower", overworld::HealerFollower::GetInstance().is_enabled)
-     .WithDescription("A nurse follows the player. Talk to her to heal the "
-                      "team.")
+     .WithDescription("A character follows the player. Talk to it to heal "
+                      "the team.")
+     .Add("Healer Character", overworld::HealerFollower::GetInstance().model)
+     .WithArray(kModelNames, SIZE(kModelNames))
+     .WithDescription("The character that follows. A change shows at the "
+                      "next map.")
      .Add("Following Pokemon", FollowingPokemonSwitch())
      .WithCallback(ApplyFollowingPokemon)
      .WithDescription("The first Pokemon of the team walks near the player. "

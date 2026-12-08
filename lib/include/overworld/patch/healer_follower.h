@@ -17,23 +17,27 @@
 
 /**
  * @file healer_follower.h
- * @brief A nurse that follows the player and heals the party.
+ * @brief A character that follows the player and heals the party.
  */
 
 #pragma once
 
 #include "common.h"
+#include "overworld/constant/model.h"
 #include "overworld/native/model.h"
 #include "script/patch/context.h"
 
 namespace overworld {
 
-/// A nurse character that follows the player. Talk to her to heal the party.
+/// A character that follows the player: the healer. Talk to it to heal the
+/// party.
 class HealerFollower {
   MAKE_SINGLETON(HealerFollower)
 
 public:
   bool is_enabled = false;
+  /// The character of the healer. A change shows at the next map.
+  ModelId model = ModelId::kMomOras;
 
   static void Initialize();
   static void Update();
@@ -53,10 +57,13 @@ private:
   enum class State : u8 { kUnknown, kIdle, kWalking };
 
   static void Talk(script::Context& script);
+  /// Asks for the character on all the maps, with the model of `model`.
+  static void AddCharacter();
   static Model* FindModel();
   static void Follow(Model& nurse);
   static void Play(Model& nurse, State state, Facing facing);
 
+  ModelId added_model_ = ModelId::kNone;
   u16 local_id_ = 0xFFFF;
   u32 last_map_ = 0xFFFFFFFF;
   bool is_placed_ = false;

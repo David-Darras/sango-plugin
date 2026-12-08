@@ -28,7 +28,6 @@
 
 #include "core/native/process_manager.h"
 #include "overworld/constant/action_command.h"
-#include "overworld/constant/model.h"
 #include "overworld/native/map_manager.h"
 #include "overworld/native/model_manager.h"
 #include "overworld/patch/map_character.h"
@@ -38,18 +37,28 @@
 
 namespace overworld {
 namespace {
-constexpr ModelId kNurseModel = ModelId::kMomOras;
-
 f32 Abs(f32 value) { return value < 0.0f ? -value : value; }
 } // namespace
 
 void HealerFollower::Initialize() {
   script::NativeScript::Register(ScriptId::kHealerFollower, Talk);
 
-  MapCharacter::Add(Character(kNurseModel)
-                        .WithFacing(Facing::kDown)
-                        .WithScript(ScriptId::kHealerFollower)
-                        .EnabledBy(&GetInstance().is_enabled));
+  AddCharacter();
+}
+
+void HealerFollower::AddCharacter() {
+  auto& ctx = GetInstance();
+  if (ctx.model == ModelId::kNone) ctx.model = ModelId::kMomOras;
+
+  MapCharacterRequest request = Character(ctx.model)
+                                    .WithFacing(Facing::kDown)
+                                    .WithScript(ScriptId::kHealerFollower)
+                                    .EnabledBy(&ctx.is_enabled)
+                                    .GetRequest();
+  request.owner = &ctx;
+  MapCharacter::RemoveByOwner(&ctx);
+  MapCharacter::Add(request);
+  ctx.added_model_ = ctx.model;
 }
 
 void HealerFollower::Talk(script::Context& script) {
@@ -74,7 +83,7 @@ Model* HealerFollower::FindModel() {
   for (u32 i = 0; i < ModelManager::kMaxModels; i++) {
     Model& model = models.GetModel(i);
     if (&model == &player || !model.IsUsed()) continue;
-    if (model.id == ctx.local_id_ && model.model_id == kNurseModel) {
+    if (model.id == ctx.local_id_ && model.model_id == ctx.added_model_) {
       return &model;
     }
   }
@@ -180,6 +189,8 @@ void HealerFollower::Follow(Model& nurse) {
 }
 
 void HealerFollower::Update() {
+  // The setting can change at any time (the menu, features.ini).
+  if (GetInstance().model != GetInstance().added_model_) AddCharacter();
   auto& ctx = GetInstance();
   if (!ctx.is_enabled) return;
   if (!core::ProcessManager::IsOverworldActive()) {
