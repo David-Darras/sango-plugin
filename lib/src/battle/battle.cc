@@ -74,6 +74,42 @@ constexpr u32 kCatchRateOne = 0x1000;
 // The experience of the Pokemon of the team after a battle: one LevelUpData
 // for each slot.
 constexpr u32 kLevelUpSlots = 6;
+
+/// Battle::sync_team_hp: the Pokemon of the first team that were alive in this
+/// battle. A Pokemon that was already fainted at the start does not count.
+const Pokemon* alive_pokemon[kLevelUpSlots] = {};
+
+void ForgetAlivePokemon() {
+  for (auto& pokemon : alive_pokemon) pokemon = nullptr;
+}
+
+/// true: a Pokemon of `team` that was alive is now fainted. The game changes
+/// the order of the team, thus the list keeps the Pokemon, not the places.
+bool HasNewFaint(const Team& team) {
+  bool has_new_faint = false;
+  for (u32 i = 0; i < team.count && i < kLevelUpSlots; i++) {
+    const Pokemon* pokemon = team.pokemon[i];
+    if (pokemon == nullptr) continue;
+    u32 place = 0;
+    while (place < kLevelUpSlots && alive_pokemon[place] != pokemon &&
+           alive_pokemon[place] != nullptr) {
+      place++;
+    }
+    if (place == kLevelUpSlots) continue;
+    if (pokemon->hp != 0) {
+      alive_pokemon[place] = pokemon;
+    } else if (alive_pokemon[place] == pokemon) {
+      has_new_faint = true;
+    }
+  }
+  return has_new_faint;
+}
+
+void FaintTeam(Team& team) {
+  for (u32 i = 0; i < team.count && i < kLevelUpSlots; i++) {
+    if (team.pokemon[i] != nullptr) team.pokemon[i]->hp = 0;
+  }
+}
 } // namespace
 
 void Battle::Initialize() {
@@ -106,42 +142,26 @@ void Battle::Initialize() {
 }
 
 void Battle::PatchUpdate() {
-  const u32 kMax = 20;
-  static u32 counter = 0;
-  counter--;
-  if (counter != 0) return;
-  counter = kMax;
-
   auto& feat = GetInstance();
+  if (!feat.metronome_only && !feat.sync_team_hp) return;
+  if (!Process::GetInstance().HasManager()) return;
 
+  // Each frame: the other Pokemon must faint before the game asks for the next
+  // one.
   if (feat.metronome_only) {
     for (u32 j = 0; j < 2; j++) {
-      auto& server_team = Manager::GetTeam(true, j);
-      auto& client_team = Manager::GetTeam(false, j);
-      for (u32 i = 0; i < server_team.count; i++) {
-        server_team.pokemon[i]->SetMetronome();
-        client_team.pokemon[i]->SetMetronome();
+      for (u32 is_server = 0; is_server < 2; is_server++) {
+        Team& team = Manager::GetTeam(is_server != 0, j);
+        for (u32 i = 0; i < team.count && i < kLevelUpSlots; i++) {
+          if (team.pokemon[i] != nullptr) team.pokemon[i]->SetMetronome();
+        }
       }
     }
   }
 
-  if (feat.sync_team_hp) {
-    bool kill_all = false;
-    auto& server_team = Manager::GetTeam(true, 0);
-    auto& client_team = Manager::GetTeam(false, 0);
-    for (u32 i = 0; i < server_team.count; i++) {
-      auto& pkm = *server_team.pokemon[i];
-      if (pkm.hp == 0) {
-        kill_all = true;
-        break;
-      }
-    }
-    if (kill_all) {
-      for (u32 i = 0; i < server_team.count; i++) {
-        server_team.pokemon[i]->hp = 0;
-        client_team.pokemon[i]->hp = 0;
-      }
-    }
+  if (feat.sync_team_hp && HasNewFaint(Manager::GetTeam(true, 0))) {
+    FaintTeam(Manager::GetTeam(true, 0));
+    FaintTeam(Manager::GetTeam(false, 0));
   }
 }
 
@@ -153,6 +173,7 @@ void Battle::PatchLoad() {
   RestCamera::OnBattleStart();
   Dynamax::OnBattleStart();
   StatusReaction::PatchLoad();
+  ForgetAlivePokemon();
 #ifdef GAME_ORAS
   {
     // The Run command. Each word has the instruction of the game when the setting is off.

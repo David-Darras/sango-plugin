@@ -140,9 +140,9 @@ void LoadBattleSettingsPage(MainApplication& app, void* args) {
      .Add("Same Catch Rate For Every Ball", ctx.same_ratio_for_all_pokeball)
      .WithDescription("All the Poke Balls have the same catch rate, the "
                       "Master Ball too.")
-     .Add("Shared Team HP", ctx.sync_team_hp)
-     .WithDescription("When one Pokemon of the first team faints, all the "
-                      "Pokemon of this team faint.")
+     .Add("Team Faints Together", ctx.sync_team_hp)
+     .WithDescription("A hard rule: when one Pokemon of your team faints in "
+                      "battle, your whole team faints.")
      .AddSection("Display")
      .Add("Type Helper", ctx.show_type_helper)
      .WithDescription("Shows the effectiveness of each move against the "

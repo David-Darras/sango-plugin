@@ -48,6 +48,8 @@ public:
   }
 
   INLINE Manager& GetManager() { return *manager_; }
+  /// false during the first frames of a battle.
+  INLINE bool HasManager() const { return manager_ != nullptr; }
 
 private:
   void* vtable_;
