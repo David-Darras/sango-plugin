@@ -63,8 +63,8 @@ void LoadLightPage(MainApplication& app, void* args) {
      .WithDescription("Off: the 3D models have no outlines.")
      .Add("Outline Scale", ctx.outline_scale)
      .WithFactor(0.1f)
-     .WithDescription("The width of the outlines. 0: the width of the "
-                      "game.")
+     .WithDescription("The width of the outlines in battle. 0: the width "
+                      "of the game. The overworld keeps its width.")
      .Add("Use Outline Color", ctx.use_outline_color)
      .Add("Outline Color", LoadColorPage, &ctx.outline_color)
      .AddSection("Ambient Light")

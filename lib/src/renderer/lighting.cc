@@ -40,6 +40,14 @@ void* ambient_manager = nullptr;
 void* diffuse_manager = nullptr;
 Color game_ambient = Color(1, 1, 1, 1);
 Color game_diffuse = Color(1, 1, 1, 1);
+
+/// Where the outline object of the game keeps its kind of outline.
+constexpr u32 kOutlineKindOffset = 0x1D0;
+/// The two kinds that use the depth of the picture. The overworld and its
+/// event scenes use them. Another width than 1 erases these outlines.
+constexpr u8 kInsideOutline = 4;
+constexpr u8 kDoubleOutline = 5;
+constexpr f32 kGameOutlineWidth = 1.0f;
 } // namespace
 
 void Lighting::ResetAmbient() {
@@ -85,6 +93,11 @@ void Lighting::ChangeOutlineScaleHook(void* outline_manager, f32 screen_width,
 
   // A width of 0 draws no outline. The setting 0 keeps the width of the game.
   f32 width = ctx.outline_scale > 0.0f ? ctx.outline_scale : scale;
+  const u8 kind = static_cast<const u8*>(outline_manager)[kOutlineKindOffset];
+  if (kind == kInsideOutline || kind == kDoubleOutline) {
+    // Not `scale`: the game can give back a width that this hook changed.
+    width = kGameOutlineWidth;
+  }
   if (!ctx.use_outline) width = 0.0f;
   change_outline_scale_hook(outline_manager, screen_width, screen_height,
                             width);
