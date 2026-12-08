@@ -131,6 +131,10 @@ void InstallCallbacks() {
   // The features that are off in the library and that Kaizo has.
   overworld::RunAnimation::GetInstance().enabled = true;
   battle::TrainerModelExtension::GetInstance().is_enabled = true;
+  // The player of Kaizo has the model of Lysandre.
+  battle::TrainerModelExtension::GetInstance().player_model =
+      1 + static_cast<u8>(battle::TrainerModelId::kCount) +
+      static_cast<u8>(battle::XyTrainerModelId::kLysandre);
   ui::KeyboardPatch::GetInstance().is_enabled = true;
   overworld::FieldMove::GetInstance().fly_anywhere = true;
   // Kaizo has the summary editor, with only the nature, the ability and the

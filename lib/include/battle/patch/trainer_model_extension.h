@@ -76,8 +76,8 @@ public:
   /// The number of trainers that can have a model.
   static constexpr u32 kMaxAssignments = 64;
 
-  /// false: the extension does nothing. The battles are the battles of the
-  /// game.
+  /// false: no trainer gets a model of X and Y. The model and the picture of
+  /// the player (player_model, use_player_picture) do not depend on it.
   bool is_enabled = false;
 
   /// The number of choices of player_model.
@@ -96,8 +96,7 @@ public:
    * its introduction. For Zinnia, the camera of the throw is also the camera of
    * this introduction.
    */
-  u8 player_model = 1 + static_cast<u8>(TrainerModelId::kCount) +
-                    static_cast<u8>(XyTrainerModelId::kLysandre);
+  u8 player_model = 0;
 
   /// true: the player has a 2D picture, the picture of a class (the
   /// introduction of the game for the trainers with a 2D picture), and no 3D

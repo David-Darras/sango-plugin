@@ -294,7 +294,7 @@ bool TrainerModelExtension::GetPlayerFiles(TrainerModelFiles* files) const {
 void TrainerModelExtension::ApplyPlayerModel() {
 #ifdef GAME_ORAS
   TrainerModelFiles files = {};
-  if (!is_enabled || !GetPlayerFiles(&files)) {
+  if (!GetPlayerFiles(&files)) {
     RestorePlayerModel();
     return;
   }
@@ -364,7 +364,7 @@ bool TrainerModelExtension::GetPlayerSequence(u32* sequence) const {
   return false;
 #else
   const u8 oras_count = static_cast<u8>(TrainerModelId::kCount);
-  if (!is_enabled || player_model == 0 || player_model >= kPlayerModelCount) {
+  if (player_model == 0 || player_model >= kPlayerModelCount) {
     return false;
   }
   if (player_model > oras_count) {
@@ -446,7 +446,7 @@ void TrainerModelExtension::OnEntryAnimation(uptr scene,
                                              u32* trainer_models) {
 #ifdef GAME_ORAS
   auto& self = GetInstance();
-  if (!self.is_enabled || !self.use_player_picture || scene == 0) return;
+  if (!self.use_player_picture || scene == 0) return;
   const u32 player = READ32(scene + kTrainerModelsOffset + 4 * kPlayerPlace);
   if (player == 0) return;
   // The 3D model of the player never shows: it goes far from the camera. The
@@ -511,7 +511,7 @@ void TrainerModelExtension::StartPlayerIntroduction(uptr scene) {
 
 void TrainerModelExtension::BeginPlayerEntry() {
 #ifdef GAME_ORAS
-  if (!is_enabled) return;
+  if (!is_enabled && !is_player_changed_ && !use_player_picture) return;
   is_player_entry_ = true;
   // The camera of the throw is made for the throw of May and Brendan. Zinnia
   // makes the throw of her introduction: the camera of this throw shows it.
@@ -538,7 +538,7 @@ void TrainerModelExtension::ChangeTrainerMotionHook(uptr model, s32 motion) {
   const auto& self = GetInstance();
   // A trainer of the enemy has a motion already: without the throw of the
   // player it keeps its pose, as in the game.
-  if (self.is_enabled &&
+  if ((self.is_enabled || self.is_player_changed_) &&
       (motion != kPlayerThrowMotion || self.is_player_entry_)) {
     motion = ChooseMotion(model, motion);
   }

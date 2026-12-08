@@ -182,12 +182,13 @@ void LoadBattleSettingsPage(MainApplication& app, void* args) {
      .WithDescription("On: the trainers that have a model of Pokemon X and Y "
                       "(see trainers.txt) show it in the battle. Applies at "
                       "the next battle.")
-     .Add("Player Model",
+     .Add("Player 3D Model In Battle",
           battle::TrainerModelExtension::GetInstance().player_model)
      .WithArray(kPlayerModelNames, SIZE(kPlayerModelNames))
-     .WithDescription("The 3D model of the player in the battle: it throws "
-                      "the Poke Ball. The models of X and Y need the files "
-                      "of sango-studio/trainer/xy_model. Applies at the next battle.")
+     .WithDescription("The model of your trainer in a battle: it throws the "
+                      "Poke Ball. The models of X and Y need the files of "
+                      "sango-studio/trainer/xy_model. Applies at the next "
+                      "battle.")
      .Add("Player Picture", LoadPlayerPicturePage)
      .WithDescription("A 2D picture of a class in place of the 3D model of "
                       "the player.")
