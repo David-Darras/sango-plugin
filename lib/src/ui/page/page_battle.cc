@@ -298,6 +298,7 @@ void ApplyTypeChart(void*) {
   }
   battle::TypeChart::Set(edit.attacking, edit.defending,
                          kMultipliers[edit.multiplier]);
+  battle::TypeChart::SaveFile();
 }
 } // namespace
 

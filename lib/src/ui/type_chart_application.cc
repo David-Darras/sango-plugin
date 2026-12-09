@@ -190,6 +190,7 @@ void TypeChartApplication::Change(s32 delta) {
       GetValueIndex(battle::TypeChart::Get(attacking, defending)));
   index = ((index + delta) % count + count) % count;
   battle::TypeChart::Set(attacking, defending, kValues[index]);
+  battle::TypeChart::SaveFile();
   change_count_++;
 }
 
@@ -228,6 +229,7 @@ void TypeChartApplication::Update(sys::Controller& controller) {
     battle::TypeChart::Set(static_cast<TypeId>(types_[cursor_row_]),
                            static_cast<TypeId>(types_[cursor_column_]),
                            battle::TypeMultiplier::k1);
+    battle::TypeChart::SaveFile();
     change_count_++;
   }
 

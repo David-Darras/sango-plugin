@@ -23,10 +23,13 @@
  */
 
 #include "battle/patch/type_chart.h"
+#include <cstring>
 #include "battle/address.h"
 #include "battle/patch/game_extension.h"
 #include "core/hook.h"
 #include "core/native/process_manager.h"
+#include "core/patch/studio_writer.h"
+#include "randomizer/randomizer.h"
 
 namespace battle {
 
@@ -167,6 +170,32 @@ TypeMultiplier TypeChart::Get(TypeId attacking_type,
   if (row >= kTypeCount || col >= kTypeCount) return TypeMultiplier::k1;
   MakeGameCopy();
   return game_cells[row][col];
+}
+
+void TypeChart::SaveFile() {
+#ifdef GAME_ORAS
+  if (randomizer::Randomizer::IsChangingTypeChart()) return;
+  // The file: "TCHT", the version 1, the 32 types on a side, then 32 x 32 cells.
+  constexpr u32 kSide = 32;
+  constexpr u32 kHeader = 12;
+  static u8 file[kHeader + kSide * kSide];
+  std::memcpy(file, "TCHT", 4);
+  const u32 version = 1;
+  std::memcpy(file + 4, &version, 4);
+  std::memcpy(file + 8, &kSide, 4);
+  for (u32 attacking = 0; attacking < kSide; attacking++) {
+    for (u32 defending = 0; defending < kSide; defending++) {
+      u8 value = static_cast<u8>(TypeMultiplier::k1);
+      // The number 18 is no type and is not used.
+      if (attacking != kNoType && defending != kNoType) {
+        value = static_cast<u8>(Get(static_cast<TypeId>(attacking),
+                                    static_cast<TypeId>(defending)));
+      }
+      file[kHeader + attacking * kSide + defending] = value;
+    }
+  }
+  core::StudioWriter::Write("type/chart.bin", file, sizeof(file));
+#endif
 }
 
 void TypeChart::SetTable(const TypeMultiplier* table, u32 type_count) {

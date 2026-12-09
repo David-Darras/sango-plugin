@@ -23,9 +23,12 @@
 #include <cstddef>
 #include <cstring>
 
+#include "core/patch/studio_writer.h"
 #include "pokemon/native/item_data.h"
 #include "pokemon/native/move_data.h"
 #include "pokemon/patch/item_customizer.h"
+#include "pokemon/patch/species_table.h"
+#include "randomizer/randomizer.h"
 #include "pokemon/native/species_data.h"
 #include "pokemon/native/technical_machine_table.h"
 #include "pokemon/data/move.inc"
@@ -35,10 +38,112 @@
 
 namespace ui {
 
+namespace {
+/// Writes a number in a path. Returns the place after it.
+u32 PutNumber(c8* out, u32 at, u32 number) {
+  c8 digits[6];
+  u32 count = 0;
+  do {
+    digits[count++] = static_cast<c8>('0' + number % 10);
+    number /= 10;
+  } while (number != 0);
+  while (count > 0) out[at++] = digits[--count];
+  return at;
+}
+
+/// Writes "<folder><number><suffix>" in `out`.
+void MakeStudioPath(c8* out, const c8* folder, u32 number, const c8* suffix) {
+  u32 at = 0;
+  for (const c8* c = folder; *c != 0; c++) out[at++] = *c;
+  at = PutNumber(out, at, number);
+  for (const c8* c = suffix; *c != 0; c++) out[at++] = *c;
+  out[at] = 0;
+}
+
+// The move, the species and the form of the pages. The functions that keep
+// the changes read them.
+MoveId data_move = MoveId::kNone;
+SpeciesId data_species = SpeciesId::kNone;
+FormId data_form = FormId::kNormal;
+
+// A change in the menu lasts: the page writes the data in the file of Sango
+// Studio. A randomizer setting that changes this data stops it: the file
+// would keep the new values by chance.
+void KeepMove(void*) {
+#ifdef GAME_ORAS
+  if (randomizer::Randomizer::IsChangingMoves()) return;
+  const u32 id = static_cast<u32>(data_move);
+  if (id == 0 || id >= 900) return;
+  c8 path[48];
+  MakeStudioPath(path, "move/data/", id, ".bin");
+  core::StudioWriter::Write(path, &pokemon::MoveData::GetInstance(data_move),
+                            sizeof(pokemon::MoveData));
+#endif
+}
+
+void KeepSpecies(void*) {
+#ifdef GAME_ORAS
+  if (randomizer::Randomizer::IsChangingSpecies()) return;
+  const u32 species = static_cast<u32>(data_species);
+  if (species == 0 || species >= pokemon::SpeciesTable::kFirstNewSpecies) return;
+  auto& data = pokemon::SpeciesData::GetInstance(data_species, data_form);
+  c8 path[48];
+  u32 at = 0;
+  for (const c8* c = "species/data/"; *c != 0; c++) path[at++] = *c;
+  at = PutNumber(path, at, species);
+  path[at++] = '_';
+  at = PutNumber(path, at, static_cast<u32>(data_form));
+  for (const c8* c = ".bin"; *c != 0; c++) path[at++] = *c;
+  path[at] = 0;
+  core::StudioWriter::Write(path, &data, sizeof(pokemon::SpeciesData));
+#endif
+}
+
+// Writes the moves of the TMs and the HMs in machine/moves.csv. The lines
+// of the tutors (the numbers after the HMs) stay as they are.
+void KeepMachines(void*) {
+#ifdef GAME_ORAS
+  if (randomizer::Randomizer::IsChangingMachines()) return;
+  constexpr u32 kMachineCount = 107;
+  static c8 old_text[4096];
+  static c8 text[4096 + 107 * 12];
+  const u32 old_size =
+      core::StudioWriter::Read("machine/moves.csv", old_text, sizeof(old_text) - 1);
+  old_text[old_size] = 0;
+  u32 at = 0;
+  const MoveId* table = pokemon::TechnicalMachineTable::GetTable();
+  for (u32 i = 0; i < kMachineCount; i++) {
+    at = PutNumber(text, at, i + 1);
+    text[at++] = ',';
+    at = PutNumber(text, at, static_cast<u32>(table[i]));
+    text[at++] = '\n';
+  }
+  // The old lines with a number after the HMs.
+  const c8* line = old_text;
+  while (*line != 0 && at + 40 < sizeof(text)) {
+    const c8* end = line;
+    while (*end != 0 && *end != '\n') end++;
+    u32 number = 0;
+    const c8* digits = line;
+    while (*digits >= '0' && *digits <= '9') number = number * 10 + static_cast<u32>(*digits++ - '0');
+    if (digits != line && number > kMachineCount) {
+      for (const c8* c = line; c < end; c++) {
+        if (*c != '\r') text[at++] = *c;
+      }
+      text[at++] = '\n';
+    }
+    line = *end == 0 ? end : end + 1;
+  }
+  core::StudioWriter::Write("machine/moves.csv", text, at);
+#endif
+}
+} // namespace
+
 void LoadMoveDataPage(MainApplication& app, void* args) {
-  static MoveId move = MoveId::kNone;
+  static MoveId& move = data_move;
   auto& data = pokemon::MoveData::GetInstance(move);
 
+  app.OnChange(KeepMove);
   app.AddMove("Move", move).WithRefresh();
 
   app.AddSection("Move")
@@ -110,11 +215,12 @@ void LoadMoveDataPage(MainApplication& app, void* args) {
 }
 
 void LoadSpeciesDataPage(MainApplication& app, void* args) {
-  static SpeciesId species = SpeciesId::kNone;
-  static FormId form = FormId::kNormal;
+  static SpeciesId& species = data_species;
+  static FormId& form = data_form;
   static u8 tm_index = 0;
   auto& data = pokemon::SpeciesData::GetInstance(species, form);
 
+  app.OnChange(KeepSpecies);
   app.AddSpecies("Species", species).WithRefresh()
      .Add("Form", form).WithRefresh();
 
@@ -178,6 +284,7 @@ void LoadTechnicalMachinePage(MainApplication& app, void* args) {
   static u8 tm_index = 0;
   MoveId* table = pokemon::TechnicalMachineTable::GetTable();
 
+  app.OnChange(KeepMachines);
   app.Add("TM / HM", tm_index)
      .WithArray(GetTechnicalMachineNames(), kTechnicalMachineCount)
      .WithRefresh()
@@ -218,15 +325,24 @@ u32* Word(ItemData& data, u32 byte) {
 void KeepItemChanges(void*) {
   ItemData& data = *reinterpret_cast<ItemData*>(item_buffer);
   ItemData original(data.id);
+  c8 path[48];
+  MakeStudioPath(path, "item/data/", static_cast<u32>(data.id), ".bin");
   if (memcmp(&data, &original, offsetof(ItemData, _1)) == 0) {
     pokemon::ItemCustomizer::ClearOverride(data.id);
+    core::StudioWriter::Remove(path);
   } else if (!pokemon::ItemCustomizer::SetOverride(data)) {
     MainApplication::GetInstance().ShowToast(
         "16 items at most: reset an item first.");
+  } else {
+    // The file has the first 36 bytes of the data of the item.
+    core::StudioWriter::Write(path, &data, 36);
   }
 }
 
 void ResetItem(void*) {
+  c8 path[48];
+  MakeStudioPath(path, "item/data/", static_cast<u32>(item_id), ".bin");
+  core::StudioWriter::Remove(path);
   pokemon::ItemCustomizer::ClearOverride(item_id);
   loaded_item_id = static_cast<ItemId>(0xFFFF);
   MainApplication::GetInstance().Refresh();

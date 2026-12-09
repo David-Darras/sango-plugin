@@ -450,6 +450,23 @@ void Randomizer::Update() {
   }
 }
 
+bool Randomizer::IsChangingSpecies() {
+  const auto& self = GetInstance();
+  return self.stats != Mode::kOff || self.types != Mode::kOff ||
+         self.abilities != Mode::kOff || self.growth != Mode::kOff ||
+         self.catch_rate != Mode::kOff;
+}
+
+bool Randomizer::IsChangingMoves() { return GetInstance().moves != Mode::kOff; }
+
+bool Randomizer::IsChangingMachines() {
+  return GetInstance().machines != Mode::kOff;
+}
+
+bool Randomizer::IsChangingTypeChart() {
+  return GetInstance().type_chart != Mode::kOff;
+}
+
 void Randomizer::UpdateMachines() {
 #ifdef GAME_ORAS
   auto& self = GetInstance();

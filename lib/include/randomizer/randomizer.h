@@ -71,6 +71,14 @@ class Randomizer {
 public:
   static void Initialize();
 
+  /// True while a setting changes the data that the menu shows: then a change
+  /// in the menu must not be written in the files of Sango Studio, because it
+  /// would keep the new values by chance.
+  static bool IsChangingSpecies();
+  static bool IsChangingMoves();
+  static bool IsChangingMachines();
+  static bool IsChangingTypeChart();
+
   /// Applies the changes of the settings to the table of the species. Call it
   /// at each frame: it works only when a setting, or the table, has changed.
   static void Update();
