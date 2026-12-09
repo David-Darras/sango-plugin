@@ -16,8 +16,8 @@
  */
 
 /**
- * @file alolan_forms.h
- * @brief Adds extra forms to species: Alolan, Galarian, new Mega Evolutions...
+ * @file pack_forms.h
+ * @brief Gives the forms that the packs add to a species: their numbers, models and Mega Evolution conditions.
  *
  * A Pokémon changes into its extra form in battle, like a Mega Evolution,
  * when it meets the condition of the form. Sango Studio gives the condition
@@ -35,8 +35,8 @@ namespace pokemon {
 struct MegaEvolutionData;
 
 /// Adds extra forms to species and changes them in battle like Mega Evolutions.
-class AlolanForms {
-  MAKE_SINGLETON(AlolanForms)
+class PackForms {
+  MAKE_SINGLETON(PackForms)
 
 public:
   /// Adds the extra forms of a species to its Mega Evolution table.

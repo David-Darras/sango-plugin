@@ -23,7 +23,7 @@
  */
 
 #include "pokemon/patch/species_table.h"
-#include "pokemon/patch/alolan_forms.h"
+#include "pokemon/patch/pack_forms.h"
 #include "pokemon/patch/species_editor.h"
 #include <cstdlib>
 #include <cstring>
@@ -57,11 +57,11 @@ core::Hook<void(void*, u32, u32, void*)> load_cry_files_hook;
 u32 cry_file = 0;
 } // namespace
 
-static constexpr u16 kGen9Carrier = 721;
+static constexpr u16 kSecondCarrier = 721;
 static constexpr u32 kSecondCarrierBase = 256;
 static constexpr u32 kNativeModel = 0x8000;
-static constexpr u32 kGen7Base = SpeciesTable::kSpeciesCount + 3;
-static constexpr u16 kGen7Carrier = 494;
+static constexpr u32 kFirstPackEntry = SpeciesTable::kSpeciesCount + 3;
+static constexpr u16 kFirstCarrier = 494;
 
 // The names of the species of the game that the user changed in Sango Studio:
 // the file of the texts of the language (the file 98) that the studio writes
@@ -262,16 +262,16 @@ void SpeciesTable::PatchModelRequest(PokeInfo* info) {
   const PackSpecies* extra = FindExtra(species);
   if (extra != nullptr) {
     const u32 form_model = info->form != FormId::kNormal
-        ? AlolanForms::GetModelForm(species, static_cast<u32>(info->form)) : 0;
+        ? PackForms::GetModelForm(species, static_cast<u32>(info->form)) : 0;
     const u32 model = form_model != 0 ? form_model : extra->model_form;
     if ((model & kNativeModel) != 0) {
       info->species = static_cast<SpeciesId>(model & ~kNativeModel);
       info->form = FormId::kNormal;
     } else if (model >= kSecondCarrierBase) {
-      info->species = static_cast<SpeciesId>(kGen9Carrier);
+      info->species = static_cast<SpeciesId>(kSecondCarrier);
       info->form = static_cast<FormId>(model - kSecondCarrierBase);
     } else {
-      info->species = static_cast<SpeciesId>(kGen7Carrier);
+      info->species = static_cast<SpeciesId>(kFirstCarrier);
       info->form = static_cast<FormId>(model);
     }
     return;
@@ -303,7 +303,7 @@ void SpeciesTable::BuildTable(u8* game_table) {
   u8* out = feat.table_;
 
   SpeciesPacks::Load();
-  const u32 species_entries = kGen7Base;
+  const u32 species_entries = kFirstPackEntry;
   const u32 form_entries = kEntries - species_entries;
   // The places of the species of the product stay empty when they are not used.
   std::memset(out, 0, kTotalEntries * kEntrySize);
@@ -321,7 +321,7 @@ void SpeciesTable::BuildTable(u8* game_table) {
   }
 
   for (u32 i = 0; i < SpeciesPacks::SpeciesCount(); i++) {
-    auto* entry = (SpeciesData*)(out + (kGen7Base + i) * kEntrySize);
+    auto* entry = (SpeciesData*)(out + (kFirstPackEntry + i) * kEntrySize);
     std::memcpy(entry, SpeciesPacks::GetSpecies(i).data, kEntrySize);
     FixAbilities(entry, (SpeciesData*)out);
     entry->form_index = 0;
@@ -410,7 +410,7 @@ void SpeciesTable::ReloadPackData() {
     const PackSpecies& species = SpeciesPacks::GetSpecies(i);
     if (SpeciesPacks::IsEmpty(species)) continue;
     auto* entry = reinterpret_cast<SpeciesData*>(
-        feat.table_ + (kGen7Base + i) * kEntrySize);
+        feat.table_ + (kFirstPackEntry + i) * kEntrySize);
     replace(entry, species.data, first);
   }
   for (u32 i = 0; i < SpeciesPacks::FormCount(); i++) {

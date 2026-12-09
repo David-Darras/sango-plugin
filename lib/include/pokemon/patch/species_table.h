@@ -80,8 +80,6 @@ public:
   /// Returns true for a species that a pack or the product adds (the ids
   /// after 723).
   static bool IsAddedSpecies(u16 species);
-  /// The old name of IsAddedSpecies().
-  static bool IsGen7(u16 species) { return IsAddedSpecies(species); }
   /// Returns true for a species that the product adds.
   static bool IsNewSpecies(u16 species);
   /**

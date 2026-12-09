@@ -16,13 +16,13 @@
  */
 
 /**
- * @file alolan_forms.cc
- * @brief Adds extra forms to species: Alolan, Galarian, new Mega Evolutions...
+ * @file pack_forms.cc
+ * @brief Gives the forms that the packs add to a species: their numbers, models and Mega Evolution conditions.
  *
- * The declarations are in pokemon/patch/alolan_forms.h.
+ * The declarations are in pokemon/patch/pack_forms.h.
  */
 
-#include "pokemon/patch/alolan_forms.h"
+#include "pokemon/patch/pack_forms.h"
 #include "pokemon/constant/item.h"
 #include "pokemon/constant/mega_evolution_method.h"
 #include "pokemon/native/database.h"
@@ -42,7 +42,7 @@ core::Hook<u32(void*, void*)> get_mega_evolved_form_no_hook;
 
 static constexpr u32 kMaxRoutes = 3;
 
-void AlolanForms::Initialize() {
+void PackForms::Initialize() {
   if (address::kGetMegaEvolvedFormNo == 0) return;
   get_mega_evolved_form_no_hook.Install(address::kGetMegaEvolvedFormNo,
                                         GetMegaEvolvedFormNoHook);
@@ -50,11 +50,11 @@ void AlolanForms::Initialize() {
 
 // The extra forms are in the file that Sango Studio writes (see
 // pokemon/patch/species_packs.h). They keep the order of the file.
-bool AlolanForms::HasForm(u16 species) {
+bool PackForms::HasForm(u16 species) {
   return FormCount(species) != 0;
 }
 
-u32 AlolanForms::FormCount(u16 species) {
+u32 PackForms::FormCount(u16 species) {
   SpeciesPacks::Load();
   u32 count = 0;
   for (u32 i = 0; i < SpeciesPacks::FormCount(); i++) {
@@ -63,7 +63,7 @@ u32 AlolanForms::FormCount(u16 species) {
   return count;
 }
 
-u32 AlolanForms::GetForm(u16 species, u32 rank) {
+u32 PackForms::GetForm(u16 species, u32 rank) {
   SpeciesPacks::Load();
   for (u32 i = 0; i < SpeciesPacks::FormCount(); i++) {
     if (SpeciesPacks::GetForm(i).species != species) continue;
@@ -73,7 +73,7 @@ u32 AlolanForms::GetForm(u16 species, u32 rank) {
   return 0;
 }
 
-u32 AlolanForms::GetModelForm(u16 species, u32 form) {
+u32 PackForms::GetModelForm(u16 species, u32 form) {
   SpeciesPacks::Load();
   for (u32 i = 0; i < SpeciesPacks::FormCount(); i++) {
     const PackForm& entry = SpeciesPacks::GetForm(i);
@@ -118,7 +118,7 @@ bool MeetsCondition(u16 condition, void* pokemon) {
 }
 } // namespace
 
-u32 AlolanForms::FindMegaForm(u16 species, void* pokemon) {
+u32 PackForms::FindMegaForm(u16 species, void* pokemon) {
   SpeciesPacks::Load();
   for (u32 i = 0; i < SpeciesPacks::FormCount(); i++) {
     const PackForm& entry = SpeciesPacks::GetForm(i);
@@ -130,13 +130,13 @@ u32 AlolanForms::FindMegaForm(u16 species, void* pokemon) {
   return 0;
 }
 
-bool AlolanForms::IsLifeOrbSpecies(u16 species) {
+bool PackForms::IsLifeOrbSpecies(u16 species) {
   // No species keeps the Life Orb for a model of the game alone.
   (void)species;
   return false;
 }
 
-u32 AlolanForms::GetMegaEvolvedFormNoHook(void* manager, void* poke) {
+u32 PackForms::GetMegaEvolvedFormNoHook(void* manager, void* poke) {
   if (poke != nullptr) {
     const u16 species =
         core::GameFunction<u16(void*)>::Call(
@@ -164,7 +164,7 @@ u32 AlolanForms::GetMegaEvolvedFormNoHook(void* manager, void* poke) {
   return get_mega_evolved_form_no_hook(manager, poke);
 }
 
-bool AlolanForms::PatchMegaTable(SpeciesId species, MegaEvolutionData* table) {
+bool PackForms::PatchMegaTable(SpeciesId species, MegaEvolutionData* table) {
   const u32 count = FormCount(static_cast<u16>(species));
   if (count != 0) {
     if (SpeciesTable::IsAddedSpecies(static_cast<u16>(species))) std::memset(table, 0, sizeof(*table));

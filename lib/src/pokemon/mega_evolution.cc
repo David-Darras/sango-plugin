@@ -23,7 +23,7 @@
  */
 
 #include "pokemon/patch/mega_evolution.h"
-#include "pokemon/patch/alolan_forms.h"
+#include "pokemon/patch/pack_forms.h"
 #include "pokemon/patch/species_table.h"
 #include "core/hook.h"
 #include "pokemon/constant/item.h"
@@ -52,7 +52,7 @@ void MegaEvolution::LoadMegaEvolutionTableHook(SpeciesId species) {
 
   auto& mega_evolve_table = *Database::GetInstance().mega_evolution;
   auto& table = *mega_evolve_table.data;
-  AlolanForms::PatchMegaTable(species, &table);
+  PackForms::PatchMegaTable(species, &table);
 }
 
 } // namespace pokemon

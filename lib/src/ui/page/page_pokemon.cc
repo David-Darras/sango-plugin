@@ -21,7 +21,7 @@
  */
 
 #include "overworld/patch/gift_pokemon.h"
-#include "pokemon/patch/alolan_forms.h"
+#include "pokemon/patch/pack_forms.h"
 #include "pokemon/patch/species_table.h"
 #include <cstring>
 #include "pokemon/native/ability_slot.h"
@@ -123,9 +123,9 @@ static void FillBoxesWithAll(void*) {
   const u16 last = static_cast<u16>(pokemon::SpeciesTable::kFirstPackSpecies +
                                     pokemon::SpeciesPacks::SpeciesCount());
   for (u16 i = 1; i < last; i++) {
-    for (u32 rank = 0; rank < pokemon::AlolanForms::FormCount(i); rank++) {
+    for (u32 rank = 0; rank < pokemon::PackForms::FormCount(i); rank++) {
       if (!PutInBox(slot++, static_cast<SpeciesId>(i),
-                    static_cast<FormId>(pokemon::AlolanForms::GetForm(i, rank)),
+                    static_cast<FormId>(pokemon::PackForms::GetForm(i, rank)),
                     FormId::kNormal))
         return;
     }

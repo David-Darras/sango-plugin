@@ -92,7 +92,7 @@
 #include "pokemon/patch/evolution.h"
 #include "pokemon/patch/item_customizer.h"
 #include "pokemon/patch/mega_evolution.h"
-#include "pokemon/patch/alolan_forms.h"
+#include "pokemon/patch/pack_forms.h"
 #include "pokemon/patch/species_table.h"
 #include "randomizer/randomizer.h"
 #include "pokemon/patch/model_replacement.h"
@@ -182,7 +182,7 @@ void InitializeEngine() {
   battle::TrainerModelExtension::Initialize();
   battle::ItemExtension::Initialize();
   pokemon::MegaEvolution::Initialize();
-  pokemon::AlolanForms::Initialize();
+  pokemon::PackForms::Initialize();
   pokemon::SpeciesTable::Initialize();
   randomizer::Randomizer::Initialize();
   pokemon::Evolution::Initialize();
