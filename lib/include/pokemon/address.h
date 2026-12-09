@@ -53,6 +53,11 @@ constexpr uptr kGetSpeciesName = GAME_ADDRESS(0x00399BB8, 0x003B08F8);
 /// The function of the Pokémon icons that gives the file of the archive 91 for
 /// a species, a form, a sex and an egg flag. XY: not known.
 constexpr uptr kGetIconFile = GAME_ADDRESS(0, 0x0041EC98);
+/// The function of the Pokédex pictures that gives the file of the archive 263
+/// for a Pokémon: it reads the species (u16), the form (u8), the sex (u8) and
+/// the other-colors flag (u8) of a structure, and returns 0 for a species that
+/// it does not know. XY: not known.
+constexpr uptr kGetPictureFile = GAME_ADDRESS(0, 0x004583E0);
 /// The function that changes an icon with a palette into pixels, with a work
 /// buffer: the image, the buffer and its size. XY: not known.
 constexpr uptr kExpandIcon = GAME_ADDRESS(0, 0x0034FC18);

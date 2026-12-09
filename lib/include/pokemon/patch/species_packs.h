@@ -137,6 +137,19 @@ public:
   /// of an icon knows only the species of the game.
   static void InstallIconHook();
 
+  /// The file of the picture of the first species of a pack, in the archive of
+  /// the Pokédex pictures: the file of a species is this number plus its place.
+  /// The picture with the other colors is `kPictureShinyOffset` files after.
+  /// The files are after the files of the archive. Sango Studio writes them in
+  /// `species/picture` (the same numbers are in module/pack/src/library.rs).
+  static constexpr u32 kFirstPictureFile = 2100;
+  static constexpr u32 kPictureShinyOffset = 1008;
+
+  /// Makes the Pokédex show the picture of a species of a pack: the function of
+  /// the game that gives the file of a picture knows only the species of the
+  /// game. A species without a picture file on the SD card shows no picture.
+  static void InstallPictureHook();
+
   /// Returns the number of forms.
   static u32 FormCount();
   /// Returns the form at this place (0 to FormCount() - 1).

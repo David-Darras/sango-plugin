@@ -27,6 +27,7 @@
 #include <cstring>
 
 #include "core/hook.h"
+#include "core/patch/archive.h"
 #include "core/problems.h"
 #include "pokemon/address.h"
 #include "pokemon/patch/egg_design.h"
@@ -99,6 +100,29 @@ u32 GetIconFileHook(u32 species, u32 form, u32 sex, bool egg, u32 animation,
     species = 0;
   }
   return icon_file_hook(species, form, sex, egg, animation, flip);
+}
+
+// The function of the game that gives the file of a Pokédex picture. Its
+// parameter is a structure: the species (u16), the form (u8), the sex (u8) and
+// the flag of the other colors (u8).
+core::Hook<u32(const u8*)> picture_file_hook;
+
+// A species of a pack has its picture in the files after the files of the
+// archive. Without the file on the SD card the game gets 0, as for a species
+// that it does not know (the Pokédex then shows the picture of an unknown
+// Pokémon).
+u32 GetPictureFileHook(const u8* param) {
+  u16 species;
+  std::memcpy(&species, param, sizeof(species));
+  if (species < SpeciesPacks::kFirstSpecies) return picture_file_hook(param);
+  SpeciesPacks::Load();
+  if (SpeciesPacks::FindSpecies(species) == nullptr) return 0;
+  u32 file = SpeciesPacks::kFirstPictureFile +
+             (species - SpeciesPacks::kFirstSpecies);
+  if (param[4] != 0) file += SpeciesPacks::kPictureShinyOffset;
+  return core::Archive::HasStudioFile(core::ArchiveId::kPokemonPicture, file)
+             ? file
+             : 0;
 }
 
 // One entry of the table of the icons: the species, the form and the file.
@@ -231,6 +255,10 @@ void SpeciesPacks::ReloadIcons() {
 
 void SpeciesPacks::InstallIconHook() {
   icon_file_hook.Install(address::kGetIconFile, GetIconFileHook);
+}
+
+void SpeciesPacks::InstallPictureHook() {
+  picture_file_hook.Install(address::kGetPictureFile, GetPictureFileHook);
 }
 
 u32 SpeciesPacks::IconFile(u16 species, u16 form) {

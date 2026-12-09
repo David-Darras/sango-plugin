@@ -631,6 +631,7 @@ void SpeciesTable::Initialize() {
                                     GetDefaultNicknameHook);
   load_movepool_hook.Install(address::kLoadMovepool, LoadMovepoolHook);
   SpeciesPacks::InstallIconHook();
+  SpeciesPacks::InstallPictureHook();
   if (address::kPlayCry != 0 && address::kLoadCryFiles != 0) {
     play_cry_hook.Install(address::kPlayCry, PlayCryHook);
     load_cry_files_hook.Install(address::kLoadCryFiles, LoadCryFilesHook);
