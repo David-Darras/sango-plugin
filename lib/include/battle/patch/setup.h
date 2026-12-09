@@ -19,7 +19,6 @@
  * @file setup.h
  * @brief Changes the battles before they start.
  *
- * @see docs/tutorials/08-change-trainer-teams.md
  */
 
 #pragma once

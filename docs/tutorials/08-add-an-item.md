@@ -1,4 +1,6 @@
-# Tutorial 15: Add an item
+# Tutorial 8: Add an item
+
+> **No code needed.** In [Sango Studio](https://github.com/David-Darras/sango-studio), the page **Item** has the button **+ New item**. You set the data, the icon, the texts and the reactions in menus. See [Make the item with Sango Studio](#make-the-item-with-sango-studio-without-code). Write C++ only for an effect that the reactions cannot do.
 
 In this tutorial, you add a new item: **Quick Charm**. When a Pokémon that holds
 it enters a battle, its Speed increases by one stage. The overlay already has
@@ -51,8 +53,7 @@ The overlay uses the ids 800 to 807. Use a different id.
 
 ## Step 2: Write the item
 
-Make the file `myhack/src/my_new_items.cc` (`my_items.cc` is the file of
-[Tutorial 11](11-change-items-and-shops.md)):
+Make the file `myhack/src/my_new_items.cc` (`my_items.cc` is a file of your own, if you have one):
 
 ```cpp
 /**
@@ -402,5 +403,3 @@ the new effect yourself.
 - The data that your function `patch_data` writes (price, Fling...) is for the
   code that reads the item through the data of the item. The Bag reads the data
   of a Heart Scale for a new item.
-
-**Next:** [Tutorial 16: Change a species](16-change-a-species.md)

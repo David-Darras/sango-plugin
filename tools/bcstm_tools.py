@@ -31,7 +31,7 @@ def find_ffmpeg(explicit=None):
   if found:
     return found
   sys.exit("ffmpeg is not installed. Windows: winget install Gyan.FFmpeg. "
-           "Then open a new terminal. See docs/tutorials/13-add-your-own-music.md.")
+           "Then open a new terminal.")
 
 
 def vgaudio_command(explicit=None):

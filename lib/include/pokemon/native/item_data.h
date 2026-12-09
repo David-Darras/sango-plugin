@@ -19,7 +19,6 @@
  * @file item_data.h
  * @brief The data of one item.
  *
- * @see docs/tutorials/11-change-items-and-shops.md
  */
 
 #pragma once

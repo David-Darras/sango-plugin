@@ -1,4 +1,6 @@
-# Tutorial 9: Write an overworld script
+# Tutorial 7: Write an overworld script
+
+> **Less code needed.** In [Sango Studio](https://github.com/David-Darras/sango-studio), the page **World** places the characters, the signs and the warps on the map in 3D, and the page **Script** writes the field script with a built-in assembler. Use C++ scripts when the script needs a function that the script pages do not have.
 
 In this tutorial, you add a new character to a map. When the player talks to
 the character, the character asks a question and gives 5 Rare Candies.
@@ -135,7 +137,7 @@ make myhack
 | `.WithMovement(movement_id)` | The movement code of the character. 0 is the default value. |
 | `.HiddenWhenFlagSet(flag)` | An event flag. When it is set, the character is not there. |
 | `.EnabledBy(&switch)` | A pointer to a `bool` of your product. When the `bool` is `false`, the character is not there. |
-| `.AsTrainer(trainer_id, sight)` | A trainer of the game, and the tiles that it sees. See [Tutorial 8](08-change-trainer-teams.md#a-new-trainer-on-a-map). |
+| `.AsTrainer(trainer_id, sight)` | A trainer of the game, and the tiles that it sees. See `battle::TrainerTeams` in the API reference. |
 
 The same values are in the members of `overworld::MapCharacterRequest`:
 `MapCharacter::Add()` also takes this structure.
@@ -170,4 +172,4 @@ overworld::MapCharacter::Empty(MapId::kLittlerootTown);
   function.
 - A flag of the ROM hack (`SetHackFlag`) makes a gift happen one time only.
 
-**Next:** [Tutorial 10: Replace models](10-replace-models.md)
+**Next:** [Tutorial 8: Add an item](08-add-an-item.md)

@@ -19,7 +19,6 @@
  * @file model_replacement.h
  * @brief Lets a product change the look of a Pokémon model.
  *
- * @see docs/tutorials/10-replace-models.md
  */
 
 #pragma once

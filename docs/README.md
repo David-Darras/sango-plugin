@@ -2,7 +2,11 @@
 
 This documentation helps you to make your own ROM hack of Pokémon Alpha Sapphire
 with the Sango Plugin library. You do not need to know reverse engineering.
-You need to know some C++.
+
+**Start with [Sango Studio](https://github.com/David-Darras/sango-studio).** It is a desktop editor for all the data of the game
+(species, moves, abilities, items, types, trainers, maps, wild Pokémon, shops, texts, music, models, scripts)
+and for the features of the plugin. It needs no code. You need some C++ only for a new mechanic that no page of
+Studio can set. Each tutorial and each concept page says which page of Studio does the same work.
 
 ## Getting started
 
@@ -41,12 +45,10 @@ See [the list of the tutorials](tutorials/README.md).
 
 | Tutorial | |
 |---|---|
-| [1. Create your ROM hack](tutorials/01-create-your-rom-hack.md) | [7. Change the wild Pokémon](tutorials/07-change-wild-pokemon.md) |
-| [2. Add a menu page](tutorials/02-add-a-menu-page.md) | [8. Change the trainer teams](tutorials/08-change-trainer-teams.md) |
-| [3. Add a hook](tutorials/03-add-a-hook.md) | [9. Write an overworld script](tutorials/09-write-an-overworld-script.md) |
-| [4. Add a move](tutorials/04-add-a-move.md) | [10. Replace models](tutorials/10-replace-models.md) |
-| [5. Add an ability](tutorials/05-add-an-ability.md) | [11. Change items and shops](tutorials/11-change-items-and-shops.md) |
-| [6. Make a move choreography](tutorials/06-make-a-move-choreography.md) | [12. Add a new Pokémon](tutorials/12-add-a-new-pokemon.md) |
+| [1. Create your ROM hack](tutorials/01-create-your-rom-hack.md) | [5. Add an ability](tutorials/05-add-an-ability.md) |
+| [2. Add a menu page](tutorials/02-add-a-menu-page.md) | [6. Make a move choreography](tutorials/06-make-a-move-choreography.md) |
+| [3. Add a hook](tutorials/03-add-a-hook.md) | [7. Write an overworld script](tutorials/07-write-an-overworld-script.md) |
+| [4. Add a move](tutorials/04-add-a-move.md) | [8. Add an item](tutorials/08-add-an-item.md) |
 
 ## Reference
 

@@ -19,7 +19,6 @@
  * @file archive.h
  * @brief Lets a product change the files that the game reads from its archives.
  *
- * @see docs/tutorials/10-replace-models.md
  */
 
 #pragma once

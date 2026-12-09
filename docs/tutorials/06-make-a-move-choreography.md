@@ -1,5 +1,7 @@
 # Tutorial 6: Make a move choreography
 
+> **No code needed.** In [Sango Studio](https://github.com/David-Darras/sango-studio), the page **Choreography** shows the steps of a move animation on a timeline, with a preview of the battle. You change a step, add one, or make a new choreography for a new move. Use this tutorial only to understand the engine or to write steps from C++.
+
 In this tutorial, you change the choreography of a move of the game.
 Then you make a new choreography for Thunderclap, the move of [Tutorial 4](04-add-a-move.md).
 
@@ -197,4 +199,4 @@ instead, and your choreography does not show. Make your choreography smaller.
 - `MoveChoreographies::Define` makes a new choreography.
 - The engine has limits on the number of objects.
 
-**Next:** [Tutorial 7: Change the wild Pokémon](07-change-wild-pokemon.md)
+**Next:** [Tutorial 7: Write an overworld script](07-write-an-overworld-script.md)

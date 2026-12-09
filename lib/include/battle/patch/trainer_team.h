@@ -19,7 +19,6 @@
  * @file trainer_team.h
  * @brief New teams for the trainers.
  *
- * @see docs/tutorials/08-change-trainer-teams.md
  */
 
 #pragma once

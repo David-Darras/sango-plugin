@@ -1,5 +1,7 @@
 # The scripts without code
 
+> In [Sango Studio](https://github.com/David-Darras/sango-studio), the page **Script** writes field scripts with a built-in assembler and the list of the natives. Use this page to understand the steps that the in-game menu writes.
+
 A **script** is a list of steps that the game runs when the player presses
 {A} on a sign, walks in a trigger or talks to a character. The scripts of the
 game are made with the Pawn language, and the C++ scripts need a build. The

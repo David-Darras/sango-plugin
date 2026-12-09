@@ -1,5 +1,7 @@
 # Tutorial 1: Create your ROM hack
 
+> **Data first.** Most of a ROM hack is data (species, moves, items, trainers, maps, texts). [Sango Studio](https://github.com/David-Darras/sango-studio) edits all of it without code and writes the files that the plugin reads. Use C++ for what no page can set. In Studio, the page **Menu** writes the name, the version and the credits of your ROM.
+
 In this tutorial, you make your own product: `myhack`.
 At the end, you have the file `myhack-release.3gx`. In the game, all the
 wild Pokémon are shiny, and the menu shows your own page.

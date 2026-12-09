@@ -19,7 +19,6 @@
  * @file custom_shop.h
  * @brief Changes the items of the shops, and sells Pokémon in the shops.
  *
- * @see docs/tutorials/11-change-items-and-shops.md
  */
 
 #pragma once

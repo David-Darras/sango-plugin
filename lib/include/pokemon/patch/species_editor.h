@@ -54,8 +54,6 @@
  *         .GetSpecies();
  * @endcode
  *
- * @see docs/tutorials/16-change-a-species.md
- * @see docs/tutorials/12-add-a-new-pokemon.md
  */
 
 #pragma once

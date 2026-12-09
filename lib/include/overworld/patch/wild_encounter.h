@@ -19,7 +19,6 @@
  * @file wild_encounter.h
  * @brief Lets a product change the wild Pokémon.
  *
- * @see docs/tutorials/07-change-wild-pokemon.md
  */
 
 #pragma once

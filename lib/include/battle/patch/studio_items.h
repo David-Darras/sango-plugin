@@ -59,7 +59,7 @@
  * core::StudioFiles calls this feature, so it works in the overlay and in every
  * product that calls core::StudioFiles::Load(). ORAS only.
  *
- * @see docs/tutorials/15-add-an-item.md
+ * @see docs/tutorials/08-add-an-item.md
  */
 
 #pragma once

@@ -1,5 +1,7 @@
 # The 2D layouts
 
+> In [Sango Studio](https://github.com/David-Darras/sango-studio), the page **Layout** shows the layouts of the game as pictures that you can export and replace. Use this page to understand the panes.
+
 The menus of the game (the party, the bag, the PC...) are 2D layouts.
 
 ## The tree of panes

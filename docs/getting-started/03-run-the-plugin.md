@@ -91,6 +91,12 @@ Start Alpha Sapphire from the HOME Menu.
 
 ---
 
+## Use Sango Studio with the plugin
+
+You can make your ROM hack without code. [Sango Studio](https://github.com/David-Darras/sango-studio) writes your changes in the folder
+`sdmc:/sango-studio` of the SD card (on Azahar: the folder `sdmc` of the emulator). The plugin reads
+them while the game runs. The **Run** button of the page **Home** in Studio builds the overlay and starts the game in the emulator.
+
 ## Use the menu
 
 The menu of the plugin is on the top screen.

@@ -1,5 +1,7 @@
 # Tutorial 4: Add a move
 
+> **No code needed.** In [Sango Studio](https://github.com/David-Darras/sango-studio), the page **Move** makes a new move (button **+ New move**) and changes the moves of the game, with the data, the texts and the reactions in menus. See [Make the move with Sango Studio](#make-the-move-with-sango-studio-without-code). Write C++ only for an effect that the reactions cannot do.
+
 In this tutorial, you add a new move: **Thunderclap**.
 
 - Type: Electric. Category: Special.

@@ -49,7 +49,6 @@
  * it works in the overlay and in every product that calls
  * core::StudioFiles::Load(). ORAS only.
  *
- * @see docs/tutorials/14-add-a-type.md
  */
 
 #pragma once

@@ -1,5 +1,7 @@
 # The signs and the triggers of the map
 
+> In [Sango Studio](https://github.com/David-Darras/sango-studio), the page **World** (mode Events) edits the signs, the triggers and the warps of a map. Use this page to understand what the plugin reads.
+
 A character is not the only thing that starts a script. A map also has
 **signs** and **triggers**: zones of tiles that start a script.
 

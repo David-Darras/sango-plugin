@@ -20,7 +20,7 @@
  * @brief The functions of a C++ script: messages, items, flags, movements...
  *
  * @see docs/concepts/scripts.md
- * @see docs/tutorials/09-write-an-overworld-script.md
+ * @see docs/tutorials/07-write-an-overworld-script.md
  */
 
 #pragma once

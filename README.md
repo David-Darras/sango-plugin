@@ -50,6 +50,24 @@ script::NativeScript::Register(kCandyGiver, CandyGiver);
 
 ---
 
+## Make a ROM hack without code: Sango Studio
+
+Most of a ROM hack is data: the species, the moves, the items, the trainers, the maps, the texts, the music. You do not need C++
+for this. **[Sango Studio](https://github.com/David-Darras/sango-studio)** is a desktop editor.
+You change the data in Studio, and the plugin reads your changes from the SD card, while the game runs.
+
+| You want to... | Use |
+|---|---|
+| Change or add a species, a move, an ability, an item, a type or a trainer | **Sango Studio** |
+| Edit the maps, the wild Pokémon, the shops, the scripts, the texts, the music, the title screen | **Sango Studio** |
+| Turn the features of the plugin on or off, write the credits of your ROM, hide menu entries | **Sango Studio** (pages Features and Menu) |
+| Add a new mechanic that no page can set (a new hook, a new battle rule, a new menu page) | **C++**, with this library |
+
+The plugin is vanilla by default: every feature is off until you turn it on in Studio. See the
+[Studio README](https://github.com/David-Darras/sango-studio#readme) for the list of the pages.
+
+---
+
 ## Features
 
 <table>
@@ -58,7 +76,7 @@ script::NativeScript::Register(kCandyGiver, CandyGiver);
 
 ### ⚔️ Battle
 - **New moves and new abilities** with their own effects
-- **Move animation editor**: change, recolor or build animations step by step
+- **Move choreographies**: change, recolor or build the animation of a move (editor in Sango Studio)
 - Trainer teams with EVs, natures, items and AI
 - Double, triple, rotation and horde battles anywhere
 - Type chart editor, inverse battles, Metronome-only battles
@@ -84,7 +102,7 @@ script::NativeScript::Register(kCandyGiver, CandyGiver);
 - **Generation VII, VIII and IX Pokémon** in the game
 - Alolan forms, **Legends: Z-A Mega Evolutions**, Gigantamax forms
 - Shiny rate, evolutions, Mega Evolution table
-- Species and move data editor
+- Species and move data (editors in Sango Studio)
 - Poké Marts that sell Pokémon
 - **Texture painting** on the Pokémon models, live in battle
 
@@ -134,7 +152,6 @@ script::NativeScript::Register(kCandyGiver, CandyGiver);
 - Its own **type chart**, with a **table editor** on the bottom screen
 - Icons with the style of the game (a tool draws them)
 - Add types without code in **Sango Studio** (Type page)
-- [Tutorial 14](docs/tutorials/14-add-a-type.md)
 
 </td>
 <td width="50%" valign="top">
@@ -156,7 +173,7 @@ script::NativeScript::Register(kCandyGiver, CandyGiver);
 - **Items that the player uses in the Bag**: a function of your product runs on the Pokémon (shiny, hidden ability, species...)
 - **Evolution stones** that make any Pokémon evolve, with the animation of the game
 - Examples with their own icons: Plasma Core, Dream Pillow, Shiny Switch, Ability Switch, Evolution Prism, Devolution Stone, Knife and Philosopher Stone
-- [Tutorial 15](docs/tutorials/15-add-an-item.md)
+- [Tutorial 8](docs/tutorials/08-add-an-item.md)
 
 </td>
 </tr>
@@ -202,6 +219,7 @@ See [Run the plugin](docs/getting-started/03-run-the-plugin.md).
 | **[Getting started](docs/README.md#getting-started)** | Install the tools, build, run, set up your editor. |
 | **[Concepts](docs/README.md#concepts)** | Architecture, hooks, game structures, battle engine, scripts, menu. |
 | **[Tutorials](docs/tutorials/README.md)** | Your ROM hack, menu pages, hooks, moves, abilities, animations, wild Pokémon, trainers, scripts, models, items. |
+| **[Sango Studio](https://github.com/David-Darras/sango-studio)** | The editor for all the data, without code. |
 | **[Glossary](docs/reference/glossary.md)** | The meaning of each term. |
 | **API reference** | Type `doxygen` in the project folder. |
 

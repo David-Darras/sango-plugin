@@ -3,6 +3,8 @@
 Each tutorial is a short procedure with code that you can copy.
 Do the tutorials in order the first time. Later, use them as a reference.
 
+**The data work needs no code.** [Sango Studio](https://github.com/David-Darras/sango-studio) edits the species, the moves, the abilities, the items, the types, the trainers, the wild Pokémon, the shops, the texts, the music and the models. These tutorials are only for what no page can set: your own product, menu pages, hooks, effects and scripts in C++.
+
 Before you start, build the plugin one time:
 [Getting started](../getting-started/01-install-the-tools.md).
 
@@ -14,16 +16,8 @@ Before you start, build the plugin one time:
 | 4 | [Add a move](04-add-a-move.md) | Make a new move with its data and its effect. |
 | 5 | [Add an ability](05-add-an-ability.md) | Make a new ability. |
 | 6 | [Make a move choreography](06-make-a-move-choreography.md) | Change a choreography or make a new one. |
-| 7 | [Change the wild Pokémon](07-change-wild-pokemon.md) | Choose the wild Pokémon of each map. |
-| 8 | [Change the trainer teams](08-change-trainer-teams.md) | Give new Pokémon to the trainers. |
-| 9 | [Write an overworld script](09-write-an-overworld-script.md) | Add a character that talks and gives items. |
-| 10 | [Replace models](10-replace-models.md) | Change the look of the player and of the Pokémon. |
-| 11 | [Change items and shops](11-change-items-and-shops.md) | Change the data of items and the stock of a Poké Mart. |
-| 12 | [Add a new Pokémon](12-add-a-new-pokemon.md) | Add a species with its name, data, learnset, evolutions and a carrier model (Alpha Sapphire). |
-| 13 | [Add your own music](13-add-your-own-music.md) | Play your own music files in the game. |
-| 14 | [Add a type](14-add-a-type.md) | Make a new type with its name, its icon and its type chart. |
-| 15 | [Add an item](15-add-an-item.md) | Make a new item (held item, or item that the player uses in the Bag) or change an item of the game. |
-| 16 | [Change a species](16-change-a-species.md) | Change the stats, the types, the TMs, the learnset and the evolutions of a species. |
+| 7 | [Write an overworld script](07-write-an-overworld-script.md) | Add a character that talks and gives items. |
+| 8 | [Add an item](08-add-an-item.md) | Make a new item (held item, or item that the player uses in the Bag) or change an item of the game. |
 
 ## Conventions of the tutorials
 

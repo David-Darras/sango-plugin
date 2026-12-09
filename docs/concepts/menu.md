@@ -1,5 +1,7 @@
 # The menu
 
+> In [Sango Studio](https://github.com/David-Darras/sango-studio), the page **Menu** hides entries of the in-game menu, turns the whole menu off, and writes the credits of your ROM.
+
 The plugin has its own menu on the top screen. This page explains how it works.
 
 ## Pages and entries

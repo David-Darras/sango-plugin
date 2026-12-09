@@ -1,5 +1,7 @@
 # The map editor
 
+> In [Sango Studio](https://github.com/David-Darras/sango-studio), the page **World** paints the tiles on a 3D map, moves the warps, the signs and the characters, and the page **Map Properties** sets the music, the weather and the rules of a map. Use the in-game editor of this page to try a change on the console.
+
 The map editor changes the **attributes of the tiles** of a world with the
 stylus. An attribute tells the game what a tile does: a wall, water, a tile
 where wild Pokémon appear, the type of the ground. The editor works with

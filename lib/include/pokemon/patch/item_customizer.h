@@ -19,7 +19,6 @@
  * @file item_customizer.h
  * @brief Lets a product change the data of the items.
  *
- * @see docs/tutorials/11-change-items-and-shops.md
  */
 
 #pragma once

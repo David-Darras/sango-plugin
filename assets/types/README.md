@@ -1,7 +1,6 @@
 # The icons of the new types
 
-The files of this folder are example icons for the tutorial
-[Add a type](../../docs/tutorials/14-add-a-type.md). The plugin and its overlay
+The files of this folder are example icons of new types. The plugin and its overlay
 have no new type: the user adds types with Sango Studio, or in the code of a
 product (`battle::GameExtension::AddType()`). Each icon is a PNG of 50 x 20
 pixels, and its file has the name of the type, with a capital (`Cosmic.png` for

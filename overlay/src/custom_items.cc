@@ -27,7 +27,7 @@
  * 2. one or more reaction functions and a ReactionTable,
  * 3. one battle::ItemExtension::AddItem() call.
  *
- * See docs/tutorials/15-add-an-item.md.
+ * See docs/tutorials/08-add-an-item.md.
  */
 
 #include "custom_battle.h"

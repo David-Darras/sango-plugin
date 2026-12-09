@@ -1,5 +1,7 @@
 # Tutorial 5: Add an ability
 
+> **No code needed.** In [Sango Studio](https://github.com/David-Darras/sango-studio), the page **Ability** makes a new ability and changes the abilities of the game with *When / If / Then* rules. See [Make the ability with Sango Studio](#make-the-ability-with-sango-studio-without-code). Write C++ only for an effect that the rules cannot do.
+
 In this tutorial, you add a new ability: **Quick Start**.
 When the Pokémon enters a battle, its Speed increases by one stage.
 

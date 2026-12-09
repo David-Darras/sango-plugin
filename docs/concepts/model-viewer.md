@@ -1,5 +1,7 @@
 # The 3D models of the screen
 
+> In [Sango Studio](https://github.com/David-Darras/sango-studio), the pages **Species** (tab Model), **Character** and **Player** show the models in 3D and export and import them as GLB. Use this page to understand the parts and the materials.
+
 Each character, Pokémon and object that the game draws in 3D is a model. A
 model has parts and materials.
 

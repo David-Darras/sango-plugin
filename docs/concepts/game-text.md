@@ -1,5 +1,7 @@
 # The texts of the game
 
+> In [Sango Studio](https://github.com/David-Darras/sango-studio), the page **Story Text** changes the texts of the story, and the tabs Text of the pages **Species**, **Move**, **Ability** and **Item** change the names and the descriptions, in every language. Use this page for the tags (colors, pauses, scale).
+
 All the texts of the game are in text files: the dialogues, the names of the
 moves and the items, the menus. The game reads a text with one function (the
 one that `sys::Message::GetString()` calls). `core::TextEditor` looks at the

@@ -33,7 +33,7 @@
  * }
  * @endcode
  *
- * @see docs/tutorials/15-add-an-item.md
+ * @see docs/tutorials/08-add-an-item.md
  */
 
 #pragma once
