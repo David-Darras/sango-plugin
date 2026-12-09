@@ -133,6 +133,9 @@ constexpr uptr kAccessorGetSpecies = GAME_ADDRESS(0x001532BC, 0x00153318);
 constexpr uptr kAccessorGetForm = GAME_ADDRESS(0x00153284, 0x001532E0);
 constexpr uptr kLoadMegaEvolutionTable = GAME_ADDRESS(0x00168108, 0x00168974);
 constexpr uptr kGetMegaEvolvedFormNo = GAME_ADDRESS(0, 0x004D09E8);
+/// Returns the first block of the data of a Pokémon (the data, 0). The
+/// byte at +21 has the gender in the bits 1 and 2 and the form in the 5 high bits.
+constexpr uptr kAccessorGetBlock = GAME_ADDRESS(0, 0x0016BC00);
 constexpr uptr kCoreDataGetSpecies = GAME_ADDRESS(0, 0x00153310);
 constexpr uptr kCoreDataGetItem = GAME_ADDRESS(0, 0x004D3094);
 /// Returns true when the Pokémon knows a move (the Pokémon, the move).

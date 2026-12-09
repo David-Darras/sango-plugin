@@ -144,11 +144,39 @@ public:
   /// `species/picture` (the same numbers are in module/pack/src/library.rs).
   static constexpr u32 kFirstPictureFile = 2100;
   static constexpr u32 kPictureShinyOffset = 1008;
+  /// The pictures of the forms that a pack adds: the first file is this number
+  /// plus the place of the form (its icon file minus `kFirstFormIconFile`).
+  static constexpr u32 kFirstFormPictureFile = 4000;
+  static constexpr u32 kFirstFormIconFile = 7000;
 
   /// Makes the Pokédex show the picture of a species of a pack: the function of
   /// the game that gives the file of a picture knows only the species of the
   /// game. A species without a picture file on the SD card shows no picture.
   static void InstallPictureHook();
+
+  /// The kinds that the last 16 bits of a form (`PackForm::mega`) have for a
+  /// form that belongs to a gender (the 3 high bits). A form with a gender never is a
+  /// Mega Evolution.
+  static constexpr u16 kGenderFemale = 5;
+  static constexpr u16 kGenderMale = 6;
+
+  /// Returns true when a pack has at least one form that belongs to a gender.
+  /// Without such a form, the hooks of the genders do nothing.
+  static bool HasGenderForms();
+  /// Returns the number of the form of a species for a gender (`female` true for
+  /// the females), or 0 when the packs have none.
+  static u32 GenderForm(u16 species, bool female);
+  /// Returns true when the form of the species belongs to a gender. `female`
+  /// gets true for the females, false for the males.
+  static bool FormGender(u16 species, u16 form, bool* female);
+
+  /// Makes the game give a form that belongs to a gender to the Pokémon of that
+  /// gender: the function of the game that gives the form of a Pokémon then
+  /// returns this form for a Pokémon of the gender whose stored form is the
+  /// normal form. The stats, the types and the abilities follow, with the
+  /// model, the icon and the picture of the gender. Nothing changes for a species
+  /// without such a form.
+  static void InstallGenderHook();
 
   /// Returns the number of forms.
   static u32 FormCount();

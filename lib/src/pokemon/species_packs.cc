@@ -63,14 +63,14 @@ u32 form_count = 0;
 bool is_tried = false;
 
 // The function of the game that gives the file of an icon: the species, the
-// form, the sex, the egg flag, the animation and the flip flag.
+// form, the gender, the egg flag, the animation and the flip flag.
 core::Hook<u32(u32, u32, u32, bool, u32, bool)> icon_file_hook;
 
 // The game knows the species up to 721 (and the eggs 722 and 723). For a
 // species of a pack the table of the icons gives the file, the file of the
 // form 0 when the form has none. Without a file the game gets the icon of the
 // species 0.
-u32 GetIconFileHook(u32 species, u32 form, u32 sex, bool egg, u32 animation,
+u32 GetIconFileHook(u32 species, u32 form, u32 gender, bool egg, u32 animation,
                     bool flip) {
   // An Egg with a design shows the icon of its design.
   if (egg) {
@@ -89,6 +89,13 @@ u32 GetIconFileHook(u32 species, u32 form, u32 sex, bool egg, u32 animation,
     const u32 file = SpeciesPacks::IconFile(static_cast<u16>(species),
                                             static_cast<u16>(form));
     if (file != 0xFFFFFFFF) return file;
+    // A form that belongs to a gender shows the icon of that gender of the normal form.
+    bool female = false;
+    if (SpeciesPacks::FormGender(static_cast<u16>(species),
+                              static_cast<u16>(form), &female)) {
+      form = 0;
+      gender = female ? 1 : 0;
+    }
   }
   if (species >= SpeciesPacks::kFirstSpecies && !egg) {
     u32 file = SpeciesPacks::IconFile(static_cast<u16>(species),
@@ -99,11 +106,11 @@ u32 GetIconFileHook(u32 species, u32 form, u32 sex, bool egg, u32 animation,
     if (file != 0xFFFFFFFF) return file;
     species = 0;
   }
-  return icon_file_hook(species, form, sex, egg, animation, flip);
+  return icon_file_hook(species, form, gender, egg, animation, flip);
 }
 
 // The function of the game that gives the file of a Pokédex picture. Its
-// parameter is a structure: the species (u16), the form (u8), the sex (u8) and
+// parameter is a structure: the species (u16), the form (u8), the gender (u8) and
 // the flag of the other colors (u8).
 core::Hook<u32(const u8*)> picture_file_hook;
 
@@ -114,6 +121,31 @@ core::Hook<u32(const u8*)> picture_file_hook;
 u32 GetPictureFileHook(const u8* param) {
   u16 species;
   std::memcpy(&species, param, sizeof(species));
+  // A form that belongs to a gender shows the picture of that gender of the normal
+  // form, unless the form has a picture of its own.
+  u8 own[16];
+  bool female = false;
+  if (param[2] != 0 && species < SpeciesPacks::kFirstSpecies &&
+      SpeciesPacks::FormGender(species, param[2], &female) &&
+      SpeciesPacks::IconFile(species, param[2]) == 0xFFFFFFFF) {
+    std::memcpy(own, param, sizeof(own));
+    own[2] = 0;
+    own[3] = female ? 1 : 0;
+    return picture_file_hook(own);
+  }
+  // A form that a pack adds has its picture in the files after the pictures
+  // of the species: its place is the one of its icon in the table.
+  if (param[2] != 0) {
+    SpeciesPacks::Load();
+    const u32 icon = SpeciesPacks::IconFile(species, param[2]);
+    if (icon != 0xFFFFFFFF && icon >= SpeciesPacks::kFirstFormIconFile) {
+      u32 file = SpeciesPacks::kFirstFormPictureFile +
+                 (icon - SpeciesPacks::kFirstFormIconFile);
+      if (param[4] != 0) file += SpeciesPacks::kPictureShinyOffset;
+      if (core::Archive::HasStudioFile(core::ArchiveId::kPokemonPicture, file))
+        return file;
+    }
+  }
   if (species < SpeciesPacks::kFirstSpecies) return picture_file_hook(param);
   SpeciesPacks::Load();
   if (SpeciesPacks::FindSpecies(species) == nullptr) return 0;
@@ -123,6 +155,39 @@ u32 GetPictureFileHook(const u8* param) {
   return core::Archive::HasStudioFile(core::ArchiveId::kPokemonPicture, file)
              ? file
              : 0;
+}
+
+// The function of the game that gives the form of the data of a Pokémon.
+core::Hook<u32(uptr)> accessor_get_form_hook;
+
+// The gender of the data of a Pokémon: 0 male, 1 female, 2 none. It reads the
+// block as the function of the game does.
+u32 DataGender(uptr data) {
+  core::GameFunction<void(uptr)>::Call(address::kDataAccessorDecrypt, data);
+  const u8* block = reinterpret_cast<const u8*>(
+      core::GameFunction<uptr(uptr, u32)>::Call(address::kAccessorGetBlock,
+                                                data, 0));
+  const u32 gender = block != nullptr ? (block[21] >> 1) & 3 : 2;
+  core::GameFunction<void(uptr)>::Call(address::kDataAccessorEncrypt, data);
+  return gender;
+}
+
+// A Pokémon whose stored form is the normal form gets the form of its gender when
+// its species has one. The form that is stored does not change.
+u32 GetFormHook(uptr data) {
+  const u32 form = accessor_get_form_hook(data);
+  if ((form & 0xFF) != 0 || !SpeciesPacks::HasGenderForms()) return form;
+  const u16 species = static_cast<u16>(
+      core::GameFunction<u32(uptr)>::Call(address::kAccessorGetSpecies, data));
+  if (species == 0 || species >= SpeciesPacks::kFirstSpecies) return form;
+  if (SpeciesPacks::GenderForm(species, true) == 0 &&
+      SpeciesPacks::GenderForm(species, false) == 0) {
+    return form;
+  }
+  const u32 gender = DataGender(data);
+  if (gender > 1) return form;
+  const u32 gender_form = SpeciesPacks::GenderForm(species, gender == 1);
+  return gender_form != 0 ? gender_form : form;
 }
 
 // One entry of the table of the icons: the species, the form and the file.
@@ -289,6 +354,43 @@ const PackSpecies& SpeciesPacks::GetSpecies(u32 index) {
 
 bool SpeciesPacks::IsEmpty(const PackSpecies& species) {
   return species.name[0] == 0;
+}
+
+bool SpeciesPacks::HasGenderForms() {
+  Load();
+  for (u32 i = 0; i < form_count; i++) {
+    if ((form_list[i].mega >> 13) >= kGenderFemale) return true;
+  }
+  return false;
+}
+
+u32 SpeciesPacks::GenderForm(u16 species, bool female) {
+  Load();
+  const u16 kind = female ? kGenderFemale : kGenderMale;
+  for (u32 i = 0; i < form_count; i++) {
+    if (form_list[i].species == species && (form_list[i].mega >> 13) == kind &&
+        form_list[i].form != 0) {
+      return form_list[i].form;
+    }
+  }
+  return 0;
+}
+
+bool SpeciesPacks::FormGender(u16 species, u16 form, bool* female) {
+  Load();
+  for (u32 i = 0; i < form_count; i++) {
+    if (form_list[i].species != species || form_list[i].form != form) continue;
+    const u16 kind = form_list[i].mega >> 13;
+    if (kind != kGenderFemale && kind != kGenderMale) return false;
+    *female = kind == kGenderFemale;
+    return true;
+  }
+  return false;
+}
+
+void SpeciesPacks::InstallGenderHook() {
+  if (address::kAccessorGetBlock == 0) return;
+  accessor_get_form_hook.Install(address::kAccessorGetForm, GetFormHook);
 }
 
 u32 SpeciesPacks::FormCount() {

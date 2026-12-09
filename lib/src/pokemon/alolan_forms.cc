@@ -173,7 +173,8 @@ bool AlolanForms::PatchMegaTable(SpeciesId species, MegaEvolutionData* table) {
     u32 route = 0;
     for (u32 i = 0; i < SpeciesPacks::FormCount(); i++) {
       const PackForm& entry = SpeciesPacks::GetForm(i);
-      if (entry.species != static_cast<u16>(species) || entry.mega == kNever) {
+      if (entry.species != static_cast<u16>(species) || entry.mega == kNever ||
+          (entry.mega >> 13) >= SpeciesPacks::kGenderFemale) {
         continue;
       }
       while (route < kMaxRoutes &&

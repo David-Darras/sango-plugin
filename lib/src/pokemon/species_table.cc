@@ -244,6 +244,15 @@ SpeciesId SpeciesTable::AddSpecies(const c16* name, SpeciesId data_from,
 void SpeciesTable::PatchModelRequest(PokeInfo* info) {
   if (info == nullptr) return;
   const u16 species = static_cast<u16>(info->species);
+  // A form that belongs to a gender shows the model of that gender of the normal
+  // form: the game picks the model of a gender from the gender.
+  bool female = false;
+  if (species < kFirstPackSpecies && info->form != FormId::kNormal &&
+      SpeciesPacks::FormGender(species, static_cast<u16>(info->form), &female)) {
+    info->form = FormId::kNormal;
+    info->gender = female ? Gender::kFemale : Gender::kMale;
+    return;
+  }
   const NewSpeciesEntry* added = FindNewSpecies(species);
   if (added != nullptr) {
     info->species = added->model;
@@ -632,6 +641,7 @@ void SpeciesTable::Initialize() {
   load_movepool_hook.Install(address::kLoadMovepool, LoadMovepoolHook);
   SpeciesPacks::InstallIconHook();
   SpeciesPacks::InstallPictureHook();
+  SpeciesPacks::InstallGenderHook();
   if (address::kPlayCry != 0 && address::kLoadCryFiles != 0) {
     play_cry_hook.Install(address::kPlayCry, PlayCryHook);
     load_cry_files_hook.Install(address::kLoadCryFiles, LoadCryFilesHook);
