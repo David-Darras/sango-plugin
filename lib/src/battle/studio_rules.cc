@@ -76,8 +76,14 @@ enum ConditionKind : u8 {
   kOwnerHoldsNoItem = 28,
   kOtherHpBelow = 29,
   kOwnerHasType = 30,
+  kOtherIsAlly = 31,
+  kOtherHasType = 32,
+  kOwnerIsSpecies = 33,
+  kSameGender = 34,
+  kOppositeGender = 35,
+  kNot = 36,
 };
-constexpr u8 kLastCondition = kOwnerHasType;
+constexpr u8 kLastCondition = kNot;
 
 enum ActionKind : u8 {
   kChangeStat = 1,
@@ -498,6 +504,38 @@ bool Test(const Condition& condition, Controller* controller, UID owner,
     return static_cast<u32>(pokemon->hp) * 100 <
            static_cast<u32>(pokemon->max_hp) *
                static_cast<u32>(condition.arg < 0 ? 0 : condition.arg);
+  }
+  case kOtherIsAlly: {
+    UID other{0};
+    return OtherPokemon(owner, &other) && other.value != owner.value &&
+           !AreFoes(other, owner);
+  }
+  case kOtherHasType: {
+    UID other{0};
+    if (!OtherPokemon(owner, &other)) return false;
+    const Pokemon* pokemon = controller->GetPokemon(other);
+    if (pokemon == nullptr) return false;
+    const s32 type = condition.arg;
+    return static_cast<s32>(pokemon->type_1) == type ||
+           static_cast<s32>(pokemon->type_2) == type ||
+           static_cast<s32>(pokemon->type_3) == type;
+  }
+  case kOwnerIsSpecies: {
+    const Pokemon* pokemon = controller->GetPokemon(owner);
+    return pokemon != nullptr && static_cast<s32>(pokemon->species) == condition.arg;
+  }
+  case kSameGender:
+  case kOppositeGender: {
+    UID other{0};
+    if (!OtherPokemon(owner, &other)) return false;
+    const Pokemon* first = controller->GetPokemon(owner);
+    const Pokemon* second = controller->GetPokemon(other);
+    if (first == nullptr || second == nullptr) return false;
+    // A Pokémon without gender never matches.
+    if (first->gender == Gender::kUnknown || second->gender == Gender::kUnknown) {
+      return false;
+    }
+    return (first->gender == second->gender) == (condition.kind == kSameGender);
   }
   default:
     return true;
@@ -927,15 +965,24 @@ void Execute(const Rule* rules, u32 rule_index, Controller* controller,
     if (first) local_state[kStateMoveType] = 0;
   }
   bool only_once = false;
+  bool is_negated = false;
   for (u32 i = 0; i < rule.condition_count; i++) {
     const Condition& condition = rule.conditions[i];
+    // "Not" turns the result of the next condition.
+    if (condition.kind == kNot) {
+      is_negated = true;
+      continue;
+    }
     if (condition.kind == kOnlyOnce) {
       only_once = true;
       // The listener keeps one bit for each rule in its first number.
       if ((local_state[kStateOnce] & (1 << rule_index)) != 0) return;
       continue;
     }
-    if (!Test(condition, controller, owner, local_state)) return;
+    bool is_true = Test(condition, controller, owner, local_state);
+    if (is_negated) is_true = !is_true;
+    is_negated = false;
+    if (!is_true) return;
   }
   if (only_once) local_state[kStateOnce] |= (1 << rule_index);
 
