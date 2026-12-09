@@ -19,12 +19,22 @@
 
 #include <3ds/svc.h>
 
+#include "battle/native/config.h"
+#include "battle/patch/type_chart.h"
 #include "overworld/native/encounter_data.h"
 #include "overworld/patch/wild_encounter.h"
 #include "pokemon/constant/ability.h"
 #include "pokemon/constant/species.h"
 #include "pokemon/constant/type.h"
+#include "pokemon/edit_pokemon.h"
+#include "pokemon/native/ability_slot.h"
+#include "pokemon/native/evolution_data.h"
+#include "pokemon/native/item_data.h"
 #include "pokemon/native/move_data.h"
+#include "pokemon/native/shop_data.h"
+#include "pokemon/native/technical_machine_table.h"
+#include "pokemon/patch/machine_moves.h"
+#include "savedata/native/pokemon_team.h"
 #include "pokemon/native/movepool.h"
 #include "pokemon/native/species_data.h"
 #include "ui/log.h"
@@ -90,6 +100,24 @@ constexpr u32 kSaltMoves = 0x1006;
 constexpr u32 kSaltLearnsets = 0x1007;
 constexpr u32 kSaltWild = 0x1008;
 constexpr u32 kSaltWeather = 0x1009;
+constexpr u32 kSaltMachines = 0x100A;
+constexpr u32 kSaltTrainers = 0x100B;
+constexpr u32 kSaltEvolutions = 0x100C;
+constexpr u32 kSaltShops = 0x100D;
+constexpr u32 kSaltChart = 0x100E;
+constexpr u32 kSaltTrainerMoves = 0x100F;
+constexpr u32 kSaltTrainerItems = 0x1010;
+
+/// The TMs and the HMs of Omega Ruby and Alpha Sapphire.
+constexpr u32 kTmCount = 100;
+constexpr u32 kMachineCount = 107;
+u16 machine_backup[kMachineCount];
+bool has_machine_backup = false;
+
+/// The type chart of the game, before the feature.
+constexpr u32 kChartTypes = 18;
+battle::TypeMultiplier chart_backup[kChartTypes][kChartTypes];
+bool has_chart_backup = false;
 
 /// What the table of the game had before the features.
 struct Backup {
@@ -202,6 +230,42 @@ bool IsLegendary(u32 species) {
          (species >= 716 && species <= 721);
 }
 
+
+/// Total of the six base stats of a species of the table.
+u32 StatTotal(const SpeciesData* table, u32 species) {
+  u32 total = 0;
+  for (u32 s = 0; s < 6; s++) total += (&table[species].base_hp)[s];
+  return total;
+}
+
+/// A move that a Pokémon can have: not the move without PP.
+MoveId PickMove(Rng& rng) {
+  const u32 count = static_cast<u32>(MoveId::kCount);
+  for (u32 guard = 0; guard < 100; guard++) {
+    const u32 move = 1 + rng.Below(count - 1);
+    if (!IsBadLearnedMove(move)) return static_cast<MoveId>(move);
+  }
+  return static_cast<MoveId>(1);
+}
+
+/// A species for the place of `old_species`: a Pokémon of a legend stays one,
+/// and with `similar` the total of the stats stays near.
+u32 PickSpecies(Rng& rng, u32 old_species, bool similar) {
+  const SpeciesData* table = SpeciesData::GetTable();
+  const u32 old_total = table != nullptr ? StatTotal(table, old_species) : 0;
+  u32 species = 1;
+  for (u32 guard = 0; guard < 300; guard++) {
+    species = 1 + rng.Below(kSpeciesLimit - 1);
+    if (IsLegendary(species) != IsLegendary(old_species)) continue;
+    if (similar && table != nullptr && old_total != 0 && guard < 250) {
+      const u32 total = StatTotal(table, species);
+      if (total * 100 < old_total * 80 || total * 100 > old_total * 120) continue;
+    }
+    break;
+  }
+  return species;
+}
+
 } // namespace
 
 void Randomizer::Initialize() {
@@ -236,6 +300,8 @@ u32 Randomizer::Signature() {
 
 void Randomizer::Update() {
   auto& self = GetInstance();
+  UpdateMachines();
+  UpdateTypeChart();
   // The data that the game keeps for the moves and the learnsets: it loads it
   // again after a change of the settings.
   const u32 move_signature =
@@ -381,6 +447,184 @@ void Randomizer::Update() {
     ui::Log::Print(u"Randomizer: species table changed");
   } else {
     ui::Log::Print(u"Randomizer: species table restored");
+  }
+}
+
+void Randomizer::UpdateMachines() {
+#ifdef GAME_ORAS
+  auto& self = GetInstance();
+  // The file of the Studio gives its moves first: they are the moves to change.
+  if (!pokemon::MachineMoves::IsLoaded()) return;
+  const u32 signature =
+      self.machines == Mode::kOff
+          ? 0
+          : Mix(Mix(static_cast<u32>(self.machines), self.machine_hms ? 1u : 0u),
+                SeedFor(self.machines, kSaltMachines));
+  if (signature == self.applied_machine_signature_) return;
+  self.applied_machine_signature_ = signature;
+  MoveId* table = pokemon::TechnicalMachineTable::GetTable();
+  if (!has_machine_backup) {
+    for (u32 i = 0; i < kMachineCount; i++) {
+      machine_backup[i] = static_cast<u16>(table[i]);
+    }
+    has_machine_backup = true;
+  }
+  for (u32 i = 0; i < kMachineCount; i++) {
+    table[i] = static_cast<MoveId>(machine_backup[i]);
+  }
+  if (self.machines == Mode::kOff) return;
+  Rng rng(SeedFor(self.machines, kSaltMachines));
+  const u32 last = self.machine_hms ? kMachineCount : kTmCount;
+  for (u32 i = 0; i < last; i++) {
+    for (u32 guard = 0; guard < 200; guard++) {
+      const MoveId move = PickMove(rng);
+      // A move is in one machine only.
+      bool is_known = false;
+      for (u32 k = 0; k < i; k++) {
+        if (table[k] == move) is_known = true;
+      }
+      if (is_known) continue;
+      table[i] = move;
+      break;
+    }
+  }
+#endif
+}
+
+void Randomizer::UpdateTypeChart() {
+  auto& self = GetInstance();
+  const u32 signature = self.type_chart == Mode::kOff
+                            ? 0
+                            : Mix(static_cast<u32>(self.type_chart),
+                                  SeedFor(self.type_chart, kSaltChart));
+  if (signature == self.applied_chart_signature_) return;
+  self.applied_chart_signature_ = signature;
+  if (!has_chart_backup) {
+    for (u32 a = 0; a < kChartTypes; a++) {
+      for (u32 d = 0; d < kChartTypes; d++) {
+        chart_backup[a][d] = battle::TypeChart::Get(static_cast<TypeId>(a),
+                                                    static_cast<TypeId>(d));
+      }
+    }
+    has_chart_backup = true;
+  }
+  Rng rng(SeedFor(self.type_chart, kSaltChart));
+  for (u32 a = 0; a < kChartTypes; a++) {
+    for (u32 d = 0; d < kChartTypes; d++) {
+      battle::TypeMultiplier value = chart_backup[a][d];
+      if (self.type_chart != Mode::kOff) {
+        // 6 percent of the cells have no effect, 22 percent are not very
+        // effective, 22 percent are super effective, the others are normal.
+        const u32 roll = rng.Below(100);
+        value = roll < 6    ? battle::TypeMultiplier::k0
+                : roll < 28 ? battle::TypeMultiplier::k05
+                : roll < 50 ? battle::TypeMultiplier::k2
+                            : battle::TypeMultiplier::k1;
+      }
+      battle::TypeChart::Set(static_cast<TypeId>(a), static_cast<TypeId>(d), value);
+    }
+  }
+}
+
+void Randomizer::PatchTrainerTeam(battle::Config& config, battle::TrainerId trainer) {
+  auto& self = GetInstance();
+  if (self.trainers == Mode::kOff) return;
+  savedata::PokemonTeam* opponents = config.pokemon_teams[1];
+  if (opponents == nullptr || opponents->count == 0) return;
+  pokemon::EditTeam edit(opponents->pokemons, opponents->count);
+  const u32 trainer_id = static_cast<u32>(trainer);
+  for (u32 i = 0; i < edit.Count(); i++) {
+    pokemon::CoreData& core = edit[i];
+    const u32 old_species = static_cast<u32>(core.species);
+    if (old_species == 0 || old_species >= kSpeciesLimit) continue;
+    const u32 key = Mix(trainer_id, i);
+    Rng rng(Mix(SeedFor(self.trainers, kSaltTrainers), key));
+    const u32 species = PickSpecies(rng, old_species, self.trainer_strength);
+    core.species = static_cast<SpeciesId>(species);
+    core.form = FormId::kNormal;
+    core.ResetNickname();
+    const pokemon::SpeciesData& data = pokemon::SpeciesData::GetInstance(core.species, core.form);
+    if (data.gender_ratio == 255) {
+      core.gender = Gender::kUnknown;
+    } else if (data.gender_ratio == 0) {
+      core.gender = Gender::kMale;
+    } else if (data.gender_ratio == 254) {
+      core.gender = Gender::kFemale;
+    } else if (core.gender == Gender::kUnknown) {
+      core.gender = Gender::kMale;
+    }
+    pokemon::AdjustAbilityToSpecies(core);
+    if (self.trainer_moves) {
+      Rng moves(Mix(SeedFor(self.trainers, kSaltTrainerMoves), key));
+      MoveId picked[4];
+      for (u32 m = 0; m < 4; m++) {
+        for (u32 guard = 0; guard < 50; guard++) {
+          picked[m] = PickMove(moves);
+          bool is_known = false;
+          for (u32 k = 0; k < m; k++) {
+            if (picked[k] == picked[m]) is_known = true;
+          }
+          if (!is_known) break;
+        }
+      }
+      core.SetMoves(picked[0], picked[1], picked[2], picked[3]);
+      for (u32 m = 0; m < 4; m++) {
+        core.pp[m] = pokemon::MoveData::GetInstance(picked[m]).base_pp;
+        core.pp_up_count[m] = 0;
+      }
+    }
+    if (self.trainer_items && core.item != ItemId::kNone) {
+      Rng items(Mix(SeedFor(self.trainers, kSaltTrainerItems), key));
+      for (u32 guard = 0; guard < 80; guard++) {
+        const ItemId item = static_cast<ItemId>(1 + items.Below(static_cast<u32>(ItemId::kCount) - 1));
+        pokemon::ItemData item_data(item);
+        if (item_data.hold_effect != 0 && !item_data.is_key_item) {
+          core.item = item;
+          break;
+        }
+      }
+    }
+  }
+}
+
+void Randomizer::PatchEvolutions(SpeciesId species, pokemon::EvolutionData& data) {
+  auto& self = GetInstance();
+  const u32 id = static_cast<u32>(species);
+  if (self.evolutions == Mode::kOff || id == 0 || id >= kSpeciesLimit) return;
+  for (u32 i = 0; i < 8; i++) {
+    if (data.data[i].method == pokemon::EvolutionMethod::kNone ||
+        static_cast<u32>(data.data[i].species) == 0) {
+      continue;
+    }
+    Rng rng(Mix(SeedFor(self.evolutions, kSaltEvolutions), id * 8 + i));
+    u32 next = id;
+    for (u32 guard = 0; guard < 50 && next == id; guard++) {
+      next = PickSpecies(rng, static_cast<u32>(data.data[i].species), false);
+    }
+    data.data[i].species = static_cast<SpeciesId>(next);
+  }
+}
+
+void Randomizer::PatchShop(pokemon::ShopData* data) {
+  auto& self = GetInstance();
+  if (self.shops == Mode::kOff || data == nullptr) return;
+  for (u32 i = 0; i < data->count && i < pokemon::ShopData::kMaxItems; i++) {
+    const u32 old_item = static_cast<u32>(data->items[i].id);
+    if (old_item == 0) continue;
+    Rng rng(Mix(SeedFor(self.shops, kSaltShops), Mix(old_item, i)));
+    for (u32 guard = 0; guard < 80; guard++) {
+      const ItemId item = static_cast<ItemId>(1 + rng.Below(static_cast<u32>(ItemId::kCount) - 1));
+      pokemon::ItemData item_data(item);
+      // An item with a price, and that is not a key item.
+      if (item_data.price == 0 || item_data.is_key_item) continue;
+      bool is_known = false;
+      for (u32 k = 0; k < i; k++) {
+        if (data->items[k].id == item) is_known = true;
+      }
+      if (is_known) continue;
+      data->items[i].id = item;
+      break;
+    }
   }
 }
 

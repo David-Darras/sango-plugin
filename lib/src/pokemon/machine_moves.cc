@@ -54,11 +54,18 @@ void SetTutorMove(s32 index, u16 move) {
 }
 } // namespace
 
+namespace {
+bool is_loaded = false;
+} // namespace
+
+bool MachineMoves::IsLoaded() { return is_loaded; }
+
 void MachineMoves::Update() {
 #ifdef GAME_ORAS
   static bool is_done = false;
   if (is_done) return;
   is_done = true;
+  is_loaded = true;
   core::LineReader reader;
   if (!reader.Open(u"sdmc:/sango-studio/machine/moves.csv")) return;
   MoveId* table = TechnicalMachineTable::GetTable();

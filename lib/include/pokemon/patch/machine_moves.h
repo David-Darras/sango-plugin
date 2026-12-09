@@ -36,5 +36,7 @@ struct MachineMoves {
   /// Reads the file one time, at the first call. plugin::DrawFrame() calls it
   /// for each frame.
   static void Update();
+  /// True when Update() has read the file (so the table is final).
+  static bool IsLoaded();
 };
 } // namespace pokemon

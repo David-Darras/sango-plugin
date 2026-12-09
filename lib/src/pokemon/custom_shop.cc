@@ -36,6 +36,7 @@
 #include "ui/native/app_layout_manager.h"
 #include "core/address.h"
 #include "pokemon/address.h"
+#include "randomizer/randomizer.h"
 
 namespace pokemon {
 
@@ -242,7 +243,10 @@ void CustomShop::LoadShopItemsHook(ShopData* data, ShopType type, u32 id,
     list = shop.item_lists_.Find(
         [](const ItemList& entry) { return entry.shop_id == kAnyShop; });
   }
-  if (list == nullptr || list->items == nullptr) return;
+  if (list == nullptr || list->items == nullptr) {
+    if (type == ShopType::kNormal) randomizer::Randomizer::PatchShop(data);
+    return;
+  }
 
   const u32 count =
       list->count < ShopData::kMaxItems ? list->count : ShopData::kMaxItems;
@@ -251,6 +255,7 @@ void CustomShop::LoadShopItemsHook(ShopData* data, ShopType type, u32 id,
     data->items[i].price = list->items[i].price;
   }
   data->count = count;
+  if (type == ShopType::kNormal) randomizer::Randomizer::PatchShop(data);
 }
 
 namespace {

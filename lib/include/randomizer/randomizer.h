@@ -20,6 +20,8 @@
 #include "common.h"
 #include "overworld/constant/weather.h"
 #include "pokemon/constant/move.h"
+#include "pokemon/constant/species.h"
+#include "battle/constant/trainer.h"
 
 namespace overworld {
 struct EncounterData;
@@ -27,8 +29,14 @@ struct EncounterData;
 
 namespace pokemon {
 struct MoveData;
+struct EvolutionData;
+struct ShopData;
 class Movepool;
 } // namespace pokemon
+
+namespace battle {
+struct Config;
+} // namespace battle
 
 namespace randomizer {
 
@@ -76,6 +84,17 @@ public:
   /// Changes the wild Pokémon of the map that the game has just loaded.
   static void PatchEncounters(u32 map, overworld::EncounterData* data);
 
+  /// Changes the Pokémon of the team of the trainer that the game has just made.
+  static void PatchTrainerTeam(battle::Config& config, battle::TrainerId trainer);
+
+  /// Changes the species that a Pokémon evolves into (the table that the game
+  /// has just loaded).
+  static void PatchEvolutions(SpeciesId species, pokemon::EvolutionData& data);
+
+  /// Changes the items of a shop that the game has just loaded. Call it for a
+  /// shop of items, not for a shop of Pokémon.
+  static void PatchShop(pokemon::ShopData* data);
+
   /// Returns the weather that the zone has: the same weather when the feature
   /// is off, or when the zone has no weather (a building).
   static overworld::Weather PatchWeather(u32 zone, overworld::Weather weather);
@@ -96,11 +115,24 @@ public:
   WildStyle wild_style = WildStyle::kEverySlot;
   bool wild_legendaries = false;    ///< Legendary Pokémon can be a wild Pokémon.
   Mode weather = Mode::kOff;        ///< The weather of a zone (Omega Ruby and Alpha Sapphire).
+  Mode machines = Mode::kOff;       ///< The moves of the TMs (Omega Ruby and Alpha Sapphire).
+  bool machine_hms = false;         ///< With machines: the HMs too. The story can need them.
+  Mode trainers = Mode::kOff;       ///< The species of the Pokémon of the trainers.
+  bool trainer_strength = true;     ///< With trainers: a species with a similar total of stats.
+  bool trainer_moves = false;       ///< With trainers: new moves for each Pokémon.
+  bool trainer_items = false;       ///< With trainers: new held items.
+  Mode evolutions = Mode::kOff;     ///< The species that a Pokémon evolves into.
+  Mode shops = Mode::kOff;          ///< The items of the Poké Marts.
+  Mode type_chart = Mode::kOff;     ///< The effectiveness of each type against each type.
   u32 seed = 1;                     ///< The seed of the fixed values.
 
 private:
   /// The value that identifies the settings of the species table.
   static u32 Signature();
+  /// The moves of the TMs and the HMs.
+  static void UpdateMachines();
+  /// The type chart.
+  static void UpdateTypeChart();
   /// A number for a feature: from the seed, or from the start of the game.
   static u32 SeedFor(Mode mode, u32 salt);
   /// A new number each time it is called.
@@ -114,6 +146,8 @@ private:
   uptr applied_table_ = 0;
   bool has_backup_ = false;
   bool is_applied_ = false;
+  u32 applied_machine_signature_ = 0;
+  u32 applied_chart_signature_ = 0;
 };
 
 } // namespace randomizer

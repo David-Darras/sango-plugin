@@ -35,6 +35,7 @@
 #include "battle/native/config.h"
 #include "savedata/native/pokemon_team.h"
 #include "battle/address.h"
+#include "randomizer/randomizer.h"
 #include "ui/page/pages.h"
 
 namespace battle {
@@ -79,6 +80,8 @@ void Setup::SetupTrainerHook(Config* config, void* game_manager,
   // The teams of TrainerTeams replace the teams of the game, then the
   // functions of the product change the battle.
   if (feat.apply_trainer_teams) TrainerTeams::Apply(*config, trainer_id);
+  // The randomizer changes the Pokémon of the game and of the teams.
+  randomizer::Randomizer::PatchTrainerTeam(*config, trainer_id);
   // What Sango Studio adds to the team: the nature, the EVs, the start of the battle...
   const u16 modes = StudioTrainers::Apply(*config, trainer_id);
   feat.on_trainer_battle.Emit(*config, trainer_id);
