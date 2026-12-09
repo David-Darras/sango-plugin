@@ -317,12 +317,14 @@ void LoadTypeChartPage(MainApplication& app, void* args) {
   u32 type_count = 0;
   ui::GetTypeNames(&type_count);
   const u32 last_type = type_count - 1;
-  app.AddSection("Table")
-     .Add("Open The Table", [](void*) { TypeChartApplication::Open(); })
+  app.AddSection("Table");
+#ifdef SANGO_INGAME_EDITORS
+  app.Add("Open The Table", [](void*) { TypeChartApplication::Open(); })
      .WithDescription("The whole type chart on the bottom screen: a row for "
                       "each attacking type and a column for each defending "
-                      "type. Touch a cell to change it: x0, x1/2, x1, x2.")
-     .AddSection("One Cell")
+                      "type. Touch a cell to change it: x0, x1/2, x1, x2.");
+#endif
+  app.AddSection("One Cell")
      .OnChange(ApplyTypeChart)
      .AddType("Attacking Type", edit.attacking)
      .WithBounds(0, last_type)

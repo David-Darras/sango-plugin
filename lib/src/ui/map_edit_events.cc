@@ -23,6 +23,8 @@
  * The declarations are in ui/map_edit_application.h.
  */
 
+#ifdef SANGO_INGAME_EDITORS
+
 #include "ui/map_edit_application.h"
 
 #include "core/utils.h"
@@ -649,3 +651,5 @@ void MapEditApplication::DrawEventsTop() {
 }
 
 } // namespace ui
+
+#endif // SANGO_INGAME_EDITORS

@@ -295,6 +295,7 @@ void LoadMaterialPage(MainApplication& app, void* args) {
                (unsigned long)target.width, (unsigned long)target.height);
       H3dModel* model = selected_model;
       const u32 material_index = selected_material;
+#ifdef SANGO_INGAME_EDITORS
       app.Add(texture_labels[unit],
               [model, material_index, unit](void*) {
                 const c8* open_error = nullptr;
@@ -305,6 +306,12 @@ void LoadMaterialPage(MainApplication& app, void* args) {
               })
          .WithDescription("Draws on this texture with the stylus. The model "
                           "changes at once.");
+#else
+      (void)model;
+      (void)material_index;
+      app.Add(texture_labels[unit])
+         .WithDescription("The painting tool is not in this build.");
+#endif
     } else {
       snprintf(texture_labels[unit], kLabelLength, "Unit %lu  (cannot be painted)",
                (unsigned long)unit);

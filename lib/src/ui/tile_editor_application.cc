@@ -22,6 +22,8 @@
  * The declarations are in ui/tile_editor_application.h.
  */
 
+#ifdef SANGO_INGAME_EDITORS
+
 #include "ui/tile_editor_application.h"
 #include "overworld/patch/tile_editor.h"
 
@@ -339,3 +341,5 @@ void TileEditorApplication::DrawTop(sys::Graphics& graphics) {
                      muted);
 }
 } // namespace ui
+
+#endif // SANGO_INGAME_EDITORS

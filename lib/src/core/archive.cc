@@ -23,6 +23,7 @@
  */
 
 #include "core/patch/archive.h"
+#include <cstdlib>
 #include <cstring>
 #include "battle/patch/move_choreography.h"
 #include "battle/patch/trainer_class.h"
@@ -136,6 +137,10 @@ struct OverrideSet {
   u32 capacity;
   u32 count;
   bool loaded;
+  /// The places of `entries` that the plugin took from the heap. A set that is
+  /// read from an index file starts with no list: the list takes the room that
+  /// the file needs, once, and only when the file exists.
+  u32 allocated;
 };
 
 // The offsets of the real archives are less than 0x40000000. A fake offset has
@@ -252,13 +257,6 @@ static constexpr bool IsSmallToken(u32 token) {
 }
 static constexpr u32 kTokenMask = 0xF0000000;
 static constexpr u32 kFileIdMask = ~kTokenMask;
-static OverrideEntry pokemon_entries[6144];
-static OverrideEntry overworld_entries[1024];
-static OverrideEntry land_entries[1024];
-static OverrideEntry area_entries[512];
-static OverrideEntry matrix_entries[512];
-static OverrideEntry zone_entries[1024];
-static OverrideEntry trainer_model_entries[256];
 static OverrideEntry trainer_sequence_entries[64];
 static OverrideEntry trainer_layout_entries[8];
 static OverrideEntry background_entries[128];
@@ -277,47 +275,30 @@ static const c16 kStudioPokedexPath[] =
 static OverrideEntry studio_pokedex_entries[1];
 // The icons of the species that Sango Studio changed: the index file lists them.
 static constexpr u32 kMaxSpeciesIcons = 1280;
-static OverrideEntry species_icon_entries[kMaxSpeciesIcons];
-static OverrideEntry picture_entries[kMaxPictures];
 // The changed files of the other small archives of Sango Studio.
 static constexpr u32 kMaxStudioFiles = 512;
-static OverrideEntry level_up_entries[kMaxStudioFiles];
-static OverrideEntry egg_move_entries[kMaxStudioFiles];
-static OverrideEntry evolution_entries[kMaxStudioFiles];
 static constexpr u32 kMaxMegaEvolutionFiles = 128;
 static OverrideEntry mega_evolution_entries[kMaxMegaEvolutionFiles];
 static constexpr u32 kMaxGrowthFiles = 16;
 static OverrideEntry growth_entries[kMaxGrowthFiles];
 static constexpr u32 kMaxTrainerFiles = 1024;
-static OverrideEntry trainer_data_entries[kMaxTrainerFiles];
-static OverrideEntry trainer_class_entries[kMaxTrainerFiles];
-static OverrideEntry trainer_team_entries[kMaxTrainerFiles];
-static OverrideEntry trainer_picture_entries[kMaxTrainerFiles];
-static OverrideEntry studio_trainer_model_entries[256];
-static OverrideEntry studio_choreography_entries[1024];
-static OverrideEntry studio_effect_entries[2048];
 static OverrideEntry studio_field_script_entries[128];
 static OverrideEntry studio_battle_ai_entries[32];
 static OverrideEntry studio_amie_script_entries[8];
 static OverrideEntry studio_dex_nav_entries[4];
 // The cries of the game that changed, and one cry for each species of a pack.
 static constexpr u32 kMaxVoiceFiles = 640;
-static OverrideEntry voice_entries[kMaxVoiceFiles];
 static OverrideEntry font_entries[16];
 static constexpr u32 kMaxStudioItemIcons = 1024;
-static OverrideEntry studio_item_icon_entries[kMaxStudioItemIcons];
 static constexpr u32 kMaxPlayerIcons = 320;
-static OverrideEntry player_icon_entries[kMaxPlayerIcons];
 static OverrideEntry soaring_model_entries[4];
 static OverrideEntry intro_entries[2];
 static OverrideEntry title_data_entries[16];
 static OverrideEntry title_sequence_entries[kMaxCutsceneSequences];
 static constexpr u32 kMaxTextFiles = 128;
-static OverrideEntry text_entries[8][kMaxTextFiles];
 // The texts of the story (the archives 79 to 86): a game has 636 files in each
 // language, and a translation can change them all.
 static constexpr u32 kMaxStoryFiles = 640;
-static OverrideEntry story_entries[8][kMaxStoryFiles];
 // The changed files of the archives with layouts (see tools/gen_layout_sets.py):
 // the sets of these archives share this list of entries.
 static OverrideEntry studio_background_entries[160];
@@ -327,31 +308,31 @@ static OverrideEntry studio_weather_entries[16];
 static OverrideEntry layout_entries[kLayoutPoolSize];
 static OverrideSet override_sets[] = {
     {ArchiveId::kPokemonModel, u"sdmc:/sango-studio/species/model/index.bin",
-     u"sdmc:/sango-studio/species/model/%d.pc", kPokemonToken, false, pokemon_entries,
+     u"sdmc:/sango-studio/species/model/%d.pc", kPokemonToken, false, nullptr,
      6144, 0, false},
     {ArchiveId::kOverworldModel, u"sdmc:/sango-studio/overworld/model/index.bin",
-     u"sdmc:/sango-studio/overworld/model/%d.bin", kOverworldToken, true, overworld_entries,
+     u"sdmc:/sango-studio/overworld/model/%d.bin", kOverworldToken, true, nullptr,
      1024, 0, false},
     {ArchiveId::kMapLandData, u"sdmc:/sango-studio/overworld/land/index.bin",
-     u"sdmc:/sango-studio/overworld/land/%d.bin", kLandToken, true, land_entries, 1024, 0,
+     u"sdmc:/sango-studio/overworld/land/%d.bin", kLandToken, true, nullptr, 1024, 0,
      false},
     {ArchiveId::kOverworldArea, u"sdmc:/sango-studio/overworld/area/index.bin",
-     u"sdmc:/sango-studio/overworld/area/%d.bin", kAreaToken, true, area_entries, 512, 0,
+     u"sdmc:/sango-studio/overworld/area/%d.bin", kAreaToken, true, nullptr, 512, 0,
      false},
     {ArchiveId::kMapMatrix, u"sdmc:/sango-studio/overworld/matrix/index.bin",
-     u"sdmc:/sango-studio/overworld/matrix/%d.bin", kMatrixToken, true, matrix_entries, 512, 0,
+     u"sdmc:/sango-studio/overworld/matrix/%d.bin", kMatrixToken, true, nullptr, 512, 0,
      false},
     // The packs of the zones (the events: characters, warps, signs, triggers)
     // that the Overworld page of Sango Studio writes.
     {ArchiveId::kZoneData, u"sdmc:/sango-studio/overworld/zone/index.bin",
-     u"sdmc:/sango-studio/overworld/zone/%d.bin", kZoneToken, true, zone_entries, 1024, 0,
+     u"sdmc:/sango-studio/overworld/zone/%d.bin", kZoneToken, true, nullptr, 1024, 0,
      false},
     // The models of the trainers of X and Y: the files after the last file of
     // the archive (see battle::TrainerModelExtension). The pack of X and Y of
     // Sango Studio writes them.
     {ArchiveId::kTrainerModel, u"sdmc:/sango-studio/trainer/xy_model/index.bin",
      u"sdmc:/sango-studio/trainer/xy_model/%d.bin", kTrainerModelToken, true,
-     trainer_model_entries, 256, 0, false},
+     nullptr, 256, 0, false},
     // The introductions and the background of the trainers of X and Y: new
     // files of the archive of the battle animations and of the layouts of the
     // intros. The game gets them with the replacements of the extension.
@@ -382,20 +363,20 @@ static OverrideSet override_sets[] = {
     // number of files, then (file id, size) for each one, sorted by file id.
     {ArchiveId::kPokemonIcon, u"sdmc:/sango-studio/species/icon/index.bin",
      u"sdmc:/sango-studio/species/icon/%d.bin", kIconToken, true,
-     species_icon_entries, kMaxSpeciesIcons, 0, false},
+     nullptr, kMaxSpeciesIcons, 0, false},
     {ArchiveId::kPokemonPicture, u"sdmc:/sango-studio/species/picture/index.bin",
      u"sdmc:/sango-studio/species/picture/%d.bin", kPictureToken, true,
-     picture_entries, kMaxPictures, 0, false},
+     nullptr, kMaxPictures, 0, false},
     // The moves, the evolutions and the experience tables.
     {ArchiveId::kLevelUpMove, u"sdmc:/sango-studio/species/level_up_moves/index.bin",
      u"sdmc:/sango-studio/species/level_up_moves/%d.bin", kLevelUpToken, true,
-     level_up_entries, kMaxStudioFiles, 0, false},
+     nullptr, kMaxStudioFiles, 0, false},
     {ArchiveId::kEggMove, u"sdmc:/sango-studio/species/egg_moves/index.bin",
      u"sdmc:/sango-studio/species/egg_moves/%d.bin", kEggMoveToken, true,
-     egg_move_entries, kMaxStudioFiles, 0, false},
+     nullptr, kMaxStudioFiles, 0, false},
     {ArchiveId::kEvolutionTable, u"sdmc:/sango-studio/species/evolution/index.bin",
      u"sdmc:/sango-studio/species/evolution/%d.bin", kEvolutionToken, true,
-     evolution_entries, kMaxStudioFiles, 0, false},
+     nullptr, kMaxStudioFiles, 0, false},
     {ArchiveId::kMegaEvolutionTable,
      u"sdmc:/sango-studio/species/mega_evolution/index.bin",
      u"sdmc:/sango-studio/species/mega_evolution/%d.bin", kMegaEvolutionToken,
@@ -406,35 +387,35 @@ static OverrideSet override_sets[] = {
     // The trainers: their data, their classes and their teams.
     {ArchiveId::kTrainerData, u"sdmc:/sango-studio/trainer/data/index.bin",
      u"sdmc:/sango-studio/trainer/data/%d.bin", kTrainerDataToken, true,
-     trainer_data_entries, kMaxTrainerFiles, 0, false},
+     nullptr, kMaxTrainerFiles, 0, false},
     {ArchiveId::kTrainerTypeData, u"sdmc:/sango-studio/trainer/class/index.bin",
      u"sdmc:/sango-studio/trainer/class/%d.bin", kTrainerClassToken, true,
-     trainer_class_entries, kMaxTrainerFiles, 0, false},
+     nullptr, kMaxTrainerFiles, 0, false},
     {ArchiveId::kTrainerPokemonData, u"sdmc:/sango-studio/trainer/pokemon/index.bin",
      u"sdmc:/sango-studio/trainer/pokemon/%d.bin", kTrainerTeamToken, true,
-     trainer_team_entries, kMaxTrainerFiles, 0, false},
+     nullptr, kMaxTrainerFiles, 0, false},
     // The pictures of the trainers: the files have the bytes of the files of
     // the archive (compressed).
     {ArchiveId::kTrainerTexture, u"sdmc:/sango-studio/trainer/picture/index.bin",
      u"sdmc:/sango-studio/trainer/picture/%d.bin", kTrainerPictureToken, true,
-     trainer_picture_entries, kMaxTrainerFiles, 0, false},
+     nullptr, kMaxTrainerFiles, 0, false},
     // The battle models of the trainers: the files have the bytes of the files
     // of the archive (compressed). This set comes after the one of the models of
     // X and Y: a file that Sango Studio replaces is found first.
     {ArchiveId::kTrainerModel, u"sdmc:/sango-studio/trainer/model/index.bin",
      u"sdmc:/sango-studio/trainer/model/%d.bin", kStudioTrainerModelToken, true,
-     studio_trainer_model_entries, 256, 0, false},
+     nullptr, 256, 0, false},
     // The choreographies of the moves: the files have the bytes of the files of the
     // archive (compressed).
     {ArchiveId::kBattleMoveChoreography,
      u"sdmc:/sango-studio/choreography/index.bin",
      u"sdmc:/sango-studio/choreography/%d.bin", kStudioChoreographyToken,
-     true, studio_choreography_entries, 1024, 0, false},
+     true, nullptr, 1024, 0, false},
     // The particle effects: the files have the bytes of the files of the
     // archive (compressed).
     {ArchiveId::kMoveEffectParticle, u"sdmc:/sango-studio/effect/index.bin",
      u"sdmc:/sango-studio/effect/%d.bin", kStudioEffectToken, true,
-     studio_effect_entries, 2048, 0, false},
+     nullptr, 2048, 0, false},
     // The scripts: the files have the bytes of the files of the archive
     // (compressed).
     {ArchiveId::kOverworldScript, u"sdmc:/sango-studio/script/field/index.bin",
@@ -454,7 +435,7 @@ static OverrideSet override_sets[] = {
     // The cries: the files of the wave archives that the user replaced.
     {ArchiveId::kPokemonVoice, u"sdmc:/sango-studio/species/cry/index.bin",
      u"sdmc:/sango-studio/species/cry/%d.bin", kVoiceToken, true,
-     voice_entries, kMaxVoiceFiles, 0, false},
+     nullptr, kMaxVoiceFiles, 0, false},
     // The fonts: the files have the bytes of the font files of the archive.
     {ArchiveId::kFont, u"sdmc:/sango-studio/font/index.bin",
      u"sdmc:/sango-studio/font/%d.bin", kFontToken, true,
@@ -465,12 +446,12 @@ static OverrideSet override_sets[] = {
     // the icons of the new items keep their own files.
     {ArchiveId::kItemIcon, u"sdmc:/sango-studio/item/icon/index.bin",
      u"sdmc:/sango-studio/item/icon/%d.bin", kStudioItemIconToken, true,
-     studio_item_icon_entries, kMaxStudioItemIcons, 0, false},
+     nullptr, kMaxStudioItemIcons, 0, false},
     // The PSS icons: the files have the bytes of the files of the archive (CLIM
     // images with a palette, compressed with LZ11).
     {ArchiveId::kPlayerIcon, u"sdmc:/sango-studio/player/icon/index.bin",
      u"sdmc:/sango-studio/player/icon/%d.bin", kPlayerIconToken, true,
-     player_icon_entries, kMaxPlayerIcons, 0, false},
+     nullptr, kMaxPlayerIcons, 0, false},
     // The packs of the player in the Soar sequence (compressed).
     {ArchiveId::kSoaringCharacter,
      u"sdmc:/sango-studio/player/soaring_model/index.bin",
@@ -491,54 +472,54 @@ static OverrideSet override_sets[] = {
     // The texts of the game, one archive for each language.
     {ArchiveId::kGameTextJapanese, u"sdmc:/sango-studio/game_text/ja/index.bin",
      u"sdmc:/sango-studio/game_text/ja/%d.bin", kTextTokenFirst, true,
-     text_entries[0], kMaxTextFiles, 0, false},
+     nullptr, kMaxTextFiles, 0, false},
     {ArchiveId::kGameTextKanji, u"sdmc:/sango-studio/game_text/ja_kanji/index.bin",
      u"sdmc:/sango-studio/game_text/ja_kanji/%d.bin", kTextTokenFirst + 0x01000000,
-     true, text_entries[1], kMaxTextFiles, 0, false},
+     true, nullptr, kMaxTextFiles, 0, false},
     {ArchiveId::kGameTextEnglish, u"sdmc:/sango-studio/game_text/en/index.bin",
      u"sdmc:/sango-studio/game_text/en/%d.bin", kTextTokenFirst + 0x02000000,
-     true, text_entries[2], kMaxTextFiles, 0, false},
+     true, nullptr, kMaxTextFiles, 0, false},
     {ArchiveId::kGameTextFrench, u"sdmc:/sango-studio/game_text/fr/index.bin",
      u"sdmc:/sango-studio/game_text/fr/%d.bin", kTextTokenFirst + 0x03000000,
-     true, text_entries[3], kMaxTextFiles, 0, false},
+     true, nullptr, kMaxTextFiles, 0, false},
     {ArchiveId::kGameTextItalian, u"sdmc:/sango-studio/game_text/it/index.bin",
      u"sdmc:/sango-studio/game_text/it/%d.bin", kTextTokenFirst + 0x04000000,
-     true, text_entries[4], kMaxTextFiles, 0, false},
+     true, nullptr, kMaxTextFiles, 0, false},
     {ArchiveId::kGameTextGerman, u"sdmc:/sango-studio/game_text/de/index.bin",
      u"sdmc:/sango-studio/game_text/de/%d.bin", kTextTokenFirst + 0x05000000,
-     true, text_entries[5], kMaxTextFiles, 0, false},
+     true, nullptr, kMaxTextFiles, 0, false},
     {ArchiveId::kGameTextSpanish, u"sdmc:/sango-studio/game_text/es/index.bin",
      u"sdmc:/sango-studio/game_text/es/%d.bin", kTextTokenFirst + 0x06000000,
-     true, text_entries[6], kMaxTextFiles, 0, false},
+     true, nullptr, kMaxTextFiles, 0, false},
     {ArchiveId::kGameTextKorean, u"sdmc:/sango-studio/game_text/ko/index.bin",
      u"sdmc:/sango-studio/game_text/ko/%d.bin", kTextTokenFirst + 0x07000000,
-     true, text_entries[7], kMaxTextFiles, 0, false},
+     true, nullptr, kMaxTextFiles, 0, false},
     // The texts of the story, one archive for each language. The token can be the
     // one of the other texts: a set is found by its archive.
     {ArchiveId::kScriptMessageJapanese, u"sdmc:/sango-studio/story_text/ja/index.bin",
      u"sdmc:/sango-studio/story_text/ja/%d.bin", kTextTokenFirst,
-     true, story_entries[0], kMaxStoryFiles, 0, false},
+     true, nullptr, kMaxStoryFiles, 0, false},
     {ArchiveId::kScriptMessageJapaneseKanji, u"sdmc:/sango-studio/story_text/ja_kanji/index.bin",
      u"sdmc:/sango-studio/story_text/ja_kanji/%d.bin", kTextTokenFirst + 0x01000000,
-     true, story_entries[1], kMaxStoryFiles, 0, false},
+     true, nullptr, kMaxStoryFiles, 0, false},
     {ArchiveId::kScriptMessageEnglish, u"sdmc:/sango-studio/story_text/en/index.bin",
      u"sdmc:/sango-studio/story_text/en/%d.bin", kTextTokenFirst + 0x02000000,
-     true, story_entries[2], kMaxStoryFiles, 0, false},
+     true, nullptr, kMaxStoryFiles, 0, false},
     {ArchiveId::kScriptMessageFrench, u"sdmc:/sango-studio/story_text/fr/index.bin",
      u"sdmc:/sango-studio/story_text/fr/%d.bin", kTextTokenFirst + 0x03000000,
-     true, story_entries[3], kMaxStoryFiles, 0, false},
+     true, nullptr, kMaxStoryFiles, 0, false},
     {ArchiveId::kScriptMessageItalian, u"sdmc:/sango-studio/story_text/it/index.bin",
      u"sdmc:/sango-studio/story_text/it/%d.bin", kTextTokenFirst + 0x04000000,
-     true, story_entries[4], kMaxStoryFiles, 0, false},
+     true, nullptr, kMaxStoryFiles, 0, false},
     {ArchiveId::kScriptMessageGerman, u"sdmc:/sango-studio/story_text/de/index.bin",
      u"sdmc:/sango-studio/story_text/de/%d.bin", kTextTokenFirst + 0x05000000,
-     true, story_entries[5], kMaxStoryFiles, 0, false},
+     true, nullptr, kMaxStoryFiles, 0, false},
     {ArchiveId::kScriptMessageSpanish, u"sdmc:/sango-studio/story_text/es/index.bin",
      u"sdmc:/sango-studio/story_text/es/%d.bin", kTextTokenFirst + 0x06000000,
-     true, story_entries[6], kMaxStoryFiles, 0, false},
+     true, nullptr, kMaxStoryFiles, 0, false},
     {ArchiveId::kScriptMessageKorean, u"sdmc:/sango-studio/story_text/ko/index.bin",
      u"sdmc:/sango-studio/story_text/ko/%d.bin", kTextTokenFirst + 0x07000000,
-     true, story_entries[7], kMaxStoryFiles, 0, false},
+     true, nullptr, kMaxStoryFiles, 0, false},
     // The pieces of the battle backgrounds (the ground, the plate...): the files
     // have the bytes of the files of the archive. This set comes after the one of
     // the pieces of X and Y: a piece that Sango Studio replaces is found first.
@@ -628,6 +609,20 @@ static void LoadOverrideIndex(OverrideSet& set) {
   u32 count = 0;
   if (file.Read(&count, 4) != 4) count = 0;
   if (count > set.capacity) count = set.capacity;
+  // A list in a static array (allocated is 0) keeps its place.
+  if (set.entries == nullptr || (set.allocated != 0 && set.allocated < count)) {
+    // The old list is not read any more: the lock is held.
+    std::free(set.entries);
+    set.allocated = 0;
+    set.entries = count != 0 ? static_cast<OverrideEntry*>(
+                                   std::malloc(count * sizeof(OverrideEntry)))
+                             : nullptr;
+    if (set.entries == nullptr && count != 0) {
+      file.Close();
+      return;
+    }
+    set.allocated = count;
+  }
   const s32 read = file.Read(set.entries, count * sizeof(OverrideEntry));
   file.Close();
   // A list that the computer writes at this moment can be shorter than it says.

@@ -22,6 +22,8 @@
  * The declarations are in ui/paint_application.h.
  */
 
+#ifdef SANGO_INGAME_EDITORS
+
 #include "ui/paint_application.h"
 #include "core/data_folder.h"
 
@@ -845,3 +847,5 @@ void PaintApplication::DrawBottom(sys::Graphics& graphics) {
 }
 
 } // namespace ui
+
+#endif // SANGO_INGAME_EDITORS

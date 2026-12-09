@@ -88,6 +88,7 @@ void ApplyLiveReload(void*) {
   script::DataScripts::GetInstance().is_live = is_live;
 }
 
+#ifdef SANGO_INGAME_EDITORS
 void OpenEditor(void*) {
   if (!core::ProcessManager::IsOverworldActive()) {
     MainApplication::GetInstance().ShowToast("Go to the overworld first.");
@@ -95,6 +96,7 @@ void OpenEditor(void*) {
   }
   MapEditApplication::Open();
 }
+#endif
 } // namespace
 
 void LoadMapEditorPage(MainApplication& app, void* args) {
@@ -111,11 +113,13 @@ void LoadMapEditorPage(MainApplication& app, void* args) {
            MapEditor::IsDirty() ? "  (not saved)" : "");
 
   app.AddSection("Tiles");
+#ifdef SANGO_INGAME_EDITORS
   app.Add("Open The Map Editor", OpenEditor)
      .WithDescription("Shows the map on the bottom screen. Touch it to change "
                       "the attributes of the tiles: walls, water, wild "
                       "Pokemon, the type of the ground. Use the World "
                       "Overlay to see the result on the top screen.");
+#endif
   app.Add(world_note);
   app.Add(run_note)
      .WithDescription("A run is a row of tiles with the same attribute. The "

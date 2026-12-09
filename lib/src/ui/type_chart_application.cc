@@ -22,6 +22,8 @@
  * The declarations are in ui/type_chart_application.h.
  */
 
+#ifdef SANGO_INGAME_EDITORS
+
 #include "ui/type_chart_application.h"
 
 #include "battle/constant/type_multiplier.h"
@@ -359,3 +361,5 @@ void TypeChartApplication::DrawTop(sys::Graphics& graphics) {
                           muted);
 }
 } // namespace ui
+
+#endif // SANGO_INGAME_EDITORS

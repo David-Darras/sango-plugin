@@ -23,6 +23,7 @@
 
 #include "pokemon/patch/species_packs.h"
 
+#include <cstdlib>
 #include <cstring>
 
 #include "core/hook.h"
@@ -38,8 +39,24 @@ constexpr u32 kHeaderSize = 16;
 constexpr u32 kSignature = 0x54505353; // 'SSPT'
 constexpr u32 kVersion = 2;
 
-PackSpecies species_list[SpeciesPacks::kMaxSpecies];
-PackForm form_list[SpeciesPacks::kMaxForms];
+// The lists take their room on the heap when a table file is read: without
+// Sango Studio files they use no memory.
+PackSpecies* species_list = nullptr;
+PackForm* form_list = nullptr;
+PackSpecies empty_species = {};
+PackForm empty_form = {};
+
+bool EnsureLists() {
+  if (species_list == nullptr) {
+    species_list = static_cast<PackSpecies*>(
+        std::calloc(SpeciesPacks::kMaxSpecies, sizeof(PackSpecies)));
+  }
+  if (form_list == nullptr) {
+    form_list = static_cast<PackForm*>(
+        std::calloc(SpeciesPacks::kMaxForms, sizeof(PackForm)));
+  }
+  return species_list != nullptr && form_list != nullptr;
+}
 u32 species_count = 0;
 u32 form_count = 0;
 bool is_tried = false;
@@ -144,6 +161,7 @@ void SpeciesPacks::Load() {
     core::Problems::Add(u"species/table.bin: too many species or forms");
     return;
   }
+  if (!EnsureLists()) return;
   const u32 species_bytes = species * sizeof(PackSpecies);
   const u32 form_bytes = forms * sizeof(PackForm);
   if (species_bytes != 0 &&
@@ -183,6 +201,7 @@ bool SpeciesPacks::Reload() {
       forms > kMaxForms) {
     return false;
   }
+  if (!EnsureLists()) return false;
   for (u32 i = 0; i < species; i++) {
     static PackSpecies next;
     if (file.Read(&next, sizeof(next)) != static_cast<s32>(sizeof(next))) {
@@ -236,6 +255,7 @@ const PackSpecies* SpeciesPacks::FindSpecies(u16 species) {
 }
 
 const PackSpecies& SpeciesPacks::GetSpecies(u32 index) {
+  if (species_list == nullptr || species_count == 0) return empty_species;
   return species_list[index < species_count ? index : 0];
 }
 
@@ -248,6 +268,7 @@ u32 SpeciesPacks::FormCount() {
 }
 
 const PackForm& SpeciesPacks::GetForm(u32 index) {
+  if (form_list == nullptr || form_count == 0) return empty_form;
   return form_list[index < form_count ? index : 0];
 }
 

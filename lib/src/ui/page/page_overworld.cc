@@ -270,9 +270,11 @@ void LoadWorldLayoutPage(MainApplication& app, void* args) {
           overworld::MapCharacter::GetInstance().is_logging_enabled)
      .Add("Apply Grafts (Reload Map)", RefreshMap);
 
-  app.AddSection("Tile Editor")
-     .Add("Tile Editor", [](void*) { TileEditorApplication::Open(); })
-     .Add("Tile Edits Enabled", overworld::TileEditor::GetInstance().is_enabled)
+  app.AddSection("Tile Editor");
+#ifdef SANGO_INGAME_EDITORS
+  app.Add("Tile Editor", [](void*) { TileEditorApplication::Open(); });
+#endif
+  app.Add("Tile Edits Enabled", overworld::TileEditor::GetInstance().is_enabled)
      .Add("Save Tile Edits", [](void*) { overworld::TileEditor::Save(); })
      .Add("Clear Tile Edits",
           [](void*) { overworld::TileEditor::ClearEdits(); })
