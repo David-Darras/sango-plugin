@@ -37,6 +37,7 @@
 #include "pokemon/native/ability_slot.h"
 #include "pokemon/native/core_data.h"
 #include "pokemon/native/item_data.h"
+#include "pokemon/native/move_data.h"
 #include "pokemon/native/species_data.h"
 #include "pokemon/native/utils.h"
 #include "system/constant/language.h"
@@ -64,6 +65,10 @@ enum BagKind : u8 {
   kNextAbility = 3,
   kSetLevel = 4,
   kAddEv = 5,
+  kAddLevels = 6,
+  kSetNature = 7,
+  kSetIv = 8,
+  kRestorePp = 9,
 };
 
 struct BagAction {
@@ -319,6 +324,41 @@ const c16* UseSlot(const Entry& entry, pokemon::CoreData& pokemon) {
       *ev = static_cast<u8>(*ev + add);
       break;
     }
+    case kAddLevels: {
+      if (action.a <= 0) break;
+      const u8 level = pokemon::Utils::GetLevelFromExperience(
+          pokemon.species, pokemon.form, pokemon.experience);
+      u32 next = level + static_cast<u32>(action.a);
+      if (next > 100) next = 100;
+      if (next > level) pokemon.SetLevel(static_cast<u8>(next));
+      break;
+    }
+    case kSetNature:
+      if (action.a >= 0 && action.a <= 24) {
+        pokemon.nature = static_cast<Nature>(action.a);
+      }
+      break;
+    case kSetIv: {
+      const u32 value = action.b < 0 ? 0 : (action.b > 31 ? 31 : action.b);
+      switch (action.a) {
+      case 0: pokemon.iv_hp = value; break;
+      case 1: pokemon.iv_attack = value; break;
+      case 2: pokemon.iv_defense = value; break;
+      case 3: pokemon.iv_speed = value; break;
+      case 4: pokemon.iv_special_attack = value; break;
+      case 5: pokemon.iv_special_defense = value; break;
+      default: break;
+      }
+      break;
+    }
+    case kRestorePp:
+      for (u32 m = 0; m < 4; m++) {
+        if (pokemon.moves[m] == MoveId::kNone) continue;
+        // Full PP with the PP Ups that the Pokémon has.
+        const u32 base = pokemon::MoveData::GetInstance(pokemon.moves[m]).base_pp;
+        pokemon.pp[m] = static_cast<u8>(base + base * pokemon.pp_up_count[m] / 5);
+      }
+      break;
     default:
       break;
     }
