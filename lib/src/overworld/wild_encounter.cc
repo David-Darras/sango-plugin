@@ -165,12 +165,26 @@ u16* WildEncounter::GetDexNavTable(EncounterData* data, s32 data_size,
   auto& feat = GetInstance();
   feat.on_encounter_table.Emit(data);
   randomizer::Randomizer::PatchEncounters(static_cast<u32>(MapManager::GetInstance().GetMap()), data);
+  // The grass of the map, for the 3D grass that starts battles.
+  feat.grass_map_ = MapManager::GetInstance().GetMap();
+  for (u32 i = 0; i < 12; i++) feat.grass_slots_[i] = data->on_walk[i];
 
   return get_dex_nav_table_hook(data, data_size, count, heap, p4, p5);
 }
 
 // The chance of an encounter at each step. The game compares a random number
 // from 0 to 99 with it: 0 never meets a Pokémon, 100 or more always does.
+u32 WildEncounter::GetGrassTable(MapId map_id, PokeInfoOnAction* out, u32 capacity) {
+  auto& feat = GetInstance();
+  if (feat.grass_map_ != map_id) return 0;
+  u32 count = 0;
+  for (u32 i = 0; i < 12 && count < capacity; i++) {
+    if (static_cast<u32>(feat.grass_slots_[i].species) == 0) continue;
+    out[count++] = feat.grass_slots_[i];
+  }
+  return count;
+}
+
 u32 WildEncounter::GetEncounterChanceHook(void* work, const void* pattern) {
   switch (GetInstance().mode) {
     case Mode::kNever:

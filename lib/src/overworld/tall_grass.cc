@@ -25,12 +25,16 @@
 #include "overworld/patch/tall_grass.h"
 
 #include <cmath>
+#include <cstring>
 
 #include "core/data_folder.h"
 #include "core/hook.h"
 #include "core/utils.h"
 #include "core/native/process_manager.h"
 #include "overworld/native/map_manager.h"
+#include "overworld/native/static_encounter.h"
+#include "overworld/patch/static_randomizer.h"
+#include "overworld/patch/wild_encounter.h"
 #include "overworld/native/model_manager.h"
 #include "overworld/native/world_layout.h"
 #include "overworld/patch/placed_decorations.h"
@@ -652,6 +656,88 @@ void TallGrass::DiscardAll() {
   DiscardXy();
 }
 
+bool TallGrass::IsGrassAt(s32 tile_x, s32 tile_z) {
+  const auto& ctx = GetInstance();
+  const Patch* patch = FindPatch(tile_x, tile_z);
+  if (patch != nullptr && patch->is_used) return true;
+  if (FindXyPatch(tile_x, tile_z) != nullptr) return true;
+  return FindPlaced(tile_x, tile_z) >= 0 && ctx.placed_count_ > 0;
+}
+
+void TallGrass::UpdateBattles() {
+#ifdef GAME_ORAS
+  auto& ctx = GetInstance();
+  if (ctx.is_battle_starting_) return;
+  auto& player = ModelManager::GetInstance().GetPlayer();
+  const s32 player_x = static_cast<s32>(player.map_pos.coords.x);
+  const s32 player_z = static_cast<s32>(player.map_pos.coords.z);
+  if (!IsGrassAt(player_x, player_z)) {
+    ctx.step_tile_x_ = -1;
+    ctx.step_tile_z_ = -1;
+    ctx.step_countdown_ = 0;
+    return;
+  }
+  if (player_x != ctx.step_tile_x_ || player_z != ctx.step_tile_z_) {
+    // A new tile of grass: a chance of a battle, a few frames later.
+    ctx.step_tile_x_ = player_x;
+    ctx.step_tile_z_ = player_z;
+    ctx.step_countdown_ = 0;
+    if (core::Utils::GetRandomValue(100) < ctx.battle_chance) {
+      ctx.step_countdown_ = 8;
+    }
+  } else if (ctx.step_countdown_ > 0 && --ctx.step_countdown_ == 0) {
+    StartBattle();
+  }
+#endif
+}
+
+void TallGrass::StartBattle() {
+#ifdef GAME_ORAS
+  auto& ctx = GetInstance();
+  if (!address::kCallStaticEncounter) return;
+  // The Pokémon of the grass of this zone. A zone without wild Pokémon in the
+  // grass has no battle.
+  PokeInfoOnAction places[12];
+  const u32 count = WildEncounter::GetGrassTable(
+      MapManager::GetInstance().GetMap(), places, 12);
+  if (count == 0) return;
+  const PokeInfoOnAction& place = places[core::Utils::GetRandomValue(count)];
+  u32 low = place.min_level;
+  u32 high = place.max_level < low ? low : place.max_level;
+  const u32 level = low + core::Utils::GetRandomValue(high - low + 1);
+
+  constexpr StaticEncounterId kLent = StaticEncounterId::kWurmple;
+  StaticEncounter& row = StaticEncounter::GetInstance(kLent);
+  if (!ctx.has_saved_encounter_) {
+    static_assert(sizeof(StaticEncounter) <= sizeof(ctx.saved_encounter_),
+                  "The saved row must fit");
+    std::memcpy(ctx.saved_encounter_, &row, sizeof(StaticEncounter));
+    ctx.has_saved_encounter_ = true;
+  }
+  row.species = place.species;
+  row.form = place.form;
+  row.level = static_cast<u8>(level);
+  row.is_shiny = ShinyRoll::kRandom;
+  row.gender = GenderRoll::kRandom;
+  row.ability = AbilitySlot::kRandom;
+  row.kind = StaticEncounterKind::kNormal;
+  row.background = battle::BackgroundId::kGrass;
+  row.ground = battle::GroundId::kGrass;
+  row.animation = static_cast<battle::EncounterAnimationId>(0);
+
+  // The species is already a Pokémon of the grass: the randomizer of the
+  // static encounters must not change it.
+  auto& randomizer = StaticRandomizer::GetInstance();
+  const bool was_randomizing = randomizer.randomize_species;
+  randomizer.randomize_species = false;
+  core::GameFunction<s32(core::GameManager*, StaticEncounterId, u32, s32)>::Call(
+      address::kCallStaticEncounter, &core::GameManager::GetInstance(), kLent,
+      0, -1);
+  randomizer.randomize_species = was_randomizing;
+  RemoveModelsBeforeBattle();
+#endif
+}
+
 void TallGrass::RemoveModelsBeforeBattle() {
   auto& ctx = GetInstance();
   if (ctx.resources_[kGreen] == nullptr && ctx.xy_pack_ == nullptr) return;
@@ -673,6 +759,14 @@ void TallGrass::Update() {
                 ctx.frame_ - ctx.battle_start_frame_ > kBattleTimeoutFrames)) {
       ctx.is_battle_starting_ = false;
       ctx.is_battle_seen_ = false;
+#ifdef GAME_ORAS
+      // The battle gives the row of the static encounters back.
+      if (ctx.has_saved_encounter_) {
+        std::memcpy(&StaticEncounter::GetInstance(StaticEncounterId::kWurmple),
+                    ctx.saved_encounter_, sizeof(StaticEncounter));
+        ctx.has_saved_encounter_ = false;
+      }
+#endif
     }
   }
 
@@ -712,6 +806,7 @@ void TallGrass::Update() {
   }
   if (ctx.frame_ - ctx.map_load_frame_ < kShowDelayFrames) return;
   if (ctx.xy_pack_ != nullptr) UpdateSway();
+  if (ctx.starts_battles) UpdateBattles();
   if (ctx.frame_ % kRefreshFrames != 0) return;
   if (has_placed || ctx.xy_pack_ != nullptr) RefreshPlaced();
   if (!ctx.is_enabled) {

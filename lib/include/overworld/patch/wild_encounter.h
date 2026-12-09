@@ -29,6 +29,7 @@
 #include "overworld/constant/encounter_method.h"
 #include "overworld/constant/map.h"
 #include "overworld/patch/encounter_slot.h"
+#include "overworld/native/poke_info_on_action.h"
 #include "overworld/native/wild_pokemon.h"
 
 namespace overworld {
@@ -126,6 +127,11 @@ struct WildEncounter {
   /// the table.
   static void ApplyTables(MapId map_id, EncounterData* data);
 
+  /// Copies the tall grass table of the map that the game loaded last. Gives
+  /// the number of places that have a species, or 0 when `map_id` is not the
+  /// map of the last table (or the map has no wild Pokémon in the grass).
+  static u32 GetGrassTable(MapId map_id, PokeInfoOnAction* out, u32 capacity);
+
 private:
   static u16* GetDexNavTable(EncounterData* data, s32 data_size,
                               u32* count, void* heap,
@@ -133,6 +139,8 @@ private:
   static u32 GetEncounterChanceHook(void* work, const void* pattern);
   static bool GetEncounterPokemonHook(u32 p0, u32 p1);
 
+  MapId grass_map_ = static_cast<MapId>(0xFFFF);
+  PokeInfoOnAction grass_slots_[12] = {};
   EncounterTable tables_[kMaxTables] = {};
   u32 table_count_ = 0;
 };

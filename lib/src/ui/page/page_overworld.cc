@@ -370,7 +370,14 @@ void LoadTallGrassPage(MainApplication& app, void* args) {
      .Add("Radius (tiles)", grass.radius)
      .WithBounds(1, overworld::TallGrass::kMaxRadius)
      .Add("Density (%)", grass.density)
-     .WithBounds(1, 100);
+     .WithBounds(1, 100)
+     .Add("Wild Battles", grass.starts_battles)
+     .WithDescription("A step in the grass can start a wild battle with a "
+                      "Pokemon of the grass of the zone. A zone without wild "
+                      "Pokemon in the grass has no battle.")
+     .Add("Chance (%)", grass.battle_chance)
+     .WithBounds(1, 100)
+     .WithDescription("The chance of a battle at each new tile of grass.");
 #ifdef GAME_ORAS
   static const c8* kXyGrassNames[] = {"XY Grass 1", "XY Grass 2", "XY Grass 3",
                                       "XY Grass 4", "XY Grass 5"};

@@ -64,6 +64,10 @@ public:
   u32 mix = kMixAll;
   u32 radius = 5; ///< The distance in tiles around the player.
   u32 density = 60; ///< The percent of the walkable tiles that get grass.
+  /// A step in the grass can start a wild battle with a Pokémon of the grass
+  /// of the zone (only in a zone that has wild Pokémon in the grass).
+  bool starts_battles = false;
+  u32 battle_chance = 10; ///< The chance of a battle at each new tile, in percent.
 
   /// The kind of grass of X and Y that the menu places (0 to 4).
   u32 placed_kind = 0;
@@ -145,6 +149,10 @@ private:
   static void DropXy();
   static void DiscardXy();
   static void Refresh();
+  /// Starts a wild battle after a step in the grass.
+  static void UpdateBattles();
+  static bool IsGrassAt(s32 tile_x, s32 tile_z);
+  static void StartBattle();
   static Kind PickKind(u32 hash);
   static Patch* FindPatch(s32 tile_x, s32 tile_z);
   static Patch* TakeFreePatch(Kind kind, u32* builds_left);
@@ -170,5 +178,11 @@ private:
   bool is_battle_starting_ = false;
   bool is_battle_seen_ = false;
   u32 battle_start_frame_ = 0;
+  s32 step_tile_x_ = -1;
+  s32 step_tile_z_ = -1;
+  u32 step_countdown_ = 0;
+  /// The row of the static encounters that the battle lends, and its old content.
+  bool has_saved_encounter_ = false;
+  alignas(4) u8 saved_encounter_[32] = {};
 };
 } // namespace overworld
