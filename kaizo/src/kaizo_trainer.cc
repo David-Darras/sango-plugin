@@ -140,7 +140,7 @@ static const TrainerSpec kRoute102YoungsterAllenSpec(
 static const TrainerSpec kRoute102LassTianaSpec(
     3, Format::kRotation, BackgroundId::kAbandonedShip,
     GroundId::kAbandonedShip, PlatformId::kShip,
-    EncounterAnimationId::kHoopa, Weather::kNone,
+    EncounterAnimationId::kHiddenLake, Weather::kNone,
     {
         {SpeciesId::kRaikou, ItemId::kChoiceSpecs, AbilityId::kPressure, Nature::kTimid,
          false, 0, 0, 0, 252, 4, 252, MoveId::kVoltSwitch, MoveId::kThunderbolt,

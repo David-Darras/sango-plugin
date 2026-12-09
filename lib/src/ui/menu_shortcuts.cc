@@ -36,6 +36,7 @@
 #include "system/native/graphics.h"
 #include "system/native/sound.h"
 #include "ui/main_application.h"
+#include "ui/rom_info.h"
 
 namespace ui {
 namespace {
@@ -269,9 +270,82 @@ void MainApplication::Remove(Shortcut* list, u8& count, u32 index) {
   count--;
 }
 
+// The entries that the maker of the ROM hides.
+
+void MainApplication::GetOpenPagePath(c8* path, u32 size) const {
+  path[0] = '\0';
+  for (u32 i = 1; i < contexts_count_; i++) {
+    const c8* title = contexts_[i].title;
+    if (title == nullptr) return;
+    if (i > 1) Append(path, size, kSeparator);
+    Append(path, size, title);
+  }
+}
+
+void MainApplication::HideRomEntries(const c8* page_path) {
+  if (!RomInfo::HasHidden() || is_search_page_) return;
+  c8 path[RomInfo::kPathLength];
+  c8 prefix[RomInfo::kPathLength];
+  Copy(prefix, sizeof(prefix), page_path);
+  if (prefix[0] != '\0') Append(prefix, sizeof(prefix), kSeparator);
+
+  // First pass: take away the hidden entries.
+  const c8* section = "";
+  u32 i = 0;
+  while (i < entries_count_) {
+    const c8* name = entries_[i].GetName();
+    if (!entries_[i].IsSelectable()) {
+      if (name != nullptr && name[0] != '\0') section = name;
+      i++;
+      continue;
+    }
+    bool is_hidden = false;
+    if (name != nullptr) {
+      // The way with the section, and the way without it.
+      Copy(path, sizeof(path), prefix);
+      Append(path, sizeof(path), name);
+      is_hidden = RomInfo::IsHidden(path);
+      if (!is_hidden && section[0] != '\0') {
+        Copy(path, sizeof(path), prefix);
+        Append(path, sizeof(path), "[");
+        Append(path, sizeof(path), section);
+        Append(path, sizeof(path), "] ");
+        Append(path, sizeof(path), name);
+        is_hidden = RomInfo::IsHidden(path);
+      }
+    }
+    if (!is_hidden) {
+      i++;
+      continue;
+    }
+    for (u32 j = i; j + 1 < entries_count_; j++) entries_[j] = entries_[j + 1];
+    entries_count_--;
+    if (first_pin_ != 0xFF && i < first_pin_) first_pin_--;
+  }
+
+  // Second pass: a section with no entry left goes away too.
+  i = 0;
+  while (i < entries_count_) {
+    if (entries_[i].IsSelectable()) {
+      i++;
+      continue;
+    }
+    u32 next = i + 1;
+    while (next < entries_count_ && entries_[next].IsSelectable()) next++;
+    if (next > i + 1) {
+      i = next;
+      continue;
+    }
+    for (u32 j = i; j + 1 < entries_count_; j++) entries_[j] = entries_[j + 1];
+    entries_count_--;
+    if (first_pin_ != 0xFF && i < first_pin_) first_pin_--;
+  }
+}
+
 // The pages without the screen.
 
-bool MainApplication::LoadScratch(menu_callback_t load, void* args) {
+bool MainApplication::LoadScratch(menu_callback_t load, void* args,
+                                  const c8* page_path) {
   // Keep the state of the page that the menu shows (or builds now).
   PageItem* const saved_entries = entries_;
   const u32 saved_count = entries_count_;
@@ -288,6 +362,7 @@ bool MainApplication::LoadScratch(menu_callback_t load, void* args) {
   index_failed_ = 0;
   on_change_ = nullptr;
   load(*this, args);
+  HideRomEntries(page_path);
   scratch_count_ = entries_count_;
   scratch_on_change_ = on_change_;
   const bool is_loaded = !index_failed_;
@@ -311,7 +386,7 @@ bool MainApplication::Resolve(const c8* path, Frame* frames, u32& depth,
   frames[0].args = contexts_[0].args;
   frames[0].title = nullptr;
   if (frames[0].load == nullptr || path[0] == '\0') return false;
-  if (!LoadScratch(frames[0].load, frames[0].args)) return false;
+  if (!LoadScratch(frames[0].load, frames[0].args, "")) return false;
 
   // Open the pages of the way, one after the other.
   const c8* part = path;
@@ -333,7 +408,12 @@ bool MainApplication::Resolve(const c8* path, Frame* frames, u32& depth,
     frames[depth].load = (menu_callback_t)page.GetAddress();
     frames[depth].args = page.GetArgs();
     frames[depth].title = page.GetName();
-    if (!LoadScratch(frames[depth].load, frames[depth].args)) return false;
+    c8 page_path[RomInfo::kPathLength];
+    Copy(page_path, sizeof(page_path), path);
+    page_path[length < sizeof(page_path) ? length : sizeof(page_path) - 1] = '\0';
+    if (!LoadScratch(frames[depth].load, frames[depth].args, page_path)) {
+      return false;
+    }
     part = end + kSeparatorLength;
   }
 
@@ -454,7 +534,7 @@ void MainApplication::RunSearch() {
   frames[0].load = contexts_[0].load_menu;
   frames[0].args = contexts_[0].args;
   frames[0].title = nullptr;
-  if (!LoadScratch(frames[0].load, frames[0].args)) return;
+  if (!LoadScratch(frames[0].load, frames[0].args, "")) return;
 
   u32 depth = 0;
   while (true) {
@@ -513,7 +593,13 @@ void MainApplication::RunSearch() {
       }
       if (is_visited || visited_count >= SIZE(visited)) continue;
       visited[visited_count++] = child;
-      if (!LoadScratch(child.load, child.args)) continue;
+      c8 child_path[RomInfo::kPathLength] = "";
+      for (u32 d = 1; d <= depth; d++) {
+        Append(child_path, sizeof(child_path), frames[d].title);
+        Append(child_path, sizeof(child_path), kSeparator);
+      }
+      Append(child_path, sizeof(child_path), child.name);
+      if (!LoadScratch(child.load, child.args, child_path)) continue;
       depth++;
       frames[depth].load = child.load;
       frames[depth].args = child.args;

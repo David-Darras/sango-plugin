@@ -35,6 +35,7 @@
 #include "core/data_folder.h"
 #include "system/native/file.h"
 #include "ui/main_application.h"
+#include "ui/rom_info.h"
 
 namespace ui {
 namespace {
@@ -99,6 +100,9 @@ u8 ReadKey(const core::Ini& ini, const c8* key, u8 fallback) {
 
 void MainApplication::LoadSettings() {
   are_settings_loaded_ = 1;
+  // The file of the maker of the ROM: the entries that the player does not
+  // see. The first page is built again after this call.
+  RomInfo::Load();
   core::Ini& ini = GetIni();
   if (ini.Load(kSettingsPath)) {
     Theme& theme = theme_;

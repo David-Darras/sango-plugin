@@ -29,6 +29,7 @@
 #include "core/utils.h"
 #include "system/native/graphics.h"
 #include "ui/logo.h"
+#include "ui/rom_info.h"
 #include "ui/theme.h"
 
 namespace ui {
@@ -69,24 +70,45 @@ void Splash::DrawTop() {
   Color text = theme.unselected_text_color;
   text.a *= fade;
 
-  // The name in Japanese, small, above the name of the plugin: Sango (ORAS)
-  // or Kujira (XY).
-#ifdef GAME_XY
-  static const c16 kJapaneseName[] = {0x300E, 0x304F, 0x3058, 0x3089, 0x300F, 0};
-#else
-  static const c16 kJapaneseName[] = {0x300E, 0x3055, 0x3093, 0x3054, 0x300F, 0};
-#endif
-  DrawCentered(76, 0.5f, kJapaneseName, text);
-
   c16 line[96];
-  core::Utils::Format(line, u"%s Plugin", PLUGIN_NAME);
-  DrawCentered(95, 1.1f, line, title);
-  core::Utils::Format(line, u"Version %s", PLUGIN_VERSION);
-  DrawCentered(135, 0.6f, line, text);
-  core::Utils::Format(line, u"Build %s  %s", __DATE__, __TIME__);
-  DrawCentered(157, 0.5f, line, text);
-  core::Utils::Format(line, u"by %s", PLUGIN_CREATOR);
-  DrawCentered(178, 0.6f, line, title);
+  if (RomInfo::HasName()) {
+    // The ROM has its own credits. The plugin is a small line at the bottom.
+    core::Utils::Format(line, u"%s", RomInfo::GetName());
+    DrawCentered(88, 1.1f, line, title);
+    if (RomInfo::GetVersion()[0] != '\0') {
+      core::Utils::Format(line, u"Version %s", RomInfo::GetVersion());
+      DrawCentered(124, 0.6f, line, text);
+    }
+    s32 y = 146;
+    if (RomInfo::GetAuthor()[0] != '\0') {
+      core::Utils::Format(line, u"by %s", RomInfo::GetAuthor());
+      DrawCentered(y, 0.6f, line, title);
+      y += 18;
+    }
+    for (u32 i = 0; i < RomInfo::GetCreditCount(); i++) {
+      core::Utils::Format(line, u"%s", RomInfo::GetCredit(i));
+      DrawCentered(y, 0.5f, line, text);
+      y += 15;
+    }
+  } else {
+    // The name in Japanese, small, above the name of the plugin: Sango (ORAS)
+    // or Kujira (XY).
+#ifdef GAME_XY
+    static const c16 kJapaneseName[] = {0x300E, 0x304F, 0x3058, 0x3089, 0x300F, 0};
+#else
+    static const c16 kJapaneseName[] = {0x300E, 0x3055, 0x3093, 0x3054, 0x300F, 0};
+#endif
+    DrawCentered(76, 0.5f, kJapaneseName, text);
+
+    core::Utils::Format(line, u"%s Plugin", PLUGIN_NAME);
+    DrawCentered(95, 1.1f, line, title);
+    core::Utils::Format(line, u"Version %s", PLUGIN_VERSION);
+    DrawCentered(135, 0.6f, line, text);
+    core::Utils::Format(line, u"Build %s  %s", __DATE__, __TIME__);
+    DrawCentered(157, 0.5f, line, text);
+    core::Utils::Format(line, u"by %s", PLUGIN_CREATOR);
+    DrawCentered(178, 0.6f, line, title);
+  }
 
   // The buttons that open the menu (START when no key is set).
   c8 keys[64] = "";
@@ -97,7 +119,17 @@ void Splash::DrawTop() {
     strncat(keys, names[theme.keys[i]], sizeof(keys) - strlen(keys) - 1);
   }
   if (keys[0] == '\0') strcpy(keys, "START");
-  core::Utils::Format(line, u"Press %s to open the menu", keys);
-  DrawCentered(208, 0.6f, line, text);
+  if (!RomInfo::IsMenuDisabled()) {
+    core::Utils::Format(line, u"Press %s to open the menu", keys);
+    DrawCentered(RomInfo::HasName() ? 214 : 208, 0.6f, line, text);
+  }
+  if (RomInfo::HasName()) {
+    // The ROM is made with Sango Studio and runs with the plugin.
+    core::Utils::Format(line, u"Made with Sango Studio");
+    DrawCentered(226, 0.45f, line, text);
+    core::Utils::Format(line, u"Runs on %s Plugin %s by %s", PLUGIN_NAME,
+                        PLUGIN_VERSION, PLUGIN_CREATOR);
+    DrawCentered(239, 0.45f, line, title);
+  }
 }
 } // namespace ui

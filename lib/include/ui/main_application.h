@@ -639,6 +639,8 @@ private:
   void JumpSection(s32 direction);
   /// Moves the cursor to a selectable entry after a page loads.
   void FinishLoad();
+  /// Builds the page of the context that is on top, and hides the entries.
+  void BuildOpenPage();
   /// Starts the animation of a new page: 1 for a deeper page, -1 back.
   void StartTransition(s32 direction);
   /// Moves the animations by one frame.
@@ -669,7 +671,13 @@ private:
 
   /// Runs a page function into a second list of entries. The current page
   /// does not change. Returns false when the page needs a different process.
-  bool LoadScratch(menu_callback_t load, void* args);
+  bool LoadScratch(menu_callback_t load, void* args, const c8* page_path);
+  /// Removes the entries that the maker of the ROM hides (ui::RomInfo) from
+  /// the page that was just built. `page_path` is the way to the page, as
+  /// BuildPath writes it (empty for the first page).
+  void HideRomEntries(const c8* page_path);
+  /// Writes the way to the page that the menu builds now.
+  void GetOpenPagePath(c8* path, u32 size) const;
   /// Finds the entry of a shortcut way. Fills the pages of the way.
   bool Resolve(const c8* path, Frame* frames, u32& depth, PageItem* item,
                callback_t* on_change);

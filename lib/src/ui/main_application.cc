@@ -24,6 +24,7 @@
  */
 
 #include "ui/main_application.h"
+#include "ui/rom_info.h"
 #include "core/data_folder.h"
 
 #include <cstdio>
@@ -939,6 +940,9 @@ bool MainApplication::UpdateOpenState(sys::Controller& controller) {
     if (entries_count_ != 0) Refresh();
   }
 
+  // The maker of the ROM turned the menu off: the buttons go to the game.
+  if (RomInfo::IsMenuDisabled()) return true;
+
   // The menu cannot draw in this part of the game (for example the menu of
   // the Pokemon): it stays closed, and the buttons go to the game.
   if (!sys::Graphics::CanDraw()) {
@@ -1553,6 +1557,13 @@ void MainApplication::JumpSection(s32 direction) {
   Select(i);
 }
 
+void MainApplication::BuildOpenPage() {
+  GetContext().load_menu(*this, GetContext().args);
+  c8 path[RomInfo::kPathLength];
+  GetOpenPagePath(path, sizeof(path));
+  HideRomEntries(path);
+}
+
 void MainApplication::FinishLoad() {
   needs_prepare_ = true;
   is_filtering_ = false;
@@ -1621,7 +1632,7 @@ void MainApplication::Open(menu_callback_t load_menu, void* args,
   undo_count_ = 0;
   flash_frames_ = 0;
   is_color_numpad_ = false;
-  load_menu(*this, args);
+  BuildOpenPage();
   FinishLoad();
   StartTransition(1);
   // The old swatch of the color picker shows the color of the page opening.
@@ -1648,7 +1659,7 @@ void MainApplication::Close() {
   process_vtable_ = 0;
   undo_count_ = 0;
   flash_frames_ = 0;
-  ctx.load_menu(*this, ctx.args);
+  BuildOpenPage();
   FinishLoad();
   StartTransition(-1);
 }
@@ -1659,7 +1670,7 @@ void MainApplication::Refresh() {
   is_quick_access_ = 0;
   is_search_page_ = 0;
   on_change_ = nullptr;
-  ctx.load_menu(*this, ctx.args);
+  BuildOpenPage();
   FinishLoad();
 }
 
