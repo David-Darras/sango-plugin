@@ -82,8 +82,10 @@ enum ConditionKind : u8 {
   kSameGender = 34,
   kOppositeGender = 35,
   kNot = 36,
+  kDefenderIsAlly = 37,
+  kOtherSharesType = 38,
 };
-constexpr u8 kLastCondition = kNot;
+constexpr u8 kLastCondition = kOtherSharesType;
 
 enum ActionKind : u8 {
   kChangeStat = 1,
@@ -110,8 +112,9 @@ enum ActionKind : u8 {
   kFixedDamage = 22,
   kLeaveOneHp = 23,
   kCureStatus = 24,
+  kBlockEffectChance = 25,
 };
-constexpr u8 kLastAction = kCureStatus;
+constexpr u8 kLastAction = kBlockEffectChance;
 
 // The targets of an action in the files.
 enum Target : u8 {
@@ -152,6 +155,9 @@ const u16 kBallMoves[] = {140, 411, 247, 301, 311, 360, 412, 486, 121, 188, 396,
 const u16 kPowderMoves[] = {78, 79, 77, 147, 600, 178};
 // Recover, Soft-Boiled, Rest, Milk Drink, Morning Sun, Synthesis, Moonlight,
 // Slack Off, Roost, Heal Order, Heal Pulse.
+constexpr s32 kMoveStruggle = 165;
+constexpr s32 kMoveJumpKick = 26;
+constexpr s32 kMoveHighJumpKick = 136;
 const u16 kHealingMoves[] = {105, 135, 156, 208, 234, 235, 236, 303, 355, 456, 505};
 
 constexpr u32 kConditionSize = 3;
@@ -357,6 +363,14 @@ bool MoveInGroup(s32 group) {
   case 3: return InList(kBallMoves, move);
   case 4: return InList(kPowderMoves, move);
   case 5: return InList(kHealingMoves, move);
+  case 6: {
+    // Reckless: the moves with recoil, and the two that hurt the user when
+    // they miss. Struggle does not count.
+    if (move == kMoveStruggle) return false;
+    if (move == kMoveJumpKick || move == kMoveHighJumpKick) return true;
+    const pokemon::MoveData* data = CurrentMove();
+    return data != nullptr && data->recoil != 0;
+  }
   default: return false;
   }
 }
@@ -537,6 +551,30 @@ bool Test(const Condition& condition, Controller* controller, UID owner,
     }
     return (first->gender == second->gender) == (condition.kind == kSameGender);
   }
+  case kDefenderIsAlly: {
+    // The Pokémon that receives the move or the status condition, on the
+    // side of the owner and not the owner.
+    UID recipient{0};
+    return PokemonId(SituationKey::kMoveRecipientId, &recipient) &&
+           recipient.value != owner.value && !AreFoes(recipient, owner);
+  }
+  case kOtherSharesType: {
+    UID other{0};
+    if (!OtherPokemon(owner, &other)) return false;
+    const Pokemon* first = controller->GetPokemon(owner);
+    const Pokemon* second = controller->GetPokemon(other);
+    if (first == nullptr || second == nullptr) return false;
+    const TypeId mine[] = {first->type_1, first->type_2, first->type_3};
+    const TypeId theirs[] = {second->type_1, second->type_2, second->type_3};
+    for (TypeId a : mine) {
+      for (TypeId b : theirs) {
+        if (a == b && static_cast<u32>(a) <= static_cast<u32>(TypeId::kFairy)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
   default:
     return true;
   }
@@ -614,15 +652,24 @@ void RunOn(const Action& action, Controller* controller, UID owner,
   }
   case kCureStatus: {
     Pokemon* pokemon = controller->GetPokemon(target);
-    if (pokemon == nullptr || !HasStatus(pokemon, action.a)) break;
-    auto* mutation = Make<CureStatusMutation>(
-        controller, MutationKind::kCureStatus, owner, action);
-    mutation->status = static_cast<StatusCondition>(action.a);
-    mutation->target_ids[0] = target;
-    mutation->target_count = 1;
-    mutation->suppress_default_message = 1;
-    mutation->message.id = MutationMessageId::kNone;
-    controller->Apply(mutation);
+    if (pokemon == nullptr) break;
+    // 0 is every main status: paralysis, sleep, freeze, burn and poison.
+    const u32 first = action.a == 0
+                          ? static_cast<u32>(StatusCondition::kParalysis)
+                          : static_cast<u32>(action.a);
+    const u32 last = action.a == 0 ? static_cast<u32>(StatusCondition::kPoison)
+                                   : static_cast<u32>(action.a);
+    for (u32 status = first; status <= last; status++) {
+      if (!HasStatus(pokemon, static_cast<s32>(status))) continue;
+      auto* mutation = Make<CureStatusMutation>(
+          controller, MutationKind::kCureStatus, owner, action);
+      mutation->status = static_cast<StatusCondition>(status);
+      mutation->target_ids[0] = target;
+      mutation->target_count = 1;
+      mutation->suppress_default_message = 1;
+      mutation->message.id = MutationMessageId::kNone;
+      controller->Apply(mutation);
+    }
     break;
   }
   case kHeal: {
@@ -806,6 +853,10 @@ bool Run(const Action& action, u16 moment, Controller* controller, UID owner,
     }
     break;
   }
+  case kBlockEffectChance:
+    // The chance of the secondary effect becomes 0.
+    MomentValues::Write(SituationKey::kEffectChance, 0);
+    break;
   case kForceCritical:
     MomentValues::Write(SituationKey::kCriticalHitStage, kAlwaysCritical);
     break;
