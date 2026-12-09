@@ -26,6 +26,7 @@
 #include "overworld/patch/camera.h"
 #include "overworld/patch/map_data_loader.h"
 #include "overworld/patch/overworld.h"
+#include "overworld/patch/weather_states.h"
 #include "pokemon/patch/shiny.h"
 #include "ui/patch/title_screen.h"
 #include "battle/native/trainer_model_manager.h"
@@ -41,7 +42,8 @@ void Initialize() {
   PatchOutline();
   PatchBattle();
   PatchTrainerModels();
-  InitializeOverworldWeather();
+  // The weather changes by itself, from one state to the next.
+  overworld::WeatherStates::GetInstance().is_enabled = true;
   InitializeModelHook();
   InitializeTrainerTeams();
 

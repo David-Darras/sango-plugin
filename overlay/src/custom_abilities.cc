@@ -40,7 +40,6 @@
 #include "battle/native/pokemon.h"
 #include "battle/native/situation.h"
 #include "battle/patch/game_extension.h"
-#include "overworld/patch/weather_override.h"
 #include "pokemon/constant/item.h"
 #include "pokemon/constant/type.h"
 
@@ -51,11 +50,9 @@ namespace {
 // id 12 is the first Pokemon of client 2.
 constexpr UID kDrizzleTarget{12};
 
-// Toxic Drizzle: violet acid rain that poisons the opponent on entry.
+// Toxic Drizzle: acid rain that poisons the opponent on entry.
 void ToxicDrizzleReaction(Listener* self, Controller* controller, UID owner,
                           s32* local_state) {
-  overworld::WeatherOverride::GetInstance().mode =
-      overworld::WeatherMode::kToxic;
   controller->SetWeather(owner, Weather::kRain, ItemId::kNone, true);
 
   auto* poison = static_cast<InflictStatusMutation*>(
@@ -66,13 +63,11 @@ void ToxicDrizzleReaction(Listener* self, Controller* controller, UID owner,
   controller->Apply(poison);
 }
 
-// Radioactive Drizzle: green radioactive rain. It also drops both Pokemon to
+// Radioactive Drizzle: radioactive rain. It also drops both Pokemon to
 // 1 HP, changes the holder into Fan Rotom and changes the opponent to the
 // Ground type.
 void RadioactiveDrizzleReaction(Listener* self, Controller* controller,
                                 UID owner, s32* local_state) {
-  overworld::WeatherOverride::GetInstance().mode =
-      overworld::WeatherMode::kRadioactive;
   controller->SetWeather(owner, Weather::kRain, ItemId::kNone, true);
 
   auto* self_pkm = controller->GetPokemon(owner);

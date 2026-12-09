@@ -49,7 +49,6 @@ struct ModelFilter : public ModelFilterSettings {
   static bool IsBattleTrainerModel(const H3dModel* h3d_model);
   static bool IsBattlePlatformModel(const H3dModel* h3d_model);
   static bool IsBattleEnvironmentModel(const H3dModel* h3d_model);
-  static void PatchWeatherParticleColor(uptr raw);
   static void OnParticleCreate(Particle* self, uptr heap_alloc,
                                uptr device_alloc, uptr resource, uptr desc);
   static void OnResourceAttachBufferAndSetup(uptr self, uptr allocator,

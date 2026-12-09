@@ -48,6 +48,7 @@
 #include "overworld/patch/fishing_help.h"
 #include "overworld/patch/day_care.h"
 #include "overworld/patch/weather_override.h"
+#include "overworld/patch/weather_states.h"
 #include "pokemon/patch/mega_evolution.h"
 #include "pokemon/patch/shiny.h"
 #include "randomizer/randomizer.h"
@@ -319,6 +320,8 @@ const Setting kSettings[] = {
     SANGO_FEATURE("weather.keep_indoors",
                   overworld::WeatherOverride::GetInstance()
                       .keep_weather_indoors),
+    SANGO_FEATURE("weather.states",
+                  overworld::WeatherStates::GetInstance().is_enabled),
     SANGO_FEATURE("weather.ignore_zone",
                   overworld::WeatherOverride::GetInstance()
                       .ignore_zone_weather),

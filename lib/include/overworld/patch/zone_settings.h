@@ -85,7 +85,6 @@ private:
   struct Saved {
     bool freeze_music = false;
     u16 music = 0;
-    u8 rain_mode = 0;
     bool is_time_enabled = false;
     u8 hour = 12;
     u8 minute = 0;

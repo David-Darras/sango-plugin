@@ -84,6 +84,7 @@
 #include "overworld/patch/tile_editor.h"
 #include "overworld/patch/trade.h"
 #include "overworld/patch/weather_override.h"
+#include "overworld/patch/weather_states.h"
 #include "core/patch/time_override.h"
 #include "core/patch/studio_features.h"
 #include "overworld/patch/wild_encounter.h"
@@ -309,6 +310,7 @@ void DrawFrame() {
   core::FrameTrace::EndFrame();
   core::CrashReport::Update();
   overworld::FishingHelp::Update();
+  overworld::WeatherStates::Update();
   pokemon::MachineMoves::Update();
   overworld::FixedPokemon::Update();
   core::StudioFeatures::Update();

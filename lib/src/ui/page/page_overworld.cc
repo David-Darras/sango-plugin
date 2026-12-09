@@ -43,6 +43,7 @@
 #include "overworld/patch/placed_decorations.h"
 #include "overworld/patch/tile_editor.h"
 #include "overworld/patch/weather_override.h"
+#include "overworld/patch/weather_states.h"
 #include "overworld/patch/world_overlay.h"
 #include "pokemon/patch/model_loader.h"
 #include "core/patch/time_override.h"
@@ -89,7 +90,6 @@ void LoadWeatherPage(MainApplication& app, void* args) {
       "Cloudy", "Stormy", "Dry", "None"
   };
 #endif
-  static const c8* RAIN_MODES[] = {"Normal", "Toxic", "Radioactive"};
 
   auto& ctx = overworld::WeatherOverride::GetInstance();
 
@@ -114,10 +114,10 @@ void LoadWeatherPage(MainApplication& app, void* args) {
      .WithDescription("The weather continues in the buildings.")
      .Add("Ignore Zone Weather", ctx.ignore_zone_weather)
      .WithDescription("The maps do not change the weather.")
-     .Add("Rain Mode", ctx.mode)
-     .WithDescription("The color of the rain.")
-     .WithArray(RAIN_MODES, SIZE(RAIN_MODES))
-     .WithBounds(0, SIZE(RAIN_MODES) - 1);
+     .Add("Changing Weather", overworld::WeatherStates::GetInstance().is_enabled)
+     .WithDescription("The weather changes by itself: after some time, it goes "
+                      "to a next weather (sun, clouds, rain, storm...). The "
+                      "maps then do not change the weather.");
 }
 
 static void SetTimeOfDay(u8 hour) {

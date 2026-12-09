@@ -145,7 +145,6 @@ void InstallCallbacks() {
 void EveryFrame() {
   plugin::UpdateFrame();
   kaizo::UpdateBattleMap();
-  kaizo::UpdateOverworldWeather();
   plugin::DrawFrame();
 }
 } // namespace

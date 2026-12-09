@@ -28,7 +28,6 @@
 #include "battle/patch/effect_style.h"
 #include "core/hook.h"
 #include "core/native/process_manager.h"
-#include "overworld/patch/weather_override.h"
 #include "overworld/patch/whos_that_pokemon.h"
 #include "renderer/native/h3d_model.h"
 #include "battle/native/graphics.h"
@@ -105,66 +104,6 @@ bool ModelFilter::IsBattleEnvironmentModel(const H3dModel* h3d_model) {
          || grp.environment->ground == h3d_model;
 }
 
-void ModelFilter::PatchWeatherParticleColor(uptr raw) {
-  auto& ctx = overworld::WeatherOverride::GetInstance();
-  if (ctx.mode == overworld::WeatherMode::kNormal)
-    return;
-
-  u32 file_size = READ32(raw + 12);
-  if (file_size == 0 || file_size > 200000) return;
-  uptr end = raw + file_size;
-  auto in_bounds = [&](uptr addr, u32 size) {
-    return addr >= raw && addr + size <= end;
-  };
-
-  uptr tex_dic_field = raw + 40;
-  if (!in_bounds(tex_dic_field, 4)) return;
-  uptr tex_dict_base = tex_dic_field + (s32)READ32(tex_dic_field);
-  uptr tex_node_field = tex_dict_base + 12 + 16 * 1 + 12;
-  if (!in_bounds(tex_node_field, 4)) return;
-  uptr texture_ptr = tex_node_field + (s32)READ32(tex_node_field);
-  if (!in_bounds(texture_ptr, 60)) return;
-
-  s32 tex_w = (s32)READ32(texture_ptr + 28);
-  s32 tex_h = (s32)READ32(texture_ptr + 24);
-  u32 tex_fmt = READ32(texture_ptr + 52);
-
-  if (tex_fmt != 5 || tex_w <= 0 || tex_w > 128 || tex_h <= 0 || tex_h > 128)
-    return;
-
-  uptr image_field = texture_ptr + 56;
-  if (!in_bounds(image_field, 4)) return;
-  uptr image_data_ptr = image_field + (s32)READ32(image_field);
-  if (!in_bounds(image_data_ptr, 32)) return;
-  uptr location_address = READ32(image_data_ptr + 24);
-  uptr pixels;
-  if (location_address != 0) {
-    return;
-  } else {
-    uptr table_field = image_data_ptr + 12;
-    if (!in_bounds(table_field, 4)) return;
-    uptr table_base = table_field + (s32)READ32(table_field);
-    if (!in_bounds(table_base, 4)) return;
-    pixels = table_base + (s32)READ32(table_base);
-  }
-
-  s32 texel_count = tex_w * tex_h;
-  if (!in_bounds(pixels, texel_count * 2u)) return;
-
-  u16 color565;
-  switch (ctx.mode) {
-    case overworld::WeatherMode::kToxic: color565 = 0x90BBu; break; ///< Violet.
-    /// Green.
-    case overworld::WeatherMode::kRadioactive: color565 = 0x97E0u; break;
-    default: return;
-  }
-
-  WRITE32(texture_ptr + 52, 3u); ///< RGB565.
-  for (s32 i = 0; i < texel_count; i++) {
-    WRITE16(pixels + 2 * i, color565);
-  }
-}
-
 void ModelFilter::OnParticleCreate(Particle* self, uptr heap_alloc,
                                uptr device_alloc, uptr resource, uptr desc) {
   bool in_battle = IsInBattle();
@@ -178,7 +117,6 @@ void ModelFilter::OnResourceAttachBufferAndSetup(uptr self, uptr allocator,
                                            uptr p_buff, uptr desc,
                                            u32 flag_a, u32 flag_b) {
   if (IsInBattle() && p_buff != 0) {
-    PatchWeatherParticleColor(p_buff);
     battle::EffectStyles::Apply(p_buff);
   }
   attach_buffer_hook(self, allocator, p_buff, desc, flag_a, flag_b);

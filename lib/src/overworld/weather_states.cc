@@ -16,18 +16,25 @@
  */
 
 /**
- * @file kaizo_weather.cc
- * @brief Kaizo: the weather of the overworld.
+ * @file weather_states.cc
+ * @brief Makes the weather of the overworld change by itself.
+ *
+ * The declarations are in overworld/patch/weather_states.h.
  */
 
+#include "overworld/patch/weather_states.h"
+
+#include "core/native/process_manager.h"
 #include "core/utils.h"
-#include "overworld/patch/weather_override.h"
-#include "overworld/constant/weather.h"
 #include "overworld/native/weather_manager.h"
+#include "overworld/patch/weather_override.h"
 
-namespace kaizo {
-using overworld::Weather;
+namespace overworld {
 
+// The weather of X and Y has other states: the feature works in Omega Ruby and
+// Alpha Sapphire only.
+#ifdef GAME_ORAS
+namespace {
 #define NUM_OVERWORLD_WEATHERS 9
 
 typedef struct {
@@ -118,70 +125,73 @@ static const WeatherStateData sWeatherStateData[NUM_OVERWORLD_WEATHERS] =
     WEATHER_ENTRY(sTrans_Dry, 200, 600), // 8 DRY
 };
 
-static Weather sCurrentOverworldWeather;
-static s64 sWeatherStartTime;
-static u32 sCurrentWeatherDuration;
 
-static u32 RollWeatherDuration(Weather weather) {
-  const WeatherStateData* data =
-      &sWeatherStateData[static_cast<u8>(weather)];
-  u32 range = data->maxDurationSec - data->minDurationSec;
-  u32 result = data->minDurationSec + (
-                 range ? core::Utils::GetRandomValue(range) : 0);
+} // namespace
+
+u32 WeatherStates::RollDuration(Weather weather) {
+  const WeatherStateData* data = &sWeatherStateData[static_cast<u8>(weather)];
+  const u32 range = data->maxDurationSec - data->minDurationSec;
+  const u32 result =
+      data->minDurationSec + (range ? core::Utils::GetRandomValue(range) : 0);
+  // The time is in seconds of the game clock.
   return result >> 5;
 }
 
-static Weather PickNextWeather(Weather currentWeather) {
-  const WeatherStateData* data =
-      &sWeatherStateData[static_cast<u8>(currentWeather)];
-  u32 totalWeight = 0;
-  u32 i;
-
-  for (i = 0; i < data->numTransitions; i++)
-    totalWeight += data->transitions[i].weight;
-
-  u32 roll = core::Utils::GetRandomValue(totalWeight);
-  u32 cumulative = 0;
-
-  for (i = 0; i < data->numTransitions; i++) {
-    cumulative += data->transitions[i].weight;
-    if (roll < cumulative)
-      return data->transitions[i].weather;
+Weather WeatherStates::PickNext(Weather current) {
+  const WeatherStateData* data = &sWeatherStateData[static_cast<u8>(current)];
+  u32 total_weight = 0;
+  for (u32 i = 0; i < data->numTransitions; i++) {
+    total_weight += data->transitions[i].weight;
   }
-
+  const u32 roll = core::Utils::GetRandomValue(total_weight);
+  u32 cumulative = 0;
+  for (u32 i = 0; i < data->numTransitions; i++) {
+    cumulative += data->transitions[i].weight;
+    if (roll < cumulative) return data->transitions[i].weather;
+  }
   return data->transitions[data->numTransitions - 1].weather;
 }
 
-void InitializeOverworldWeather() {
-  // This weather controls the game. The weather of the zones does not apply.
-  overworld::WeatherOverride::GetInstance().ignore_zone_weather = true;
+void WeatherStates::Update() {
+  auto& self = GetInstance();
+  auto& override = WeatherOverride::GetInstance();
+  if (!self.is_enabled) {
+    // The setting goes off: the maps change the weather again.
+    if (self.was_enabled_) {
+      override.ignore_zone_weather = self.saved_ignore_zone_;
+      self.was_enabled_ = false;
+    }
+    return;
+  }
+  if (!self.was_enabled_) {
+    self.was_enabled_ = true;
+    self.saved_ignore_zone_ = override.ignore_zone_weather;
+    self.current_ = Weather::kSunny;
+    core::Utils::GetElapsedTime(&self.start_time_);
+    self.duration_seconds_ = RollDuration(self.current_);
+  }
+  // The weather of the maps does not apply while the states work.
+  override.ignore_zone_weather = true;
+  if (!core::ProcessManager::IsOverworldActive()) return;
 
-  sCurrentOverworldWeather = Weather::kSunny;
-  core::Utils::GetElapsedTime(&sWeatherStartTime);
-  sCurrentWeatherDuration = RollWeatherDuration(sCurrentOverworldWeather);
-}
-
-void UpdateOverworldWeather() {
-  static s32 counter = 0;
-  counter++;
-  if (counter <= 10) return;
-  counter = 0;
+  self.counter_++;
+  if (self.counter_ <= 10) return;
+  self.counter_ = 0;
 
   s64 now;
   core::Utils::GetElapsedTime(&now);
-  s64 delta = now - sWeatherStartTime;
-  u32 elapsedSec = core::Utils::ConvertTimeToSeconds(&delta);
-
-  if (elapsedSec >= sCurrentWeatherDuration) {
-    Weather next = PickNextWeather(sCurrentOverworldWeather);
-
-    sCurrentOverworldWeather = next;
-    sWeatherStartTime = now;
-    sCurrentWeatherDuration = RollWeatherDuration(next);
-
-    overworld::WeatherManager::GetInstance().SetWeather(next);
+  s64 delta = now - self.start_time_;
+  const u32 elapsed = core::Utils::ConvertTimeToSeconds(&delta);
+  if (elapsed >= self.duration_seconds_) {
+    self.current_ = PickNext(self.current_);
+    self.start_time_ = now;
+    self.duration_seconds_ = RollDuration(self.current_);
   }
+  WeatherManager::GetInstance().SetWeather(self.current_);
+}
 
-  overworld::WeatherManager::GetInstance().SetWeather(sCurrentOverworldWeather);
-}
-}
+#else
+void WeatherStates::Update() {}
+#endif
+
+} // namespace overworld

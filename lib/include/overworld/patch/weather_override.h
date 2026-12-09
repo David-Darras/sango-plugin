@@ -26,14 +26,12 @@
 
 #include "common.h"
 #include "overworld/constant/weather.h"
-#include "overworld/constant/weather_mode.h"
 
 namespace overworld {
 class WeatherManager;
 
 /// The settings of overworld::WeatherOverride.
 struct WeatherOverrideSettings {
-  WeatherMode mode = WeatherMode::kNormal; ///< The color of the rain.
   bool keep_weather_indoors = false; ///< true: the weather continues in the buildings.
   bool ignore_zone_weather = false; ///< true: the maps do not change the weather.
 };

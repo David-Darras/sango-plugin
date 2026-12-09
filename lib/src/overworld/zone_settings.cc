@@ -140,7 +140,6 @@ void ZoneSettings::Restore() {
   auto& music = Overworld::GetInstance();
   music.freeze_background_music = saved_.freeze_music;
   music.background_music = static_cast<BackgroundMusicId>(saved_.music);
-  WeatherOverride::GetInstance().mode = static_cast<WeatherMode>(saved_.rain_mode);
   auto& time = core::TimeOverride::GetInstance();
   time.is_enabled = saved_.is_time_enabled;
   time.hour = saved_.hour;
@@ -154,7 +153,6 @@ void ZoneSettings::Apply(const Zone& zone) {
     auto& music = Overworld::GetInstance();
     saved_.freeze_music = music.freeze_background_music;
     saved_.music = static_cast<u16>(music.background_music);
-    saved_.rain_mode = static_cast<u8>(WeatherOverride::GetInstance().mode);
     auto& time = core::TimeOverride::GetInstance();
     saved_.is_time_enabled = time.is_enabled;
     saved_.hour = time.hour;
