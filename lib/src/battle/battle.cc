@@ -22,6 +22,7 @@
  * The declarations are in battle/patch/battle.h.
  */
 
+#include "battle/patch/move_choreography.h"
 #include "battle/patch/battle.h"
 #include "battle/patch/dynamax.h"
 #include "battle/patch/ground.h"
@@ -178,6 +179,7 @@ void Battle::PatchLoad() {
   TypeChart::PatchLoad();
   ItemExtension::PatchBattleLoad();
   IdleEffects::OnBattleStart();
+  MoveChoreographies::ForgetSpeciesVariants();
   RestCamera::OnBattleStart();
   Dynamax::OnBattleStart();
   Ground::OnBattleStart();

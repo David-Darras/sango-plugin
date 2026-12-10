@@ -27,6 +27,7 @@
 #include <cstring>
 #include "battle/patch/effect_style.h"
 #include "battle/patch/short_intro.h"
+#include "core/line_reader.h"
 #include "core/patch/archive.h"
 #include "ui/log.h"
 
@@ -640,6 +641,115 @@ void MoveChoreographies::ForgetStudioFile() {
   if (!kSupported) return;
   core::Archive::RemoveReplacement(core::ArchiveId::kBattleMoveChoreography,
                                    kScratchFile);
+}
+
+namespace {
+
+/// A choreography of a move for a species.
+struct SpeciesVariant {
+  u16 move;
+  u16 species;
+  s16 form; ///< -1 for all the forms.
+  u16 file;
+};
+
+constexpr const c16* kSpeciesVariantPath =
+    u"sdmc:/sango-studio/choreography/species.csv";
+constexpr u32 kMaxSpeciesVariants = 128;
+
+// The battle view (ORAS): the six models of the Pokemon, then the places of the
+// attacker, and the move that starts.
+constexpr u32 kViewModelTableOffset = 0x100;
+constexpr u32 kViewAttackerOffset = 0x6CC;
+constexpr u32 kViewMoveOffset = 0x746;
+constexpr u32 kViewPlaceCount = 6;
+// The model of a Pokemon.
+constexpr u32 kViewModelSpeciesOffset = 0x170;
+constexpr u32 kViewModelFormOffset = 0x172;
+
+SpeciesVariant species_variants[kMaxSpeciesVariants];
+u32 species_variant_count = 0;
+bool are_species_variants_read = false;
+
+void ReadSpeciesVariants() {
+  are_species_variants_read = true;
+  species_variant_count = 0;
+  core::LineReader reader;
+  if (!reader.Open(kSpeciesVariantPath)) return;
+  c8 line[64];
+  while (species_variant_count < kMaxSpeciesVariants &&
+         reader.Next(line, sizeof(line))) {
+    const c8* p = line;
+    s32 values[4];
+    bool is_valid = true;
+    for (u32 i = 0; i < 4; i++) {
+      while (*p == ' ' || (i != 0 && *p == ',')) p++;
+      if (!core::ParseInt(p, values[i], i == 2)) {
+        is_valid = false;
+        break;
+      }
+    }
+    if (!is_valid || values[0] <= 0 || values[0] > 0xFFFF || values[1] <= 0 ||
+        values[1] > 0xFFFF || values[2] < -1 || values[2] > 0x7FFF ||
+        values[3] <= 0 || values[3] > 0xFFFF) {
+      ui::Log::Print(u"species choreographies: line %u is not valid",
+                     reader.GetLineNumber());
+      continue;
+    }
+    species_variants[species_variant_count++] = {
+        static_cast<u16>(values[0]), static_cast<u16>(values[1]),
+        static_cast<s16>(values[2]), static_cast<u16>(values[3])};
+  }
+}
+
+} // namespace
+
+void MoveChoreographies::ForgetSpeciesVariants() {
+  are_species_variants_read = false;
+}
+
+bool MoveChoreographies::UseSpeciesVariant(uptr view, pokemon::MoveId move,
+                                           u32* id, bool* is_move) {
+#ifdef GAME_ORAS
+  if (!are_species_variants_read) ReadSpeciesVariants();
+  if (species_variant_count == 0) return false;
+  // The view must start this move: its place of the attacker is the one of
+  // the move.
+  if (READ16(view + kViewMoveOffset) != static_cast<u16>(move)) return false;
+  const u32 place = READ8(view + kViewAttackerOffset);
+  if (place >= kViewPlaceCount) return false;
+  const uptr model = READ32(view + kViewModelTableOffset + 4 * place);
+  if (model == 0) return false;
+  const u16 species = READ16(model + kViewModelSpeciesOffset);
+  const s16 form = static_cast<s16>(READ16(model + kViewModelFormOffset));
+  const SpeciesVariant* chosen = nullptr;
+  for (u32 i = 0; i < species_variant_count; i++) {
+    const SpeciesVariant& variant = species_variants[i];
+    if (variant.move != static_cast<u16>(move) || variant.species != species) {
+      continue;
+    }
+    if (variant.form == form) {
+      chosen = &variant;
+      break;
+    }
+    if (variant.form == -1) chosen = &variant;
+  }
+  if (chosen == nullptr ||
+      !core::Archive::HasStudioFile(core::ArchiveId::kBattleMoveChoreography,
+                                    chosen->file)) {
+    return false;
+  }
+  ui::Log::Print(u"move %d, species %d: choreography file %d", (s32)move,
+                 (s32)species, (s32)chosen->file);
+  UseStudioFile(chosen->file, id, is_move);
+  return true;
+#else
+  (void)view;
+  (void)move;
+  (void)id;
+  (void)is_move;
+  return false;
+#endif
 }
 
 u32 MoveChoreographies::StudioFile(pokemon::MoveId move) {

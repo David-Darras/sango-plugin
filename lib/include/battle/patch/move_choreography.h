@@ -280,6 +280,25 @@ public:
   /// animation.
   static void UseStudioFile(u32 file, u32* id, bool* is_move);
 
+  /**
+   * @brief Plays the choreography of the species of the attacker, when Sango
+   * Studio wrote one.
+   *
+   * The list is the file `choreography/species.csv` of the SD card: one line
+   * `move,species,form,file` for each variant, with -1 for all the forms. The
+   * file `choreography/<file>.bin` is a whole choreography file.
+   *
+   * @param view The battle view, which holds the move that starts, the place
+   * of the attacker and the models of the Pokemon.
+   * @return false when no variant exists: `id` and `is_move` do not change.
+   */
+  static bool UseSpeciesVariant(uptr view, pokemon::MoveId move, u32* id,
+                                bool* is_move);
+
+  /// Makes the library read the list of the variants again, at the start of a
+  /// battle.
+  static void ForgetSpeciesVariants();
+
   /// Makes the scratch file the one of the plugin again.
   static void ForgetStudioFile();
 

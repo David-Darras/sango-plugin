@@ -376,7 +376,15 @@ void GameExtension::BattleLoadAnimationHook(uptr self, u32 id, bool is_move) {
   if (kMoveChoreographyCount != 0) is_move = id < kMoveChoreographyCount;
   if (is_move || is_new_move) {
     is_move = true;
-    MoveChoreographies::Resolve(static_cast<MoveId>(id), &id, &is_move);
+    const MoveId move = static_cast<MoveId>(id);
+    // A choreography of the code of the plugin comes first, then the variant of
+    // the species of the attacker, then the file of the move.
+    if (!MoveChoreographies::Resolve(move, &id, &is_move)) {
+      const MoveSpec* spec = FindMove(move);
+      if (spec == nullptr || spec->patch_animation == nullptr) {
+        MoveChoreographies::UseSpeciesVariant(self, move, &id, &is_move);
+      }
+    }
   }
   if (is_move) {
     const MoveSpec* spec = FindMove(static_cast<MoveId>(id));
