@@ -339,6 +339,27 @@ struct H3dModel {
                          FRAGMENT_SECONDARY_COLOR, BLUE);
   }
 
+  /// The color constant that holds the color of a balloon.
+  static constexpr s32 kBalloonConstant = 4;
+
+  /// A balloon, as the targets of Super Training: the colors in blue, no
+  /// cartoon shade and a glossy light on the shape. Only for a model of the
+  /// Pokémon shader.
+  void ApplyBalloon() {
+    // The game does the shade and the gloss: its vertex program computes the
+    // gloss, and its stage 5 adds it from the blue of the vertex color. The
+    // stage 4 below gives the color before that addition.
+    core::GameFunction<void(H3dModel*)>::Call(
+        address::kH3dPokemonShaderModelEnableGloss, this);
+    // The powers and the scales of the rim light and of the gloss.
+    const f32 light[4] = {1.0f, 1.0f, 25.0f, 2.0f};
+    core::GameFunction<void(H3dModel*, const f32*)>::Call(
+        address::kH3dPokemonShaderModelSetGlossStrength, this, light);
+    this->SetConstant(4, kBalloonConstant, 38, 115, 230);
+    this->ConfigureStage(4, MODULATE, PREVIOUS, COLOR, CONSTANT, COLOR,
+                         SCALE_2);
+  }
+
   /// The model is half transparent: its alpha is 110 of 255.
   void ApplyGhost() {
     this->EnableAlphaBlend();

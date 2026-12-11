@@ -25,6 +25,7 @@
 #include <type_traits>
 
 #include "common.h"
+#include "core/color.h"
 #include "renderer/constant/texture_filter.h"
 #include "renderer/native/particle.h"
 
@@ -55,6 +56,9 @@ struct ModelFilter : public ModelFilterSettings {
                                              uptr p_buff, uptr desc,
                                              u32 flag_a, u32 flag_b);
   static void UpdateH3dModel(H3dModel* h3d_model);
+  /// Hook: a color constant of a material of a model changes.
+  static void OnSetColorConstant(H3dModel* h3d_model, s32 material, s32 no,
+                                 const Color& color);
   static bool AddH3dModel(uptr scene, H3dModel* model, u32 idx);
 };
 } // namespace renderer

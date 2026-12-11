@@ -52,6 +52,7 @@ const char* FILTERS[] = {
     "Rim Light",
     "Liquid Metal",
     "Ghost",
+    "Balloon",
 };
 } // namespace
 

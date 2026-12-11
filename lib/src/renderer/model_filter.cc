@@ -43,6 +43,7 @@ namespace {
 core::Hook<bool(uptr, H3dModel*, u32)> add_h3d_model_hook;
 core::Hook<void(Particle*, uptr, uptr, uptr, uptr)> on_particle_create_hook;
 core::Hook<void(uptr, uptr, uptr, uptr, u32, u32)> attach_buffer_hook;
+core::Hook<void(H3dModel*, s32, s32, const Color&)> set_color_hook;
 } // namespace
 
 void ModelFilter::Initialize() {
@@ -50,6 +51,21 @@ void ModelFilter::Initialize() {
   on_particle_create_hook.Install(address::kParticleCreate, OnParticleCreate);
   attach_buffer_hook.Install(address::kResourceAttachBufferAndSetup,
                              OnResourceAttachBufferAndSetup);
+  set_color_hook.Install(address::kH3dModelSetColorConstant,
+                         OnSetColorConstant);
+}
+
+void ModelFilter::OnSetColorConstant(H3dModel* h3d_model, s32 material, s32 no,
+                                     const Color& color) {
+  if (GetInstance().filter == TextureFilter::kBalloon
+      && no == H3dModel::kBalloonConstant
+      && *(const u32*)h3d_model == address::kH3dPokemonShaderModelVtable) {
+    // The color of the file would come back: keep the one of the balloon.
+    const Color balloon{38 / 255.0f, 115 / 255.0f, 230 / 255.0f, 1.0f};
+    set_color_hook(h3d_model, material, no, balloon);
+    return;
+  }
+  set_color_hook(h3d_model, material, no, color);
 }
 
 bool ModelFilter::IsInBattle() {
@@ -164,6 +180,7 @@ void ModelFilter::UpdateH3dModel(H3dModel* h3d_model) {
       case TextureFilter::kRimLight: h3d_model->ApplyRimLight(); break;
       case TextureFilter::kLiquidMetal: h3d_model->ApplyLiquidMetal(); break;
       case TextureFilter::kGhost: h3d_model->ApplyGhost(); break;
+      case TextureFilter::kBalloon: h3d_model->ApplyBalloon(); break;
       default: break;
     }
   }

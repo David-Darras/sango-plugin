@@ -49,6 +49,7 @@ enum class TextureFilter : u8 {
   kRimLight,
   kLiquidMetal,
   kGhost, ///< The model is half transparent.
+  kBalloon, ///< A blue balloon, as the targets of Super Training.
   kCount,
 };
 
