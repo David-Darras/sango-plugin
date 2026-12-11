@@ -46,15 +46,15 @@ struct LimitPatch {
 };
 
 const LimitPatch kLimitPatches[ItemCustomizer::kLimitPatchCount] = {
-    {address::kItemEvTotalLimitCheck, 0xE35000FF},
-    {address::kItemEvTotalLimitCheck2, 0xE35000FF},
-    {address::kItemEvTotalLimitClamp, 0x03A000FF},
-    {address::kItemEvStatLimitCheck1, 0xE35B00FF},
-    {address::kItemEvStatLimitCheck2, 0xE35B00FF},
-    {address::kItemEvStatLimitCheck3, 0xE35800FF},
-    {address::kItemEvStatLimitCheck4, 0xE35900FF},
-    {address::kItemEvStatLimitCheck5, 0xE35A00FF},
-    {address::kItemEvStatLimitCheck6, 0xE35A00FF},
+    {address::kItemEvTotalLimitCheck, core::arm::Cmp(0, 255)},
+    {address::kItemEvTotalLimitCheck2, core::arm::Cmp(0, 255)},
+    {address::kItemEvTotalLimitClamp, core::arm::WithCondition(core::arm::kEqual, core::arm::Mov(0, 255))},
+    {address::kItemEvStatLimitCheck1, core::arm::Cmp(11, 255)},
+    {address::kItemEvStatLimitCheck2, core::arm::Cmp(11, 255)},
+    {address::kItemEvStatLimitCheck3, core::arm::Cmp(8, 255)},
+    {address::kItemEvStatLimitCheck4, core::arm::Cmp(9, 255)},
+    {address::kItemEvStatLimitCheck5, core::arm::Cmp(10, 255)},
+    {address::kItemEvStatLimitCheck6, core::arm::Cmp(10, 255)},
 };
 
 } // namespace

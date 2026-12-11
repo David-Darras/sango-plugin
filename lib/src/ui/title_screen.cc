@@ -42,9 +42,9 @@ constexpr uptr kOffsetSaveManager = 0x1C; ///< In the manager.
 constexpr u32 kStateOpenMenu = 2;
 constexpr u32 kStateMenuResult = 3;
 /// strb r8, [r4, #78]: r8 is 0 here, so the event does not go back.
-constexpr u32 kStoreZeroBackFlag = 0xE5C4804E;
+constexpr u32 kStoreZeroBackFlag = core::arm::Strb(8, 4, 78);
 /// strb r9, [r4, #78]: the instruction of the game.
-constexpr u32 kStoreBackFlag = 0xE5C4904E;
+constexpr u32 kStoreBackFlag = core::arm::Strb(9, 4, 78);
 
 // The game opens the title menu in the state 2 and reads its choice in the
 // state 3. With a save, the choice is made here: Continue.
@@ -97,10 +97,10 @@ void TitleScreen::PatchLoad() {
 
   MEMORY_SCOPE(sys::address::kMemoryRegionTitleScreen, 0x1E000);
   title.skipped_ = false;
-  WRITE32(core::address::kTitleScreenTopVideoId,
-          0xE3A02000 | static_cast<u8>(title.top_video));
-  WRITE32(core::address::kTitleScreenBottomVideoId,
-          0xE3A02000 | static_cast<u8>(title.bottom_video));
+  ARM_MOV(core::address::kTitleScreenTopVideoId, 2,
+          static_cast<u8>(title.top_video));
+  ARM_MOV(core::address::kTitleScreenBottomVideoId, 2,
+          static_cast<u8>(title.bottom_video));
   WRITE32(core::address::kTitleScreenPokemonCrySpecies,
           static_cast<u16>(title.pokemon_cry_species));
   WRITEF(core::address::kTitleScreenPokemonCryVolume, title.pokemon_cry_volume);

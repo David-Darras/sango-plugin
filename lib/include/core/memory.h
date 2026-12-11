@@ -29,6 +29,7 @@
 #pragma once
 
 #include <3ds.h>
+#include "core/arm.h"
 #include "core/types.h"
 #include "core/singleton.h"
 
@@ -142,18 +143,18 @@ INLINE T SafeRead(u32 address) {
 
 /// Replaces the ARM instruction at `address` with "do nothing" (nop).
 INLINE void ArmNop(u32 address) {
-  Write<u32>(address, 0xE1A00000);
+  Write<u32>(address, arm::kNop);
 }
 
 /// Replaces the ARM instruction at `address` with "return" (bx lr).
 INLINE void ArmReturn(u32 address) {
-  Write<u32>(address, 0xE12FFF1E); // bx lr
+  Write<u32>(address, arm::kReturn);
 }
 
 /// Replaces two ARM instructions with "return true".
 INLINE void ArmReturnTrue(u32 address) {
-  Write<u32>(address, 0xE3A00001); // mov r0, #1
-  Write<u32>(address + 4, 0xE12FFF1E); // bx lr
+  Write<u32>(address, arm::Mov(0, 1));
+  Write<u32>(address + 4, arm::kReturn);
 }
 
 /// Removes the condition of the ARM instruction at `address`: the
@@ -231,7 +232,24 @@ using MemoryRange = core::MemoryRange;
 /// @{
 #define ARM_NOP(address)         ::core::ArmNop(address)
 #define ARM_RETURN_TRUE(address) ::core::ArmReturnTrue(address)
-#define SAFE_ARM_NOP(address)    ::core::SafeWrite<u32>(address, 0xE1A00000)
+#define SAFE_ARM_NOP(address)    ::core::SafeWrite<u32>(address, ::core::arm::kNop)
 #define ARM_RET(address)         ::core::ArmReturn(address)
 #define ARM_NO_COND(address)     ::core::ArmNoCond(address)
+/// "mov rd, #value"
+#define ARM_MOV(address, rd, value) \
+  ::core::Write<u32>(address, ::core::arm::Mov(rd, value))
+/// "cmp rn, #value"
+#define ARM_CMP(address, rn, value) \
+  ::core::Write<u32>(address, ::core::arm::Cmp(rn, value))
+/// "cmp rn, rm"
+#define ARM_CMP_REG(address, rn, rm) \
+  ::core::Write<u32>(address, ::core::arm::CmpRegister(rn, rm))
+/// "cmn rn, #value"
+#define ARM_CMN(address, rn, value) \
+  ::core::Write<u32>(address, ::core::arm::Cmn(rn, value))
+/// "beq": see core::arm::B() for `words`.
+#define ARM_BEQ(address, words)                                     \
+  ::core::Write<u32>(address, ::core::arm::WithCondition(           \
+                                  ::core::arm::kEqual,              \
+                                  ::core::arm::B(words)))
 /// @}

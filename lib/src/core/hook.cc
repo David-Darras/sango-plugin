@@ -85,7 +85,7 @@ void HookBase::Enable(bool force) {
 
     gateway_[0] = READ32(address_);
     gateway_[1] = READ32(address_ + 4);
-    gateway_[2] = 0xE51FF004; // ldr pc, [pc, #-4]
+    gateway_[2] = core::arm::kJump;
     gateway_[3] = address_ + 8;
     svcFlushProcessDataCache(CUR_PROCESS_HANDLE, (uptr)gateway_, 0x10);
 
@@ -94,7 +94,7 @@ void HookBase::Enable(bool force) {
 
   svcInvalidateEntireInstructionCache();
 
-  WRITE32(address_, 0xE51FF004); // ldr pc, [pc, #-4]
+  WRITE32(address_, core::arm::kJump);
   WRITE32(address_ + 4, function_); // .word function
   svcFlushProcessDataCache(CUR_PROCESS_HANDLE, address_, 8);
 

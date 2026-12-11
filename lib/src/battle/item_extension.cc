@@ -243,9 +243,8 @@ u32 ItemExtension::ResolveTextFile(u32 file_id) {
 // number to 1024 (CMP R0, #0x400).
 void ItemExtension::PatchBattleLoad() {
 #ifdef GAME_ORAS
-  constexpr u32 kCompareWith1024 = 0xE3500B01;
-  WRITE32(address::kItemLimitCheck1, kCompareWith1024);
-  WRITE32(address::kItemLimitCheck2, kCompareWith1024);
+  ARM_CMP(address::kItemLimitCheck1, 0, 1024);
+  ARM_CMP(address::kItemLimitCheck2, 0, 1024);
 #endif
 }
 
@@ -350,9 +349,9 @@ void ItemExtension::MakeUsableInBag(pokemon::ItemData& item,
 // instructions of the function must be the ones that the plugin knows, or the
 // jump of the hook, else the plugin does not touch the memory.
 void ItemExtension::EnableHpBarHook() {
-  constexpr u32 kFirst = 0xE591C000; // ldr ip, [r1]
-  constexpr u32 kSecond = 0xE15C0002; // cmp ip, r2
-  constexpr u32 kJump = 0xE51FF004; // the jump of a hook
+  constexpr u32 kFirst = core::arm::Ldr(12, 1, 0); // ldr ip, [r1]
+  constexpr u32 kSecond = core::arm::CmpRegister(12, 2); // cmp ip, r2
+  constexpr u32 kJump = core::arm::kJump; // the jump of a hook
   const u32 address = pokemon::address::kBagHpBarStep;
   if (address == 0) return;
   MemInfo info;

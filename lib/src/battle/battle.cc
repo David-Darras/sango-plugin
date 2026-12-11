@@ -190,14 +190,19 @@ void Battle::PatchLoad() {
     // The Run command. Each word has the instruction of the game when the setting is off.
     const auto& run = GetInstance();
     // Trainer: the branch goes to the test of the trapping abilities, not to the message.
-    core::Write<u32>(address::kRunTrainerBranch,
-                     run.escape_from_trainers ? 0x0A000013 : 0x0A000002);
+    ARM_BEQ(address::kRunTrainerBranch, run.escape_from_trainers ? 19 : 2);
     // "cmp r0, r0": no trapping ability or move stops the player.
-    core::Write<u32>(address::kRunTrapCompare,
-                     run.always_escape_wild ? 0xE1500000 : 0xE3500005);
+    if (run.always_escape_wild) {
+      ARM_CMP_REG(address::kRunTrapCompare, 0, 0);
+    } else {
+      ARM_CMP(address::kRunTrapCompare, 0, 5);
+    }
     // "cmn r0, #1": the chance of running away is never tested.
-    core::Write<u32>(address::kRunChanceCompare,
-                     run.always_escape_wild ? 0xE3700001 : 0xE3500000);
+    if (run.always_escape_wild) {
+      ARM_CMN(address::kRunChanceCompare, 0, 1);
+    } else {
+      ARM_CMP(address::kRunChanceCompare, 0, 0);
+    }
   }
 #endif
 
@@ -224,8 +229,8 @@ void Battle::PatchLoad() {
   // Only the limits go away: a Pokemon still needs its Mega Stone.
   if (feat.no_mega_restriction) {
     ARM_NOP(address::kMegaUsedByOpponent);
-    // "mov r0, #0": no Mega Evolution was used.
-    core::Write<u32>(address::kMegaButtonUsedCall, 0xE3A00000);
+    // r0 = 0: no Mega Evolution was used.
+    ARM_MOV(address::kMegaButtonUsedCall, 0, 0);
 
     if (feat.several_megas_per_turn) {
       ARM_NOP(address::kMegaChosenThisTurn);

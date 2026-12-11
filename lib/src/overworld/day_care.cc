@@ -27,17 +27,30 @@
 
 namespace overworld {
 namespace {
-constexpr u32 kMaxExpOriginal0 = GAME_CONSTANT(0x15803004, 0x1582C004);
-constexpr u32 kMaxExpInstant0 = GAME_CONSTANT(0x15802004, 0x15824004);
-constexpr u32 kMaxExpOriginal1 = GAME_CONSTANT(0x158010F4, 0x1582C0F4);
-constexpr u32 kMaxExpInstant1 = GAME_CONSTANT(0x158020F4, 0x158240F4);
+/// "strne rd, [rn, #offset]"
+constexpr u32 StoreIfNotEqual(u32 rd, u32 rn, u32 offset) {
+  return core::arm::WithCondition(core::arm::kNotEqual,
+                                  core::arm::Str(rd, rn, offset));
+}
+constexpr u32 kMaxExpOriginal0 =
+    GAME_CONSTANT(StoreIfNotEqual(3, 0, 4), StoreIfNotEqual(12, 2, 4));
+constexpr u32 kMaxExpInstant0 =
+    GAME_CONSTANT(StoreIfNotEqual(2, 0, 4), StoreIfNotEqual(4, 2, 4));
+constexpr u32 kMaxExpOriginal1 =
+    GAME_CONSTANT(StoreIfNotEqual(1, 0, 0xF4), StoreIfNotEqual(12, 2, 0xF4));
+constexpr u32 kMaxExpInstant1 =
+    GAME_CONSTANT(StoreIfNotEqual(2, 0, 0xF4), StoreIfNotEqual(4, 2, 0xF4));
+/// The egg hatches at the next step: "b". The game: "beq".
+constexpr u32 kEggHatchInstant = core::arm::B(7);
+constexpr u32 kEggHatchOriginal =
+    core::arm::WithCondition(core::arm::kEqual, core::arm::B(7));
 } // namespace
 
 void DayCare::PatchLoad() {
   auto& day_care = GetInstance();
   if (pokemon::address::kEggHatch) {
     WRITE32(pokemon::address::kEggHatch,
-            day_care.instant_egg_hatch ? 0xEA000007 : 0x0A000007);
+            day_care.instant_egg_hatch ? kEggHatchInstant : kEggHatchOriginal);
   }
   if (pokemon::address::kDayCareMaxExp) {
     WRITE32(pokemon::address::kDayCareMaxExp,
@@ -50,7 +63,7 @@ void DayCare::PatchLoad() {
 void DayCare::ApplyEggHatch(void*) {
   SAFE_WRITE32(
       pokemon::address::kEggHatch,
-      GetInstance().instant_egg_hatch ? 0xEA000007 : 0x0A000007
+      GetInstance().instant_egg_hatch ? kEggHatchInstant : kEggHatchOriginal
   );
 }
 

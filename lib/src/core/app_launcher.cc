@@ -63,8 +63,8 @@ constexpr MoveId kTutorMove = MoveId::kAquaJet;
 
 void AppLauncher::Initialize() {
   // Reserve 0x100 bytes for the app hook.
-  WRITE32(address::kOverworldMenuAppAllocSize, 0xE3A01C01);
-  WRITE32(address::kTopMenuAppAllocSize, 0xE3A01C01);
+  ARM_MOV(address::kOverworldMenuAppAllocSize, 1, 0x100);
+  ARM_MOV(address::kTopMenuAppAllocSize, 1, 0x100);
   call_app_hook.Install(sys::address::kCallApp, CallAppHook);
   check_app_request_hook.Install(sys::address::kCheckAppRequest,
                                  CheckAppRequestHook,

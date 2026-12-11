@@ -82,10 +82,12 @@ void PatchPokemonModels(PokeInfo* poke_info) {
       break;
     case SpeciesId::kAzurill: {
       constexpr uptr kAddressSkipNameInput = 0x0071E05C;
-      WRITE32(kAddressSkipNameInput, 0x03A00003);
+      core::Write<u32>(kAddressSkipNameInput,
+                       core::arm::WithCondition(core::arm::kEqual,
+                                                core::arm::Mov(0, 3)));
       constexpr uptr kAddressForceLevel = 0x00719D60;
       constexpr u32 kForcedLevel = 25;
-      WRITE32(kAddressForceLevel, 0xE3A00000 | kForcedLevel);
+      ARM_MOV(kAddressForceLevel, 0, kForcedLevel);
       poke_info->species = SpeciesId::kKeldeo;
       poke_info->form = FormId::kKeldeoResolute;
       poke_info->is_shiny = false;

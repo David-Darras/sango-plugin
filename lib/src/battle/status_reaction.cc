@@ -307,15 +307,7 @@ void ReadFile() {
   }
 }
 
-// "cmp r0, #n"
-u32 CompareR0(u32 n) { return 0xE3500000u | n; }
-// "mov rd, #n"
-u32 MoveImmediate(u32 reg, u32 n) { return 0xE3A00000u | (reg << 12) | n; }
-// "add rd, rn, #n"
-u32 AddImmediate(u32 rd, u32 rn, u32 n) {
-  return 0xE2800000u | (rn << 16) | (rd << 12) | n;
-}
-constexpr u32 kMulR1R4R1 = 0xE0010194; // mul r1, r4, r1
+constexpr u32 kMulR1R4R1 = core::arm::Mul(1, 4, 1);
 
 // True when an earlier battle changed the code: then the code is written again
 // also for the numbers of the game, because the file can have changed.
@@ -355,43 +347,43 @@ void StatusReaction::PatchLoad() {
   ReadCustomFile();
   has_patched_now = false;
   PatchWord(address::kParalysisCannotMoveCompare,
-            CompareR0(values[kParalysisCannotMove]),
+            core::arm::Cmp(0, values[kParalysisCannotMove]),
             IsChanged(kParalysisCannotMove));
   if (IsChanged(kParalysisSpeed)) {
     // The game multiplies the Speed by 25 with two additions: a multiplication
     // by the number of the file takes their place.
     PatchWord(address::kParalysisSpeedMultiply,
-              MoveImmediate(1, values[kParalysisSpeed]), true);
+              core::arm::Mov(1, values[kParalysisSpeed]), true);
     PatchWord(address::kParalysisSpeedMultiply + 4, kMulR1R4R1, true);
   }
-  PatchWord(address::kFreezeThawCompare, CompareR0(values[kFreezeThaw]),
+  PatchWord(address::kFreezeThawCompare, core::arm::Cmp(0, values[kFreezeThaw]),
             IsChanged(kFreezeThaw));
   PatchWord(address::kBurnPhysicalDamage,
-            MoveImmediate(0, values[kBurnPhysicalDamage]),
+            core::arm::Mov(0, values[kBurnPhysicalDamage]),
             IsChanged(kBurnPhysicalDamage));
   PatchWord(address::kConfusionHitItselfCompare,
-            CompareR0(values[kConfusionHitItself]),
+            core::arm::Cmp(0, values[kConfusionHitItself]),
             IsChanged(kConfusionHitItself));
   PatchWord(address::kInfatuationCompare,
-            CompareR0(values[kInfatuationCannotMove]),
+            core::arm::Cmp(0, values[kInfatuationCannotMove]),
             IsChanged(kInfatuationCannotMove));
   // The number of turns is the minimum plus a random number of 0 to
   // (maximum - minimum).
   if (IsChanged(kSleepMinTurns) || IsChanged(kSleepMaxTurns)) {
     const u32 range = values[kSleepMaxTurns] - values[kSleepMinTurns] + 1;
-    PatchWord(address::kSleepTurnsRange, MoveImmediate(1, range), true);
+    PatchWord(address::kSleepTurnsRange, core::arm::Mov(1, range), true);
     PatchWord(address::kSleepTurnsMinimum,
-              AddImmediate(0, 0, values[kSleepMinTurns]), true);
-    PatchWord(address::kYawnSleepTurnsRange, MoveImmediate(1, range), true);
+              core::arm::Add(0, 0, values[kSleepMinTurns]), true);
+    PatchWord(address::kYawnSleepTurnsRange, core::arm::Mov(1, range), true);
     PatchWord(address::kYawnSleepTurnsMinimum,
-              AddImmediate(5, 0, values[kSleepMinTurns]), true);
+              core::arm::Add(5, 0, values[kSleepMinTurns]), true);
   }
   if (IsChanged(kConfusionMinTurns) || IsChanged(kConfusionMaxTurns)) {
     const u32 range =
         values[kConfusionMaxTurns] - values[kConfusionMinTurns] + 1;
-    PatchWord(address::kConfusionTurnsRange, MoveImmediate(1, range), true);
+    PatchWord(address::kConfusionTurnsRange, core::arm::Mov(1, range), true);
     PatchWord(address::kConfusionTurnsMinimum,
-              AddImmediate(0, 0, values[kConfusionMinTurns]), true);
+              core::arm::Add(0, 0, values[kConfusionMinTurns]), true);
   }
   if (has_patched_now) was_patched = true;
 #endif
