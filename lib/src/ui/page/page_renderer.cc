@@ -50,9 +50,11 @@ const char* FILTERS[] = {
     "Light Only",
     "Specular Only",
     "Rim Light",
-    "Liquid Metal",
     "Ghost",
-    "Balloon",
+    "Balloon",  "Hologram", "Chrome",  "Gold",  "Neon",
+    "Rainbow",  "Foil",     "Aura",    "Lava",  "Thermal", "Galaxy",
+    "Disco",   "Shadow",   "Electric", "Frozen", "Statue", "Ghostly",
+    "Matrix",  "Manga",
 };
 } // namespace
 

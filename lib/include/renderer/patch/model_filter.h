@@ -45,6 +45,10 @@ struct ModelFilter : public ModelFilterSettings {
   MAKE_SINGLETON(ModelFilter)
 
   static void Initialize();
+  /// Called at each frame: puts the filter on the Pokémon of a battle. The game
+  /// adds them to the scene only once, so a new filter, or a filter that moves,
+  /// would not show without it.
+  static void Update();
   static bool IsInBattle();
   static bool IsBattlePokemonModel(const H3dModel* h3d_model);
   static bool IsBattleTrainerModel(const H3dModel* h3d_model);

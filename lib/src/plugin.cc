@@ -242,6 +242,7 @@ void UpdateFrame() {
   ui::ScreenshotMode::Update();
   core::CheatCodeManager::GetInstance().Update();
   core::Mixer::Update();
+  renderer::ModelFilter::Update();
 
   // The features of AddFrameListener(), before the characters that they add.
   frame_listeners.Emit();

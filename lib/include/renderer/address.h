@@ -108,6 +108,7 @@ constexpr uptr kH3dResourceRemoveData = GAME_ADDRESS(0x0035C91C, 0x0037432C);
 constexpr uptr kH3dShaderModelInitialize = GAME_ADDRESS(0x00452B08, 0x00482458);
 constexpr uptr kH3dShaderModelCreate = GAME_ADDRESS(0x0045295C, 0x004822E0);
 constexpr uptr kH3dShaderModelVtable = GAME_ADDRESS(0x0059E724, 0x005E118C);
+constexpr uptr kH3dPokemonShaderModelSetShaderSwitch = GAME_ADDRESS(0x00384BAC, 0x0039B798);
 constexpr uptr kH3dPokemonShaderModelEnableGloss = GAME_ADDRESS(0x004598EC, 0x00488430);
 constexpr uptr kH3dPokemonShaderModelSetGlossStrength = GAME_ADDRESS(0x00459D6C, 0x004888B0);
 constexpr uptr kH3dPokemonShaderModelVtable = GAME_ADDRESS(0x0059E89C, 0x005E1318);

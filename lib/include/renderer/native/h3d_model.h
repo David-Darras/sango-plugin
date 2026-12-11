@@ -254,8 +254,8 @@ struct H3dModel {
                          SCALE_1);
   }
 
-  INLINE void ApplyAllWhite() {
-    this->SetConstant(5, 0, 255, 255, 255);
+  INLINE void ApplyAllWhite(const Color& white) {
+    this->SetFilterColor(5, white);
     this->ConfigureStage(5, REPLACE, CONSTANT, COLOR);
   }
 
@@ -280,7 +280,8 @@ struct H3dModel {
    * colors, the stage 5 takes the channel `c` from the combiner buffer, that
    * keeps the color before the stage 4. `is_inverted` writes 1 - channel.
    */
-  void ApplyChannels(u32 a, u32 b, u32 c, bool is_inverted) {
+  void ApplyChannels(u32 a, u32 b, u32 c, bool is_inverted, const Color& red,
+                     const Color& yellow) {
     static const s32 kOperand[3] = {RED, GREEN, BLUE};
     static const s32 kInvertedOperand[3] = {ONE_MINUS_RED, ONE_MINUS_GREEN,
                                             ONE_MINUS_BLUE};
@@ -289,27 +290,27 @@ struct H3dModel {
     const s32 material_count = this->GetMaterialCount();
     for (s32 i = 0; i < material_count; ++i) this->SetBufferInputRgb(i, 4, 1);
     // First color: a. Second color: b. The third color is not used yet.
-    this->SetConstant(4, 1, 255, 0, 0);
+    this->SetFilterColor(4, red, 0);
     this->ConfigureStage(4, INTERPOLATE, PREVIOUS, operand[a], PREVIOUS,
                          operand[b], SCALE_1, CONSTANT, COLOR);
     // The third color: c, from the buffer.
-    this->SetConstant(5, 0, 255, 255, 0);
+    this->SetFilterColor(5, yellow, 1);
     this->ConfigureStage(5, INTERPOLATE, PREVIOUS, COLOR, PREVIOUS_BUFFER,
                          operand[c], SCALE_1, CONSTANT, COLOR);
   }
 
   /// Black and white. Two stages: the stage 4 gives 0.5 + color / 2, then the
   /// stage 5 makes the sum of the colors with the weights of the eye.
-  void ApplyGrayscale() {
-    this->SetConstant(4, 1, 128, 128, 128);
+  void ApplyGrayscale(const Color& half, const Color& weights) {
+    this->SetFilterColor(4, half, 0);
     this->ConfigureStage(4, MULTIPLY_ADD, PREVIOUS, COLOR, CONSTANT, COLOR,
                          SCALE_1, CONSTANT, COLOR);
-    this->SetConstant(5, 0, 166, 202, 142);
+    this->SetFilterColor(5, weights, 1);
     this->ConfigureStage(5, DOT3_RGB, PREVIOUS, COLOR, CONSTANT, COLOR);
   }
 
-  INLINE void ApplySepia() {
-    this->SetConstant(5, 0, 112, 66, 20);
+  INLINE void ApplySepia(const Color& brown) {
+    this->SetFilterColor(5, brown);
     this->ConfigureStage(5, MODULATE, PREVIOUS, COLOR, CONSTANT, COLOR,
                          SCALE_1);
   }
@@ -331,39 +332,261 @@ struct H3dModel {
                          FRAGMENT_SECONDARY_COLOR, BLUE, SCALE_1);
   }
 
-  INLINE void ApplyLiquidMetal() {
-    this->SetConstant(5, 0, 225, 238, 255);
-    this->ConfigureStage(5, INTERPOLATE,
-                         CONSTANT, COLOR,
-                         PREVIOUS, GREEN, SCALE_1,
-                         FRAGMENT_SECONDARY_COLOR, BLUE);
+  /// The color constants that hold the colors of a filter: the color `n` of a
+  /// filter is in the constant kFilterConstant - n. The game writes the color
+  /// constants of its models again during a battle: ModelFilter keeps these.
+  static constexpr s32 kFilterConstant = 4;
+  static constexpr s32 kFilterColorCount = 3;
+
+  /// Gives a color of a filter to a combiner stage.
+  void SetFilterColor(s32 step, const Color& color, s32 n = 0) {
+    s32 matCnt = this->GetMaterialCount();
+    for (s32 i = 0; i < matCnt; ++i) {
+      this->SetColorConstant(i, kFilterConstant - n, color);
+      this->SetCombinerConstantSlot(i, step, kFilterConstant - n);
+    }
   }
 
-  /// The color constant that holds the color of a balloon.
-  static constexpr s32 kBalloonConstant = 4;
-
-  /// A balloon, as the targets of Super Training: the colors in blue, no
-  /// cartoon shade and a glossy light on the shape. Only for a model of the
-  /// Pokémon shader.
-  void ApplyBalloon() {
-    // The game does the shade and the gloss: its vertex program computes the
-    // gloss, and its stage 5 adds it from the blue of the vertex color. The
-    // stage 4 below gives the color before that addition.
+  /// Turns on the gloss of the game: no cartoon shade, and the vertex program
+  /// computes a light on the shape, added by the stage 5. Only for a model of
+  /// the Pokémon shader, as the two functions below.
+  void EnableGloss() {
     core::GameFunction<void(H3dModel*)>::Call(
         address::kH3dPokemonShaderModelEnableGloss, this);
-    // The powers and the scales of the rim light and of the gloss.
-    const f32 light[4] = {1.0f, 1.0f, 25.0f, 2.0f};
+  }
+
+  /// Turns on the light of the edges: the vertex program writes it in the
+  /// alpha of the vertex color.
+  void EnableEdgeLight() {
+    // The switches of the vertex program: 4 for the edges, 6 for the light.
+    s32 matCnt = this->GetMaterialCount();
+    for (s32 i = 0; i < matCnt; ++i) {
+      for (s32 flag = 4; flag <= 6; flag += 2) {
+        core::GameFunction<void(H3dModel*, s32, s32, s32)>::Call(
+            address::kH3dPokemonShaderModelSetShaderSwitch, this, i, flag, 1);
+      }
+    }
+  }
+
+  /// How narrow (power) and how strong (scale) the light of the edges and the
+  /// gloss are.
+  void SetShine(f32 edge_power, f32 edge_scale, f32 gloss_power,
+                f32 gloss_scale) {
+    const f32 light[4] = {edge_power, edge_scale, gloss_power, gloss_scale};
     core::GameFunction<void(H3dModel*, const f32*)>::Call(
         address::kH3dPokemonShaderModelSetGlossStrength, this, light);
-    this->SetConstant(4, kBalloonConstant, 38, 115, 230);
+  }
+
+  /// A balloon, as the targets of Super Training: the colors in blue, no
+  /// cartoon shade and a glossy light on the shape.
+  void ApplyBalloon(const Color& color) {
+    this->EnableGloss();
+    this->SetShine(1.0f, 1.0f, 25.0f, 2.0f);
+    this->SetFilterColor(4, color);
     this->ConfigureStage(4, MODULATE, PREVIOUS, COLOR, CONSTANT, COLOR,
                          SCALE_2);
   }
 
-  /// The model is half transparent: its alpha is 110 of 255.
-  void ApplyGhost() {
+  /// A hologram: the colors in the color of the filter, added to the scene, and
+  /// the edges brighter. The alpha of the color is how much the body shows.
+  void ApplyHologram(const Color& color) {
+    this->EnableEdgeLight();
+    this->SetShine(2.0f, 1.2f, 1.0f, 0.0f);
     this->EnableAlphaBlend();
-    this->SetConstant(5, 0, 255, 255, 255, 110);
+    s32 matCnt = this->GetMaterialCount();
+    for (s32 i = 0; i < matCnt; ++i) {
+      this->SetBlendFuncDestRgb(i, FACTOR_ONE);
+    }
+    this->SetFilterColor(4, color);
+    this->ConfigureStage(4, MULTIPLY_ADD, PREVIOUS, GREEN, CONSTANT, COLOR,
+                         SCALE_1, PRIMARY_COLOR, ALPHA);
+    this->ConfigureAlphaStage(4, ADD, CONSTANT, 0, PRIMARY_COLOR, 0);
+  }
+
+  /// A mirror metal in the color of the filter. The textures only stay as a
+  /// strong contrast; the shine comes from the edges and from a sharp gloss.
+  void ApplyMetal(const Color& color) {
+    this->EnableGloss();
+    this->EnableEdgeLight();
+    this->SetShine(3.0f, 1.0f, 30.0f, 2.0f);
+    this->ConfigureStage(3, MODULATE, PREVIOUS, GREEN, PREVIOUS, GREEN,
+                         SCALE_2);
+    this->SetFilterColor(4, color);
+    this->ConfigureStage(4, ADD_MULTIPLY, PREVIOUS, COLOR, PRIMARY_COLOR, ALPHA,
+                         SCALE_1, CONSTANT, COLOR);
+  }
+
+  /// A black body with edges of light in the color of the filter.
+  void ApplyNeon(const Color& color) {
+    this->EnableEdgeLight();
+    this->SetShine(2.0f, 1.0f, 1.0f, 0.0f);
+    this->SetFilterColor(4, color);
+    this->ConfigureStage(4, MODULATE, PRIMARY_COLOR, ALPHA, CONSTANT, COLOR,
+                         SCALE_2);
+  }
+
+  /// A glossy body in the color of the filter, that changes with the time.
+  void ApplyRainbow(const Color& color) { this->ApplyBalloon(color); }
+
+  /// A foil card: the edges take the first color, the lit middle the second.
+  void ApplyFoil(const Color& edges, const Color& middle) {
+    this->EnableGloss();
+    this->EnableEdgeLight();
+    this->SetShine(1.5f, 1.2f, 4.0f, 1.0f);
+    this->SetFilterColor(3, edges, 0);
+    this->ConfigureStage(3, INTERPOLATE, CONSTANT, COLOR, PREVIOUS, COLOR,
+                         SCALE_1, PRIMARY_COLOR, ALPHA);
+    this->SetFilterColor(4, middle, 1);
+    this->ConfigureStage(4, INTERPOLATE, CONSTANT, COLOR, PREVIOUS, COLOR,
+                         SCALE_1, PRIMARY_COLOR, BLUE);
+  }
+
+  /// The colors of the game, plus a light of the color of the filter around.
+  void ApplyAura(const Color& color) {
+    this->EnableEdgeLight();
+    this->SetShine(2.0f, 1.8f, 1.0f, 0.0f);
+    this->SetFilterColor(4, color);
+    this->ConfigureStage(4, MULTIPLY_ADD, CONSTANT, COLOR, PRIMARY_COLOR, ALPHA,
+                         SCALE_1, PREVIOUS, COLOR);
+  }
+
+  /// A dark body: what is dark in the textures, and the edges, glow in the
+  /// color of the filter.
+  void ApplyLava(const Color& color) {
+    this->EnableGloss();
+    this->EnableEdgeLight();
+    this->SetShine(2.0f, 1.0f, 1.0f, 0.0f);
+    this->ConfigureStage(3, MODULATE, PREVIOUS, ONE_MINUS_GREEN, PREVIOUS,
+                         ONE_MINUS_GREEN);
+    this->SetFilterColor(4, color);
+    this->ConfigureStage(4, ADD_MULTIPLY, PREVIOUS, COLOR, PRIMARY_COLOR, ALPHA,
+                         SCALE_2, CONSTANT, COLOR);
+    this->ConfigureStage(5, REPLACE, PREVIOUS, COLOR);
+  }
+
+  /// Heat: the light of the textures goes from `cold` to `warm`, and the lit
+  /// middle is `hot`.
+  void ApplyThermal(const Color& cold, const Color& warm, const Color& hot) {
+    this->EnableGloss();
+    this->SetShine(1.0f, 0.0f, 3.0f, 1.0f);
+    // The buffer keeps the light that comes into the stage 3.
+    s32 matCnt = this->GetMaterialCount();
+    for (s32 i = 0; i < matCnt; ++i) {
+      this->SetBufferInputRgb(i, 3, 1);
+      this->SetBufferInputRgb(i, 4, 0);
+    }
+    this->ConfigureStage(2, REPLACE, PREVIOUS, GREEN);
+    this->SetFilterColor(3, cold, 0);
+    this->ConfigureStage(3, REPLACE, CONSTANT, COLOR);
+    this->SetFilterColor(4, warm, 1);
+    this->ConfigureStage(4, INTERPOLATE, CONSTANT, COLOR, PREVIOUS, COLOR,
+                         SCALE_1, PREVIOUS_BUFFER, COLOR);
+    this->SetFilterColor(5, hot, 2);
+    this->ConfigureStage(5, INTERPOLATE, CONSTANT, COLOR, PREVIOUS, COLOR,
+                         SCALE_1, PRIMARY_COLOR, BLUE);
+  }
+
+  /// A night sky: the body in `night`, the edges in `edges`, and sparks of
+  /// white where the gloss is: `spark` is its strength.
+  void ApplyGalaxy(const Color& night, const Color& edges, f32 spark) {
+    this->EnableGloss();
+    this->EnableEdgeLight();
+    this->SetShine(2.0f, 1.3f, 60.0f, spark);
+    this->SetFilterColor(3, night, 0);
+    this->ConfigureStage(3, MODULATE, PREVIOUS, GREEN, CONSTANT, COLOR);
+    this->SetFilterColor(4, edges, 1);
+    this->ConfigureStage(4, INTERPOLATE, CONSTANT, COLOR, PREVIOUS, COLOR,
+                         SCALE_1, PRIMARY_COLOR, ALPHA);
+  }
+
+  /// The body in a first color, the edges in a second one. ModelFilter gives
+  /// each material its own colors.
+  void ApplyDisco(const Color& body, const Color& edges) {
+    this->EnableEdgeLight();
+    this->SetShine(1.5f, 1.2f, 1.0f, 0.0f);
+    this->SetFilterColor(3, body, 0);
+    this->ConfigureStage(3, MODULATE, PREVIOUS, COLOR, CONSTANT, COLOR,
+                         SCALE_2);
+    this->SetFilterColor(4, edges, 1);
+    this->ConfigureStage(4, INTERPOLATE, CONSTANT, COLOR, PREVIOUS, COLOR,
+                         SCALE_1, PRIMARY_COLOR, ALPHA);
+  }
+
+  /// A dark body in the color `body`, with a light of the color `aura` around.
+  /// `power` makes the light narrower or wider.
+  void ApplyShadow(const Color& body, const Color& aura, f32 power) {
+    this->EnableEdgeLight();
+    this->SetShine(power, 1.6f, 1.0f, 0.0f);
+    this->SetFilterColor(3, body, 0);
+    this->ConfigureStage(3, MODULATE, PREVIOUS, COLOR, CONSTANT, COLOR);
+    this->SetFilterColor(4, aura, 1);
+    this->ConfigureStage(4, MULTIPLY_ADD, CONSTANT, COLOR, PRIMARY_COLOR, ALPHA,
+                         SCALE_1, PREVIOUS, COLOR);
+  }
+
+  /// Ice: the colors turn to `ice` (its alpha says how much), the edges are
+  /// white and the gloss is strong.
+  void ApplyFrozen(const Color& ice, const Color& frost) {
+    this->EnableGloss();
+    this->EnableEdgeLight();
+    this->SetShine(2.5f, 1.2f, 35.0f, 2.0f);
+    this->SetFilterColor(3, ice, 0);
+    this->ConfigureStage(3, INTERPOLATE, CONSTANT, COLOR, PREVIOUS, COLOR,
+                         SCALE_1, CONSTANT, ALPHA);
+    this->SetFilterColor(4, frost, 1);
+    this->ConfigureStage(4, MULTIPLY_ADD, CONSTANT, COLOR, PRIMARY_COLOR, ALPHA,
+                         SCALE_1, PREVIOUS, COLOR);
+  }
+
+  /// Stone: the shades of the textures, lifted by `lift`, in the color
+  /// `stone`.
+  void ApplyStatue(const Color& lift, const Color& stone) {
+    this->EnableGloss();
+    this->SetShine(1.0f, 0.0f, 8.0f, 0.5f);
+    this->SetFilterColor(3, lift, 0);
+    this->ConfigureStage(3, ADD, PREVIOUS, GREEN, CONSTANT, COLOR);
+    this->SetFilterColor(4, stone, 1);
+    this->ConfigureStage(4, MODULATE, PREVIOUS, COLOR, CONSTANT, COLOR);
+  }
+
+  /// Only the edges show: the alpha of the color says how much.
+  void ApplyGhostly(const Color& color) {
+    this->EnableEdgeLight();
+    this->SetShine(1.2f, 1.4f, 1.0f, 0.0f);
+    this->EnableAlphaBlend();
+    this->SetFilterColor(4, color);
+    this->ConfigureStage(4, MODULATE, PREVIOUS, COLOR, CONSTANT, COLOR,
+                         SCALE_2);
+    this->ConfigureAlphaStage(4, MODULATE, PRIMARY_COLOR, 0, CONSTANT, 0);
+  }
+
+  /// Black, with what is light in the textures and the edges in the color.
+  void ApplyMatrix(const Color& color) {
+    this->EnableEdgeLight();
+    this->SetShine(1.5f, 1.2f, 1.0f, 0.0f);
+    this->ConfigureStage(3, MODULATE, PREVIOUS, GREEN, PREVIOUS, GREEN,
+                         SCALE_1);
+    this->SetFilterColor(4, color);
+    this->ConfigureStage(4, ADD_MULTIPLY, PREVIOUS, COLOR, PRIMARY_COLOR, ALPHA,
+                         SCALE_2, CONSTANT, COLOR);
+  }
+
+  /// Black and white: `threshold` is taken from the light of the textures, and
+  /// the rest made four times stronger. The edges are white.
+  void ApplyManga(const Color& threshold) {
+    this->EnableEdgeLight();
+    this->SetShine(2.5f, 1.5f, 1.0f, 0.0f);
+    this->SetFilterColor(3, threshold);
+    this->ConfigureStage(3, SUBTRACT, PREVIOUS, GREEN, CONSTANT, COLOR,
+                         SCALE_4);
+    this->ConfigureStage(4, ADD, PREVIOUS, COLOR, PRIMARY_COLOR, ALPHA);
+  }
+
+  /// The model is half transparent: the alpha of the color is how much it
+  /// shows.
+  void ApplyGhost(const Color& color) {
+    this->EnableAlphaBlend();
+    this->SetFilterColor(5, color);
     this->ConfigureAlphaStage(5, MODULATE, PREVIOUS, 0, CONSTANT, 0);
   }
 

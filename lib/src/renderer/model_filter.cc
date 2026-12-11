@@ -23,6 +23,9 @@
  */
 
 #include "renderer/patch/model_filter.h"
+#include <3ds.h>
+#include <string.h>
+#include <new>
 #include "renderer/patch/model_viewer.h"
 #include "renderer/patch/texture_editor.h"
 #include "battle/patch/effect_style.h"
@@ -44,6 +47,295 @@ core::Hook<bool(uptr, H3dModel*, u32)> add_h3d_model_hook;
 core::Hook<void(Particle*, uptr, uptr, uptr, uptr)> on_particle_create_hook;
 core::Hook<void(uptr, uptr, uptr, uptr, u32, u32)> attach_buffer_hook;
 core::Hook<void(H3dModel*, s32, s32, const Color&)> set_color_hook;
+
+/// The colors of a filter, and how strong its sparks are. Several move with the
+/// time.
+struct FilterLook {
+  Color color[H3dModel::kFilterColorCount];
+  s32 count = 0;
+  f32 spark = 0.0f; ///< The strength of the sparks, or a power of the edges.
+};
+
+/// A color of the rainbow: `hue` goes through all of them from 0 to 1. `white`
+/// is the part of white that it holds.
+Color Rainbow(f32 hue, f32 white) {
+  const f32 turn = (hue - static_cast<s32>(hue)) * 6.0f;
+  auto part = [white](f32 value) {
+    value = value < 0.0f ? 0.0f : value > 1.0f ? 1.0f : value;
+    return white + (1.0f - white) * value;
+  };
+  auto away = [turn](f32 from) {
+    return turn > from ? turn - from : from - turn;
+  };
+  return Color{part(away(3.0f) - 1.0f), part(2.0f - away(2.0f)),
+               part(2.0f - away(4.0f)), 1.0f};
+}
+
+/// Goes from 0 to 1 and back to 0 in `period` seconds.
+f32 Wave(f32 seconds, f32 period) {
+  const f32 turn = seconds / period;
+  const f32 part = turn - static_cast<s32>(turn);
+  return part < 0.5f ? part * 2.0f : 2.0f - part * 2.0f;
+}
+
+/// The colors of a filter. `material` is the material that they are for: only
+/// the disco filter gives each one its own.
+FilterLook LookOf(TextureFilter filter, s32 material = 0) {
+  constexpr u64 kTicksPerSecond = 268111856;
+  // The time starts again every ten minutes, to keep its precision.
+  const f32 seconds = static_cast<f32>(svcGetSystemTick()
+                                       % (kTicksPerSecond * 600))
+                      / kTicksPerSecond;
+  FilterLook look;
+  auto add = [&look](const Color& color) { look.color[look.count++] = color; };
+  switch (filter) {
+    case TextureFilter::kGrb:
+    case TextureFilter::kBgr:
+    case TextureFilter::kRbg:
+    case TextureFilter::kGbr:
+    case TextureFilter::kBrg:
+    case TextureFilter::kInvertedGrb:
+    case TextureFilter::kInvertedBgr:
+      add(Color{1.0f, 0.0f, 0.0f, 1.0f});
+      add(Color{1.0f, 1.0f, 0.0f, 1.0f});
+      break;
+    case TextureFilter::kAllWhite: add(Color{1.0f, 1.0f, 1.0f, 1.0f}); break;
+    case TextureFilter::kGrayscale:
+      // The half, then the weights that the eye gives to the colors.
+      add(Color{0.50f, 0.50f, 0.50f, 1.0f});
+      add(Color{0.65f, 0.79f, 0.557f, 1.0f});
+      break;
+    case TextureFilter::kSepia: add(Color{0.44f, 0.26f, 0.08f, 1.0f}); break;
+    case TextureFilter::kGhost: add(Color{1.0f, 1.0f, 1.0f, 0.43f}); break;
+    // The blue of the targets of Super Training.
+    case TextureFilter::kBalloon: add(Color{0.15f, 0.45f, 0.90f, 1.0f}); break;
+    case TextureFilter::kHologram: {
+      // It breathes, and drops for a moment now and then.
+      const bool drop = static_cast<u32>(seconds * 32.0f) % 97 < 3;
+      add(Color{0.25f, 0.70f, 1.0f,
+                drop ? 0.10f : 0.28f + 0.12f * Wave(seconds, 2.0f)});
+      break;
+    }
+    case TextureFilter::kChrome: add(Color{0.78f, 0.84f, 0.92f, 1.0f}); break;
+    case TextureFilter::kGold: add(Color{1.0f, 0.72f, 0.22f, 1.0f}); break;
+    case TextureFilter::kNeon: add(Color{0.20f, 1.0f, 0.85f, 1.0f}); break;
+    case TextureFilter::kRainbow:
+      add(Rainbow(seconds / 6.0f, 0.10f));
+      break;
+    case TextureFilter::kFoil:
+      add(Rainbow(seconds / 5.0f, 0.25f));
+      add(Rainbow(seconds / 5.0f + 0.4f, 0.35f));
+      break;
+    case TextureFilter::kAura: {
+      const f32 power = 0.55f + 0.45f * Wave(seconds, 0.8f);
+      add(Color{power, 0.80f * power, 0.15f * power, 1.0f});
+      break;
+    }
+    case TextureFilter::kLava: {
+      const f32 power = 0.65f + 0.35f * Wave(seconds, 1.6f);
+      add(Color{power, 0.35f * power, 0.04f, 1.0f});
+      break;
+    }
+    case TextureFilter::kThermal:
+      add(Color{0.05f, 0.10f, 0.75f, 1.0f});
+      add(Color{1.0f, 0.10f, 0.15f, 1.0f});
+      add(Color{1.0f, 0.95f, 0.10f, 1.0f});
+      break;
+    case TextureFilter::kGalaxy: {
+      const f32 pink = Wave(seconds, 4.0f);
+      add(Color{0.32f, 0.12f, 0.60f, 1.0f});
+      add(Color{0.20f + 0.80f * pink, 0.55f - 0.25f * pink, 1.0f, 1.0f});
+      // Short sparks.
+      look.spark = static_cast<u32>(seconds * 12.0f) % 7 == 0 ? 2.0f : 0.5f;
+      break;
+    }
+    case TextureFilter::kDisco: {
+      // The colors jump on each beat, and each material has its own.
+      const f32 hue = static_cast<s32>(seconds * 2.5f) * 0.17f
+                      + material * 0.23f;
+      add(Rainbow(hue, 0.15f));
+      add(Rainbow(hue + 0.5f, 0.05f));
+      break;
+    }
+    case TextureFilter::kShadow: {
+      const f32 wave = Wave(seconds, 1.4f);
+      add(Color{0.30f, 0.16f, 0.42f, 1.0f});
+      add(Color{0.45f + 0.35f * wave, 0.05f, 0.75f + 0.25f * wave, 1.0f});
+      look.spark = 1.2f + 1.6f * wave;
+      break;
+    }
+    case TextureFilter::kElectric: {
+      // Short flashes, one after the other with no regular rhythm.
+      const u32 step = static_cast<u32>(seconds * 18.0f);
+      const f32 power = step * 7 % 13 < 3 ? 1.0f : 0.12f;
+      add(Color{power, power * 0.92f, power * 0.20f, 1.0f});
+      break;
+    }
+    case TextureFilter::kFrozen:
+      add(Color{0.62f, 0.84f, 1.0f, 0.65f});
+      add(Color{0.90f, 0.97f, 1.0f, 1.0f});
+      break;
+    case TextureFilter::kStatue:
+      add(Color{0.18f, 0.18f, 0.18f, 1.0f});
+      add(Color{0.62f, 0.58f, 0.52f, 1.0f});
+      break;
+    case TextureFilter::kGhostly:
+      add(Color{0.55f, 0.90f, 0.95f, Wave(seconds, 4.0f)});
+      break;
+    case TextureFilter::kMatrix: {
+      const bool dim = static_cast<u32>(seconds * 14.0f) % 11 == 0;
+      const f32 power = dim ? 0.35f : 0.75f + 0.25f * Wave(seconds, 1.1f);
+      add(Color{0.10f * power, power, 0.25f * power, 1.0f});
+      break;
+    }
+    case TextureFilter::kManga:
+      add(Color{0.42f, 0.42f, 0.42f, 1.0f});
+      break;
+    default: break;
+  }
+  return look;
+}
+
+// The settings that a filter changes in a model, kept to put them back when
+// the filter changes.
+#ifdef GAME_ORAS
+constexpr uptr kModelColors = 0x68; ///< A list of 6 colors for each material.
+constexpr uptr kModelMaterials = 0x6C; ///< One block for each material.
+constexpr uptr kModelDrawKinds = 0x78; ///< One byte for each material.
+#else
+constexpr uptr kModelColors = 0x70;
+constexpr uptr kModelMaterials = 0x74;
+constexpr uptr kModelDrawKinds = 0x80;
+#endif
+constexpr u32 kBlockSize = 0x174; ///< The size of the block of a material.
+/// The part of the block that holds the stages, the blending and the tests.
+constexpr u32 kSavedSize = 0x148;
+constexpr u32 kColorCount = 6;
+/// A bit of the block of the first material that says that a copy was made: a
+/// model that the game has just made does not have it.
+constexpr u32 kCopiedFlag = 0x80000000;
+constexpr u32 kCopiedWord = 0xD8;
+
+struct SavedMaterial {
+  u8 block[kSavedSize];
+  u32 colors[kColorCount];
+  u8 draw_kind;
+};
+
+struct SavedModel {
+  const H3dModel* model;
+  TextureFilter applied;
+  s32 count;
+  SavedMaterial* materials;
+};
+
+SavedModel saved_models[16];
+u32 next_saved_model = 0;
+
+template <typename T>
+T& Field(const void* base, uptr offset) {
+  return *reinterpret_cast<T*>(reinterpret_cast<uptr>(base) + offset);
+}
+
+u8* BlockOf(const H3dModel* model, s32 material) {
+  return Field<u8*>(model, kModelMaterials) + material * kBlockSize;
+}
+
+u32* ColorsOf(const H3dModel* model, s32 material) {
+  return Field<u32**>(model, kModelColors)[material];
+}
+
+void Copy(SavedModel& saved, H3dModel* model) {
+  for (s32 i = 0; i < saved.count; ++i) {
+    SavedMaterial& material = saved.materials[i];
+    memcpy(material.block, BlockOf(model, i), kSavedSize);
+    memcpy(material.colors, ColorsOf(model, i), sizeof(material.colors));
+    material.draw_kind = Field<u8*>(model, kModelDrawKinds)[i];
+  }
+  Field<u32>(BlockOf(model, 0), kCopiedWord) |= kCopiedFlag;
+}
+
+/// The words of a block that say which settings were changed: they stay, so
+/// that the game also reads the values that come back.
+bool IsChangeFlags(u32 offset) {
+  if (offset < 6 * 36) return offset % 36 % 8 == 0 && offset % 36 <= 24;
+  return offset == kCopiedWord || offset == 0xE4 || offset == 0xF4;
+}
+
+void PutBack(const SavedModel& saved, H3dModel* model) {
+  for (s32 i = 0; i < saved.count; ++i) {
+    const SavedMaterial& material = saved.materials[i];
+    u8* block = BlockOf(model, i);
+    for (u32 at = 0; at < kSavedSize; at += 4) {
+      u32 value = Field<const u32>(material.block, at);
+      const u32 now = Field<u32>(block, at);
+      if (IsChangeFlags(at)) value |= now;
+      // The blend word holds its own flags in two of its bits: the blend mode
+      // and its factors.
+      if (at == 0xF0) value |= now & 3;
+      Field<u32>(block, at) = value;
+    }
+    for (u32 no = 0; no < kColorCount; ++no) {
+      const u32 bytes = material.colors[no];
+      const Color color{(bytes & 0xFF) / 255.0f, (bytes >> 8 & 0xFF) / 255.0f,
+                        (bytes >> 16 & 0xFF) / 255.0f,
+                        (bytes >> 24) / 255.0f};
+      set_color_hook(model, i, no, color);
+    }
+    // Copying the blend word is not enough to make a model opaque again: the
+    // game turns its blending off, with the factors that go with it.
+    const u32 mode = Field<const u32>(material.block, 0xF0) >> 3 & 7;
+    if (mode == BLEND_OFF
+        && (saved.applied == TextureFilter::kHologram
+            || saved.applied == TextureFilter::kGhost
+            || saved.applied == TextureFilter::kGhostly)) {
+      model->SetBlendMode(i, BLEND_OFF);
+    }
+    Field<u8*>(model, kModelDrawKinds)[i] = material.draw_kind;
+    // The switches of the vertex program: the gloss, the edges and the light
+    // are off in a model of the game.
+    for (s32 flag = 3; flag <= 6; ++flag) {
+      if (flag == 5) continue;
+      core::GameFunction<void(H3dModel*, s32, s32, s32)>::Call(
+          address::kH3dPokemonShaderModelSetShaderSwitch, model, i, flag, 0);
+    }
+  }
+}
+
+/// Called before a filter is applied to a model: it keeps the settings of the
+/// game the first time, and puts them back when the filter is another one.
+void PrepareModel(H3dModel* model, TextureFilter filter) {
+  if (*(const u32*)model != address::kH3dPokemonShaderModelVtable) return;
+  const s32 count = model->GetMaterialCount();
+  if (count <= 0) return;
+  const bool is_copied = Field<u32>(BlockOf(model, 0), kCopiedWord)
+                         & kCopiedFlag;
+  SavedModel* saved = nullptr;
+  for (SavedModel& one : saved_models) {
+    if (one.model == model) saved = &one;
+  }
+  if (is_copied) {
+    if (saved != nullptr && saved->count == count && saved->applied != filter) {
+      PutBack(*saved, model);
+      saved->applied = filter;
+    }
+    return;
+  }
+  // A model that the game has just made. Nothing to keep without a filter.
+  if (filter == TextureFilter::kNormal) return;
+  if (saved == nullptr) {
+    saved = &saved_models[next_saved_model];
+    next_saved_model = (next_saved_model + 1) % 16;
+  }
+  delete[] saved->materials;
+  saved->materials = new (std::nothrow) SavedMaterial[count];
+  saved->model = nullptr;
+  if (saved->materials == nullptr) return;
+  saved->model = model;
+  saved->count = count;
+  saved->applied = filter;
+  Copy(*saved, model);
+}
 } // namespace
 
 void ModelFilter::Initialize() {
@@ -57,15 +349,33 @@ void ModelFilter::Initialize() {
 
 void ModelFilter::OnSetColorConstant(H3dModel* h3d_model, s32 material, s32 no,
                                      const Color& color) {
-  if (GetInstance().filter == TextureFilter::kBalloon
-      && no == H3dModel::kBalloonConstant
+  const s32 n = H3dModel::kFilterConstant - no;
+  if (n >= 0 && n < H3dModel::kFilterColorCount
+      && GetInstance().filter != TextureFilter::kNormal
       && *(const u32*)h3d_model == address::kH3dPokemonShaderModelVtable) {
-    // The color of the file would come back: keep the one of the balloon.
-    const Color balloon{38 / 255.0f, 115 / 255.0f, 230 / 255.0f, 1.0f};
-    set_color_hook(h3d_model, material, no, balloon);
-    return;
+    const FilterLook look = LookOf(GetInstance().filter, material);
+    if (n < look.count) {
+      // The color of the file would come back: keep the one of the filter.
+      set_color_hook(h3d_model, material, no, look.color[n]);
+      return;
+    }
   }
   set_color_hook(h3d_model, material, no, color);
+}
+
+void ModelFilter::Update() {
+  if (!IsInBattle()) return;
+  auto& graphics = battle::Graphics::GetInstance();
+  for (u32 i = 0; i < 6; i++) {
+    auto* battle_model = graphics.pokemon_model[i];
+    if (battle_model == nullptr) continue;
+    H3dModel* model = battle_model->h3d_model;
+    if (model == nullptr
+        || *(const u32*)model != address::kH3dPokemonShaderModelVtable) {
+      continue;
+    }
+    UpdateH3dModel(model);
+  }
 }
 
 bool ModelFilter::IsInBattle() {
@@ -156,31 +466,77 @@ void ModelFilter::UpdateH3dModel(H3dModel* h3d_model) {
   if (is_pokemon_model) {
     auto& ctx = GetInstance();
     if (ctx.filter >= TextureFilter::kCount) return;
+    PrepareModel(h3d_model, ctx.filter);
+    const FilterLook look = LookOf(ctx.filter);
+    const Color& color = look.color[0];
     switch (ctx.filter) {
-      case TextureFilter::kGrb: h3d_model->ApplyChannels(1, 0, 2, false); break;
-      case TextureFilter::kBgr: h3d_model->ApplyChannels(2, 1, 0, false); break;
-      case TextureFilter::kRbg: h3d_model->ApplyChannels(0, 2, 1, false); break;
-      case TextureFilter::kGbr: h3d_model->ApplyChannels(1, 2, 0, false); break;
-      case TextureFilter::kBrg: h3d_model->ApplyChannels(2, 0, 1, false); break;
+      case TextureFilter::kGrb:
+        h3d_model->ApplyChannels(1, 0, 2, false, color, look.color[1]);
+        break;
+      case TextureFilter::kBgr:
+        h3d_model->ApplyChannels(2, 1, 0, false, color, look.color[1]);
+        break;
+      case TextureFilter::kRbg:
+        h3d_model->ApplyChannels(0, 2, 1, false, color, look.color[1]);
+        break;
+      case TextureFilter::kGbr:
+        h3d_model->ApplyChannels(1, 2, 0, false, color, look.color[1]);
+        break;
+      case TextureFilter::kBrg:
+        h3d_model->ApplyChannels(2, 0, 1, false, color, look.color[1]);
+        break;
       case TextureFilter::kInverted: h3d_model->ApplyInvert(); break;
       case TextureFilter::kInvertedGrb:
-        h3d_model->ApplyChannels(1, 0, 2, true);
+        h3d_model->ApplyChannels(1, 0, 2, true, color, look.color[1]);
         break;
       case TextureFilter::kInvertedBgr:
-        h3d_model->ApplyChannels(2, 1, 0, true);
+        h3d_model->ApplyChannels(2, 1, 0, true, color, look.color[1]);
         break;
       case TextureFilter::kDarker: h3d_model->ApplyDarken(); break;
       case TextureFilter::kBrighter: h3d_model->ApplyOverexposed(); break;
       case TextureFilter::kAllBlack: h3d_model->ApplyPitchBlack(); break;
-      case TextureFilter::kAllWhite: h3d_model->ApplyAllWhite(); break;
-      case TextureFilter::kGrayscale: h3d_model->ApplyGrayscale(); break;
-      case TextureFilter::kSepia: h3d_model->ApplySepia(); break;
+      case TextureFilter::kAllWhite: h3d_model->ApplyAllWhite(color); break;
+      case TextureFilter::kGrayscale:
+        h3d_model->ApplyGrayscale(color, look.color[1]);
+        break;
+      case TextureFilter::kSepia: h3d_model->ApplySepia(color); break;
       case TextureFilter::kLightOnly: h3d_model->ApplyLightOnly(); break;
       case TextureFilter::kSpecularOnly: h3d_model->ApplySpecularOnly(); break;
       case TextureFilter::kRimLight: h3d_model->ApplyRimLight(); break;
-      case TextureFilter::kLiquidMetal: h3d_model->ApplyLiquidMetal(); break;
-      case TextureFilter::kGhost: h3d_model->ApplyGhost(); break;
-      case TextureFilter::kBalloon: h3d_model->ApplyBalloon(); break;
+      case TextureFilter::kGhost: h3d_model->ApplyGhost(color); break;
+      case TextureFilter::kBalloon: h3d_model->ApplyBalloon(color); break;
+      case TextureFilter::kHologram: h3d_model->ApplyHologram(color); break;
+      case TextureFilter::kChrome:
+      case TextureFilter::kGold: h3d_model->ApplyMetal(color); break;
+      case TextureFilter::kNeon: h3d_model->ApplyNeon(color); break;
+      case TextureFilter::kRainbow: h3d_model->ApplyRainbow(color); break;
+      case TextureFilter::kFoil:
+        h3d_model->ApplyFoil(color, look.color[1]);
+        break;
+      case TextureFilter::kAura: h3d_model->ApplyAura(color); break;
+      case TextureFilter::kLava: h3d_model->ApplyLava(color); break;
+      case TextureFilter::kThermal:
+        h3d_model->ApplyThermal(color, look.color[1], look.color[2]);
+        break;
+      case TextureFilter::kDisco:
+        h3d_model->ApplyDisco(color, look.color[1]);
+        break;
+      case TextureFilter::kShadow:
+        h3d_model->ApplyShadow(color, look.color[1], look.spark);
+        break;
+      case TextureFilter::kElectric: h3d_model->ApplyAura(color); break;
+      case TextureFilter::kFrozen:
+        h3d_model->ApplyFrozen(color, look.color[1]);
+        break;
+      case TextureFilter::kStatue:
+        h3d_model->ApplyStatue(color, look.color[1]);
+        break;
+      case TextureFilter::kGhostly: h3d_model->ApplyGhostly(color); break;
+      case TextureFilter::kMatrix: h3d_model->ApplyMatrix(color); break;
+      case TextureFilter::kManga: h3d_model->ApplyManga(color); break;
+      case TextureFilter::kGalaxy:
+        h3d_model->ApplyGalaxy(color, look.color[1], look.spark);
+        break;
       default: break;
     }
   }

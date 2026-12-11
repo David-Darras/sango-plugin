@@ -47,9 +47,26 @@ enum class TextureFilter : u8 {
   kLightOnly, ///< Only the light of the scene, without the textures.
   kSpecularOnly, ///< Only the shiny parts.
   kRimLight,
-  kLiquidMetal,
   kGhost, ///< The model is half transparent.
   kBalloon, ///< A blue balloon, as the targets of Super Training.
+  kHologram, ///< Blue, transparent, with bright edges that flicker.
+  kChrome, ///< A mirror metal: strong contrast and sharp lights.
+  kGold, ///< The same metal, in gold.
+  kNeon, ///< A black body with edges of light.
+  kRainbow, ///< A glossy body that goes through all the colors.
+  kFoil, ///< As a foil card: the color changes from the middle to the edges.
+  kAura, ///< The colors of the game, with a golden light around that pulses.
+  kLava, ///< A dark body where the dark parts and the edges glow.
+  kThermal, ///< As a camera that sees heat: blue, red, then yellow.
+  kGalaxy, ///< A night sky: deep violet, colored edges and sparks.
+  kDisco, ///< Each material takes its own colors, that change in rhythm.
+  kShadow, ///< A very dark violet body with a purple light that moves.
+  kElectric, ///< The colors of the game, with yellow flashes on the edges.
+  kFrozen, ///< Ice: pale blue, white edges and a strong gloss.
+  kStatue, ///< Stone: only the shades of the textures, and a dull gloss.
+  kGhostly, ///< Only the edges show, and they appear and disappear.
+  kMatrix, ///< Black, with the details and the edges in a green that blinks.
+  kManga, ///< Black and white with a strong contrast, and white edges.
   kCount,
 };
 
