@@ -154,8 +154,8 @@ void LoadMapEditorPage(MainApplication& app, void* args) {
                       "where the plugin reads them.");
 
   app.AddSection("Changes");
-  app.Add("Apply The Changes", editor.is_enabled)
-     .WithDescription("Off: the game uses its own tiles. The changes stay in "
+  app.Add("Ignore The Changes", editor.is_disabled)
+     .WithDescription("The game uses its own tiles. The changes stay in "
                       "the editor.");
   app.Add("Save When Leaving", editor.auto_save)
      .WithDescription("On: the editor writes the file when you close it and "

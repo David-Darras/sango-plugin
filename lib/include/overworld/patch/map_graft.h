@@ -76,7 +76,7 @@ public:
     s32 offset_z = 0;
   };
 
-  bool is_enabled = true;
+  bool is_disabled = false;
   bool is_logging_enabled = false;
 
   static void Initialize();

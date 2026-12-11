@@ -114,10 +114,10 @@ public:
   Mode growth = Mode::kOff;         ///< The leveling rate of a species.
   Mode catch_rate = Mode::kOff;     ///< The catch rate of a species.
   Mode moves = Mode::kOff;          ///< The data of the moves (see the four switches below).
-  bool move_types = true;           ///< With moves: the type of a move.
-  bool move_power = true;           ///< With moves: the power.
-  bool move_accuracy = true;        ///< With moves: the accuracy.
-  bool move_pp = true;              ///< With moves: the PP.
+  bool keep_move_types = false; ///< With moves: the moves keep their type.
+  bool keep_move_power = false; ///< With moves: the moves keep their power.
+  bool keep_move_accuracy = false; ///< With moves: the moves keep their accuracy.
+  bool keep_move_pp = false; ///< With moves: the moves keep their PP.
   Mode learnsets = Mode::kOff;      ///< The moves that a species learns.
   Mode wild = Mode::kOff;           ///< The wild Pokémon of a zone.
   WildStyle wild_style = WildStyle::kEverySlot;
@@ -126,7 +126,7 @@ public:
   Mode machines = Mode::kOff;       ///< The moves of the TMs (Omega Ruby and Alpha Sapphire).
   bool machine_hms = false;         ///< With machines: the HMs too. The story can need them.
   Mode trainers = Mode::kOff;       ///< The species of the Pokémon of the trainers.
-  bool trainer_strength = true;     ///< With trainers: a species with a similar total of stats.
+  bool any_trainer_strength = false; ///< With trainers: a species of any total of stats, not a similar one.
   bool trainer_moves = false;       ///< With trainers: new moves for each Pokémon.
   bool trainer_items = false;       ///< With trainers: new held items.
   Mode evolutions = Mode::kOff;     ///< The species that a Pokémon evolves into.

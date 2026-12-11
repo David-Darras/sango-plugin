@@ -233,7 +233,7 @@ void MapGraft::WarpThrough(u32 index) {
 }
 
 void MapGraft::UpdateLinks() {
-  if (link_count_ == 0 || !is_enabled) return;
+  if (link_count_ == 0 || is_disabled) return;
   if (pending_frames_ > 0) {
     pending_frames_--;
     return;
@@ -472,7 +472,7 @@ void MapGraft::Apply(WorldLayout& layout, Bundle* pack) {
 
   for (u32 i = 0; i < kMaxRequests; i++) results_[i] = Result{};
   has_moved_blocks_ = false;
-  if (!is_enabled || request_count_ == 0) return;
+  if (is_disabled || request_count_ == 0) return;
   if (pack == nullptr || pack->resource_count == 0) return;
 
   const Pristine pristine{(const File*)pack->GetResource(0),

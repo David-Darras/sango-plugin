@@ -167,7 +167,7 @@ HOOK(void*, OpenStreamFile,
       void* callback, void* argument),
      sys::address::kSoundOpenStreamFile) {
   auto& files = MusicFiles::GetInstance();
-  if (path != nullptr && files.is_enabled) {
+  if (path != nullptr && !files.is_disabled) {
     static char redirected[kPathCapacity];
     const char* name = GetFileName(path);
     bool found = false;

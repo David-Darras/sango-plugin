@@ -47,7 +47,7 @@ void TileEditor::Initialize() {
 void TileEditor::Update() {
   auto& ctx = GetInstance();
   ctx.frame_++;
-  if (!ctx.is_enabled || ctx.edit_count_ == 0) return;
+  if (ctx.is_disabled || ctx.edit_count_ == 0) return;
   if (!core::ProcessManager::IsOverworldActive()) return;
 
   Block blocks[kMaxBlocks];

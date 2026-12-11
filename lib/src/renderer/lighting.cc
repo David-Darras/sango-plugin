@@ -81,7 +81,7 @@ void Lighting::ChangeOutlineScaleHook(void* outline_manager, f32 screen_width,
   static bool had_color = false;
   auto set_color = (void (*)(void*, f32, f32, f32, f32))address::kChangeOutlineColor;
 
-  const bool has_color = ctx.use_outline && ctx.use_outline_color;
+  const bool has_color = !ctx.no_outline && ctx.use_outline_color;
   if (has_color) {
     set_color(outline_manager, ctx.outline_color.r, ctx.outline_color.g,
               ctx.outline_color.b, ctx.outline_color.a);
@@ -98,7 +98,7 @@ void Lighting::ChangeOutlineScaleHook(void* outline_manager, f32 screen_width,
     // Not `scale`: the game can give back a width that this hook changed.
     width = kGameOutlineWidth;
   }
-  if (!ctx.use_outline) width = 0.0f;
+  if (ctx.no_outline) width = 0.0f;
   change_outline_scale_hook(outline_manager, screen_width, screen_height,
                             width);
 }

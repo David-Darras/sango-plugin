@@ -336,7 +336,7 @@ void MapEditor::Update() {
   const u16 layout = WorldLayout::GetInstance().id;
   if (layout != self.loaded_layout_) self.SwitchLayout(layout);
   if (self.is_live && self.frame_ % kPollFrames == 0) self.PollText();
-  if (!self.is_enabled || self.run_count_ == 0) return;
+  if (self.is_disabled || self.run_count_ == 0) return;
   if (self.frame_ % 3 != 0) return;
   self.ApplyRuns();
 }

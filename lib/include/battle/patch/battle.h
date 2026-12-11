@@ -40,14 +40,14 @@ struct BattleSettings {
   AnimationLength mega_evolve_animation = AnimationLength::kGame;
   AnimationLength encounter_animation = AnimationLength::kGame;
   bool show_enemy_pov = false;
-  bool show_trainer_animation = true;
-  bool show_pokeball_animation = true;
+  bool no_trainer_animation = false; ///< The trainers do not move when the battle starts.
+  bool no_pokeball_animation = false; ///< No animation of the Poke Ball that opens.
   bool show_fade_in = false;
-  bool show_shiny_animation = true; ///< The stars of the game when a shiny Pokémon comes out.
+  bool no_shiny_animation = false; ///< No stars of the game when a shiny Pokémon comes out.
 
   bool no_shader = false;
   bool hp_gradient = false; ///< Colors the HP bar with a gradient from magenta to cyan.
-  bool can_use_item = true;
+  bool no_items = false; ///< The player cannot use the items of the Bag in a battle.
   bool same_ratio_for_all_pokeball = false;
   /// Shows the Pokémon with their real sizes, in a battle and in the menus.
   bool fix_pokemon_size = false;
@@ -56,8 +56,8 @@ struct BattleSettings {
   bool metronome_only = false; ///< All the moves are Metronome.
   bool show_type_helper = false; ///< Shows the effectiveness of the moves.
 
-  bool mega_restriction = true; ///< true: the rule of the game (one Mega Evolution for each side in a battle). false: the player and the trainers can Mega Evolve several Pokémon.
-  bool two_mega_per_turn = false; ///< When mega_restriction is false: two Pokémon of a side can Mega Evolve in the same turn.
+  bool no_mega_restriction = false; ///< The player and the trainers can Mega Evolve several Pokémon. The rule of the game is one Mega Evolution for each side in a battle.
+  bool several_megas_per_turn = false; ///< With no_mega_restriction: all the Pokémon of a side that fight can Mega Evolve in the same turn.
 
   f32 exp_multiplier = 1.0f; ///< Multiplies the experience after a battle.
   f32 catch_multiplier = 1.0f; ///< Multiplies the catch rate of the Poke Balls.

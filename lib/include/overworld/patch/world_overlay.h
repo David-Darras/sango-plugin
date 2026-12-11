@@ -61,7 +61,7 @@ public:
   bool is_enabled = false;
 
   // The tiles.
-  bool show_tiles = true; ///< Walls, water and wild Pokémon.
+  bool hide_tiles = false; ///< No mark of walls, water and wild Pokémon.
   bool show_trainer_blockers = false;
   bool show_decoration_spots = false;
   /// A pale tint on the plain tiles, so that the ground around the player is
@@ -72,14 +72,14 @@ public:
   bool fill_tiles = true;
 
   // The events.
-  bool show_signs = true;
-  bool show_triggers = true;
-  bool show_warps = true;
-  bool show_hidden_items = true;
+  bool hide_signs = false;
+  bool hide_triggers = false;
+  bool hide_warps = false;
+  bool hide_hidden_items = false;
 
   // The characters.
-  bool show_characters = true;
-  bool show_trainer_sight = true;
+  bool hide_characters = false;
+  bool hide_trainer_sight = false;
   bool show_script_numbers = true; ///< Writes the script of the zones.
 
   bool show_player = true; ///< A mark on the player, to check the camera.

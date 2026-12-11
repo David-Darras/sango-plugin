@@ -311,7 +311,7 @@ void WorldOverlay::FlushQuads() {
 }
 
 void WorldOverlay::DrawTileLayer(s32 player_x, s32 player_z, f32 ground) {
-  const bool wants_tiles = show_tiles || show_trainer_blockers ||
+  const bool wants_tiles = !hide_tiles || show_trainer_blockers ||
                            show_decoration_spots || show_plain_tiles;
   if (!wants_tiles) return;
   TileEditor::Block blocks[TileEditor::kMaxBlocks];
@@ -324,7 +324,7 @@ void WorldOverlay::DrawTileLayer(s32 player_x, s32 player_z, f32 ground) {
   auto classify = [&](s32 tile_x, s32 tile_z) -> TileClass {
     Tile tile;
     if (!TileEditor::Read(blocks, count, tile_x, tile_z, &tile)) return kNone;
-    if (show_tiles) {
+    if (!hide_tiles) {
       if (tile.is_impassable) return kWall;
       if (tile.is_water) return kWater;
       if (tile.permits_encounters) return kEncounter;
@@ -383,7 +383,7 @@ void WorldOverlay::DrawEventLayer(s32 player_x, s32 player_z, f32 ground) {
     AddTileQuad(x0, z0, x1 - x0, z1 - z0, ground, color);
   };
 
-  if (show_signs) {
+  if (!hide_signs) {
     for (u32 i = 0; i < TriggerEditor::GetSignCount(); i++) {
       const SignEvent* sign = TriggerEditor::GetSign(i);
       add_zone(sign->tiles.tile_x, sign->tiles.tile_z, sign->tiles.width,
@@ -391,7 +391,7 @@ void WorldOverlay::DrawEventLayer(s32 player_x, s32 player_z, f32 ground) {
                WithAlpha(0.1f, 0.9f, 1.0f, alpha));
     }
   }
-  if (show_triggers) {
+  if (!hide_triggers) {
     for (u32 i = 0; i < TriggerEditor::GetTriggerCount(); i++) {
       const TriggerEvent* trigger = TriggerEditor::GetTrigger(i);
       const Color color = trigger->check_kind == 0
@@ -402,7 +402,7 @@ void WorldOverlay::DrawEventLayer(s32 player_x, s32 player_z, f32 ground) {
                static_cast<f32>(trigger->tiles.height), color);
     }
   }
-  if (show_warps && events->warps != nullptr) {
+  if (!hide_warps && events->warps != nullptr) {
     const s32 unit = static_cast<s32>(WorldLayout::kUnitsPerTile);
     for (u32 i = 0; i < events->warp_count; i++) {
       const WarpEvent& warp = events->warps[i];
@@ -499,7 +499,7 @@ void WorldOverlay::DrawLabel(const Vec3& world, u32 number, Color color) {
 void WorldOverlay::DrawEventLabels(f32 ground) {
   if (!show_script_numbers) return;
   const f32 unit = static_cast<f32>(WorldLayout::kUnitsPerTile);
-  if (show_signs) {
+  if (!hide_signs) {
     for (u32 i = 0; i < TriggerEditor::GetSignCount(); i++) {
       const SignEvent* sign = TriggerEditor::GetSign(i);
       if (sign->id == TriggerEditor::kNoScript ||
@@ -512,7 +512,7 @@ void WorldOverlay::DrawEventLabels(f32 ground) {
       DrawLabel(center, sign->id, Color(0.6f, 1.0f, 1.0f, 1.0f));
     }
   }
-  if (show_triggers) {
+  if (!hide_triggers) {
     for (u32 i = 0; i < TriggerEditor::GetTriggerCount(); i++) {
       const TriggerEvent* trigger = TriggerEditor::GetTrigger(i);
       if (trigger->id == TriggerEditor::kNoScript ||
@@ -560,16 +560,16 @@ void WorldOverlay::DrawLegend() {
     const c16* text;
   };
   const Entry entries[] = {
-      {show_tiles, ColorOf(kWall, 0.9f), u"Wall"},
-      {show_tiles, ColorOf(kWater, 0.9f), u"Water"},
-      {show_tiles, ColorOf(kEncounter, 0.9f), u"Wild Pokemon"},
+      {!hide_tiles, ColorOf(kWall, 0.9f), u"Wall"},
+      {!hide_tiles, ColorOf(kWater, 0.9f), u"Water"},
+      {!hide_tiles, ColorOf(kEncounter, 0.9f), u"Wild Pokemon"},
       {show_trainer_blockers, ColorOf(kBlocker, 0.9f), u"Blocks trainers"},
       {show_decoration_spots, ColorOf(kDecoration, 0.9f), u"Decorations"},
       {show_plain_tiles, Color(1.0f, 1.0f, 0.85f, 0.6f), u"Plain tile"},
-      {show_signs, Color(0.1f, 0.9f, 1.0f, 0.9f), u"Sign"},
-      {show_triggers, Color(1.0f, 0.2f, 1.0f, 0.9f), u"Trigger"},
-      {show_warps, Color(0.7f, 1.0f, 0.1f, 0.9f), u"Warp"},
-      {show_trainer_sight, Color(1.0f, 0.45f, 0.0f, 0.9f), u"Trainer sight"},
+      {!hide_signs, Color(0.1f, 0.9f, 1.0f, 0.9f), u"Sign"},
+      {!hide_triggers, Color(1.0f, 0.2f, 1.0f, 0.9f), u"Trigger"},
+      {!hide_warps, Color(0.7f, 1.0f, 0.1f, 0.9f), u"Warp"},
+      {!hide_trainer_sight, Color(1.0f, 0.45f, 0.0f, 0.9f), u"Trainer sight"},
   };
   s32 y = kScreenHeight - 6;
   for (u32 i = sizeof(entries) / sizeof(entries[0]); i-- > 0;) {
@@ -605,12 +605,12 @@ void WorldOverlay::DrawTop() {
   // are over them.
   self.DrawTileLayer(player_x, player_z, ground);
   self.DrawEventLayer(player_x, player_z, ground);
-  if (self.show_trainer_sight) self.AddSightQuads(ground);
+  if (!self.hide_trainer_sight) self.AddSightQuads(ground);
   self.FlushQuads();
 
   s32 x;
   s32 y;
-  if (self.show_hidden_items) {
+  if (!self.hide_hidden_items) {
     const u32 map_id = MapManager::GetInstance().GetMapId();
     for (u32 i = 0; i < HiddenItem::kCount; i++) {
       const HiddenItem& item = HiddenItem::GetInstance(i);
@@ -623,7 +623,7 @@ void WorldOverlay::DrawTop() {
       }
     }
   }
-  if (self.show_characters) self.DrawCharacterMarks(ground);
+  if (!self.hide_characters) self.DrawCharacterMarks(ground);
   self.DrawEventLabels(ground);
 
   if (self.show_player && self.Project(player.world_pos.coords, x, y)) {

@@ -59,8 +59,8 @@ void LoadLightPage(MainApplication& app, void* args) {
   auto& ctx = renderer::Lighting::GetInstance();
 
   app.AddSection("Outlines")
-     .Add("Use Outline", ctx.use_outline)
-     .WithDescription("Off: the 3D models have no outlines.")
+     .Add("No Outlines", ctx.no_outline)
+     .WithDescription("The 3D models have no outlines.")
      .Add("Outline Scale", ctx.outline_scale)
      .WithFactor(0.1f)
      .WithDescription("The width of the outlines in battle. 0: the width "

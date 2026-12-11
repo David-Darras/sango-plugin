@@ -68,7 +68,7 @@ public:
     u32 attr;
   };
 
-  bool is_enabled = true;
+  bool is_disabled = false;
   /// Writes the file when the editor closes or when the world changes.
   bool auto_save = true;
   /// Reads the text file again each time that it changes.

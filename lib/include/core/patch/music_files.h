@@ -59,8 +59,8 @@ public:
   static constexpr u32 kNameCapacity = 40;
   static constexpr u32 kTitleCapacity = 48;
 
-  /// false: the game plays only its own files.
-  bool is_enabled = true;
+  /// true: the game plays only its own files.
+  bool is_disabled = false;
 
   /// Reads the list of the SD card. Returns the number of names.
   u32 LoadList();

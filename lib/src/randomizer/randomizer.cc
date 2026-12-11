@@ -305,8 +305,9 @@ void Randomizer::Update() {
   // The data that the game keeps for the moves and the learnsets: it loads it
   // again after a change of the settings.
   const u32 move_signature =
-      Mix(Mix(static_cast<u32>(self.moves), self.move_types * 8u + self.move_power * 4u +
-                                                self.move_accuracy * 2u + self.move_pp),
+      Mix(Mix(static_cast<u32>(self.moves),
+              !self.keep_move_types * 8u + !self.keep_move_power * 4u +
+                  !self.keep_move_accuracy * 2u + !self.keep_move_pp),
           Mix(SeedFor(self.moves, 0), 0));
   if (move_signature != self.applied_move_signature_) {
     self.applied_move_signature_ = move_signature;
@@ -556,7 +557,7 @@ void Randomizer::PatchTrainerTeam(battle::Config& config, battle::TrainerId trai
     if (old_species == 0 || old_species >= kSpeciesLimit) continue;
     const u32 key = Mix(trainer_id, i);
     Rng rng(Mix(SeedFor(self.trainers, kSaltTrainers), key));
-    const u32 species = PickSpecies(rng, old_species, self.trainer_strength);
+    const u32 species = PickSpecies(rng, old_species, !self.any_trainer_strength);
     core.species = static_cast<SpeciesId>(species);
     core.form = FormId::kNormal;
     core.ResetNickname();
@@ -653,12 +654,12 @@ void Randomizer::PatchMove(MoveId move, pokemon::MoveData& data) {
     return;
   }
   Rng rng(Mix(SeedFor(self.moves, kSaltMoves), id));
-  if (self.move_types && static_cast<u32>(data.type) < kTypeCount) {
+  if (!self.keep_move_types && static_cast<u32>(data.type) < kTypeCount) {
     data.type = static_cast<TypeId>(rng.Below(kTypeCount));
   }
   // A power of 0 or 1 is a move that does not use it: a status move, a move
   // with a fixed damage.
-  if (self.move_power && data.power > 1) {
+  if (!self.keep_move_power && data.power > 1) {
     u32 power = data.power * static_cast<u32>(rng.Between(50, 150)) / 100;
     power = (power + 2) / 5 * 5;
     if (power < 10) power = 10;
@@ -666,13 +667,13 @@ void Randomizer::PatchMove(MoveId move, pokemon::MoveData& data) {
     data.power = static_cast<u8>(power);
   }
   // 101 is a move that never misses, 0 a move that does not use it.
-  if (self.move_accuracy && data.accuracy != 0 && data.accuracy <= 100) {
+  if (!self.keep_move_accuracy && data.accuracy != 0 && data.accuracy <= 100) {
     s32 accuracy = static_cast<s32>(data.accuracy) + rng.Between(-15, 10);
     if (accuracy < 40) accuracy = 40;
     if (accuracy > 100) accuracy = 100;
     data.accuracy = static_cast<u8>(accuracy);
   }
-  if (self.move_pp && data.base_pp > 1) {
+  if (!self.keep_move_pp && data.base_pp > 1) {
     data.base_pp = static_cast<u8>(5 * rng.Between(1, 8));
   }
 }

@@ -155,8 +155,8 @@ static battle::BattleSettings s_saved_battle_settings;
 static void EnterFactoryRules() {
   auto& battle = battle::Battle::GetInstance();
   s_saved_battle_settings = battle;
-  battle.mega_restriction = true;
-  battle.can_use_item = false;
+  battle.no_mega_restriction = false;
+  battle.no_items = true;
   // The factory makes its own teams: no team of TrainerTeams. The function of
   // the factory comes after the other functions, and it does not remove them.
   battle::Setup::GetInstance().apply_trainer_teams = false;

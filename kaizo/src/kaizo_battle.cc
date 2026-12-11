@@ -81,20 +81,20 @@ void ApplyLevelCaps(battle::Team* team,
 
 void PatchBattle() {
   auto& battle = battle::Battle::GetInstance();
-  battle.can_use_item = false;
+  battle.no_items = true;
   battle.fix_pokemon_size = true;
   battle.no_shader = false;
-  battle.mega_restriction = false;
-  battle.two_mega_per_turn = true;
+  battle.no_mega_restriction = true;
+  battle.several_megas_per_turn = true;
   battle.same_ratio_for_all_pokeball = true;
   battle.encounter_animation = battle::AnimationLength::kShort;
   battle.mega_evolve_animation = battle::AnimationLength::kLong;
   battle.fixed_camera = true;
   battle.show_enemy_pov = false;
   battle.show_fade_in = true;
-  battle.show_pokeball_animation = false;
-  battle.show_shiny_animation = false;
-  battle.show_trainer_animation = false;
+  battle.no_pokeball_animation = true;
+  battle.no_shiny_animation = true;
+  battle.no_trainer_animation = true;
   battle.hp_gradient = true;
   core::MusicLock::GetInstance().is_enabled = true;
 

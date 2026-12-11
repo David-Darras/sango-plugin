@@ -78,7 +78,7 @@ public:
     u32 frame;
   };
 
-  bool is_enabled = true;
+  bool is_disabled = false;
 
   static void Initialize();
   static void Update();

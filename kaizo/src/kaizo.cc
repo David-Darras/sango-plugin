@@ -65,7 +65,7 @@ void Initialize() {
 
 void PatchOutline() {
   auto& light = renderer::Lighting::GetInstance();
-  light.use_outline = true;
+  light.no_outline = false;
   light.outline_scale = 0.0f;
 }
 

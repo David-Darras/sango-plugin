@@ -204,7 +204,7 @@ void Battle::PatchLoad() {
   auto& feat = GetInstance();
   feat.modes = feat.next_modes;
   feat.next_modes = 0;
-  if (!feat.can_use_item || feat.HasMode(TrainerMode::kNoBagItems)) {
+  if (feat.no_items || feat.HasMode(TrainerMode::kNoBagItems)) {
     WRITE8(address::kMenuEntryHpPp, 2);
     WRITE8(address::kMenuEntryStatus, 2);
     WRITE8(address::kMenuEntryBattle, 2);
@@ -222,12 +222,12 @@ void Battle::PatchLoad() {
   }
 
   // Only the limits go away: a Pokemon still needs its Mega Stone.
-  if (!feat.mega_restriction) {
+  if (feat.no_mega_restriction) {
     ARM_NOP(address::kMegaUsedByOpponent);
     // "mov r0, #0": no Mega Evolution was used.
     core::Write<u32>(address::kMegaButtonUsedCall, 0xE3A00000);
 
-    if (feat.two_mega_per_turn) {
+    if (feat.several_megas_per_turn) {
       ARM_NOP(address::kMegaChosenThisTurn);
       ARM_NOP(address::kMegaButtonTurnBranch);
     }
@@ -350,7 +350,7 @@ bool Battle::PokemonModelFrameBoxHook(f32* box, uptr model, f32 yaw,
 }
 
 void Battle::PlayAnimationHook(uptr view_manager, u16 id) {
-  if (id == kShinyAnimationId && !GetInstance().show_shiny_animation) return;
+  if (id == kShinyAnimationId && GetInstance().no_shiny_animation) return;
   IdleEffects::OnChoreographyStart();
   return play_animation_hook(view_manager, id);
 }
@@ -365,9 +365,9 @@ void Battle::StartEntryAnimationHook(void* p0, EntryAnimationData* data) {
   }
   if (config.show_enemy_pov) data->use_trainer_pov = false;
   if (config.show_fade_in) data->show_fade_in = true;
-  if (!config.show_pokeball_animation) data->skip_pokeball_animation = true;
-  if (!config.show_shiny_animation) data->show_shiny_animation = false;
-  if (kHasTrainerVisibilityFlag && !config.show_trainer_animation)
+  if (config.no_pokeball_animation) data->skip_pokeball_animation = true;
+  if (config.no_shiny_animation) data->show_shiny_animation = false;
+  if (kHasTrainerVisibilityFlag && config.no_trainer_animation)
     data->dont_show_trainer = true;
 
   TrainerModelExtension::OnEntryAnimation(data->view, data->trainer_model);

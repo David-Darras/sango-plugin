@@ -264,7 +264,7 @@ void LoadWorldLayoutPage(MainApplication& app, void* args) {
 
   app.AddSection("Layout")
      .Add("Layout ID", layout.id)
-     .Add("Graft Enabled", graft.is_enabled)
+     .Add("No Grafts", graft.is_disabled)
      .Add("Graft Logging", graft.is_logging_enabled)
      .Add("Character Logging",
           overworld::MapCharacter::GetInstance().is_logging_enabled)
@@ -274,7 +274,7 @@ void LoadWorldLayoutPage(MainApplication& app, void* args) {
 #ifdef SANGO_INGAME_EDITORS
   app.Add("Tile Editor", [](void*) { TileEditorApplication::Open(); });
 #endif
-  app.Add("Tile Edits Enabled", overworld::TileEditor::GetInstance().is_enabled)
+  app.Add("Ignore Tile Edits", overworld::TileEditor::GetInstance().is_disabled)
      .Add("Save Tile Edits", [](void*) { overworld::TileEditor::Save(); })
      .Add("Clear Tile Edits",
           [](void*) { overworld::TileEditor::ClearEdits(); })
@@ -477,7 +477,7 @@ static void LoadWorldOverlayPage(MainApplication& app, void* args) {
      .WithDescription("Shows marks on the map when the menu is closed. Turn "
          "on the Legend to see the colors.")
      .AddSection("Tiles")
-     .Add("Walls, Water, Wild Pokemon", overlay.show_tiles)
+     .Add("Hide Walls, Water, Wild Pokemon", overlay.hide_tiles)
      .WithDescription("Red: wall. Blue: water. Green: wild Pokemon.")
      .Add("Blocks Trainers", overlay.show_trainer_blockers)
      .WithDescription("Orange: the tile blocks the trainers.")
@@ -494,23 +494,23 @@ static void LoadWorldOverlayPage(MainApplication& app, void* args) {
      .Add("Opacity (%)", overlay.opacity)
      .WithBounds(10, 100)
      .AddSection("Events")
-     .Add("Signs", overlay.show_signs)
+     .Add("Hide Signs", overlay.hide_signs)
      .WithDescription("Cyan: the zone where {A} starts a script.")
-     .Add("Triggers", overlay.show_triggers)
+     .Add("Hide Triggers", overlay.hide_triggers)
      .WithDescription("Magenta: a script starts when you walk in. Pink: when "
          "you push against the zone.")
-     .Add("Warps", overlay.show_warps)
+     .Add("Hide Warps", overlay.hide_warps)
      .WithDescription("Lime: the zones that change the map.")
-     .Add("Hidden Items", overlay.show_hidden_items)
+     .Add("Hide Hidden Items", overlay.hide_hidden_items)
      .WithDescription("A yellow mark on each hidden item of the map.")
      .Add("Script Numbers", overlay.show_script_numbers)
      .WithDescription("Writes the number of the script over the zones and "
          "the characters (20 at most).")
      .AddSection("Characters")
-     .Add("Characters", overlay.show_characters)
+     .Add("Hide Characters", overlay.hide_characters)
      .WithDescription("A square on each character. Orange: a trainer. Blue: "
          "another character.")
-     .Add("Trainer Sight", overlay.show_trainer_sight)
+     .Add("Hide Trainer Sight", overlay.hide_trainer_sight)
      .WithDescription("Orange tiles: where the trainer sees the player. The "
          "line stops at the first wall.")
      .AddSection("Display")

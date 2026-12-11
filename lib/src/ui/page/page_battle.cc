@@ -165,10 +165,10 @@ void LoadBattleSettingsPage(MainApplication& app, void* args) {
      .Add("Fixed Camera", ctx.fixed_camera)
      .WithDescription("No split view and no camera animation in battle.")
      .Add("Show Enemy POV", ctx.show_enemy_pov)
-     .Add("Show Trainer Animation", ctx.show_trainer_animation)
-     .Add("Show Poke Ball Animation", ctx.show_pokeball_animation)
+     .Add("No Trainer Animation", ctx.no_trainer_animation)
+     .Add("No Poke Ball Animation", ctx.no_pokeball_animation)
      .Add("Show Fade In", ctx.show_fade_in)
-     .Add("Show Shiny Animation", ctx.show_shiny_animation)
+     .Add("No Shiny Animation", ctx.no_shiny_animation)
 #ifdef GAME_ORAS
      .Add("Show Shiny Effect", battle::ShinyEntry::GetInstance().is_enabled)
      .WithDescription("Big stars and a flash of all the colors when a shiny "
@@ -205,17 +205,17 @@ void LoadBattleSettingsPage(MainApplication& app, void* args) {
      .WithDescription("Run works in a trainer battle. Applies at the next "
                       "battle.")
 #endif
-     .Add("Can Use Items", ctx.can_use_item)
-     .WithDescription("Off: the player cannot use the items of the Bag in "
+     .Add("No Items", ctx.no_items)
+     .WithDescription("The player cannot use the items of the Bag in "
                       "battle.")
-     .Add("One Mega Evolution", ctx.mega_restriction)
-     .WithDescription("On: the rule of the game, one Mega Evolution for "
-                      "each side in a battle. Off: you and the trainers can "
-                      "Mega Evolve several Pokemon.")
-     .Add("Two Megas In A Turn", ctx.two_mega_per_turn)
-     .WithDescription("When One Mega Evolution is Off: in a Double Battle, "
-                      "two Pokemon of a side can Mega Evolve in the same "
-                      "turn.")
+     .Add("No Mega Evolution Limit", ctx.no_mega_restriction)
+     .WithDescription("You and the trainers can Mega Evolve several "
+                      "Pokemon. The rule of the game is one for each side "
+                      "in a battle.")
+     .Add("Several Megas In A Turn", ctx.several_megas_per_turn)
+     .WithDescription("With No Mega Evolution Limit: in a Double or a "
+                      "Triple Battle, the Pokemon of a side can all Mega "
+                      "Evolve in the same turn.")
      .Add("Real Pokemon Sizes", ctx.fix_pokemon_size)
      .WithDescription("Shows the Pokemon with their real sizes. A Pokemon "
                       "that flies comes down to the ground. In the menus, a "
