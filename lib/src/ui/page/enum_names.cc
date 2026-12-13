@@ -2,6 +2,8 @@
 
 #include "ui/page/enum_names.h"
 
+#include "overworld/patch/studio_map.h"
+
 namespace ui {
 
 #ifdef GAME_XY
@@ -776,7 +778,7 @@ const c8* kMapNames[360] = {
 #endif
 
 #ifndef GAME_XY
-const c8* kMapNames[536] = {
+const c8* kMapNames[1024] = {
     "Unknow 0",
     "Unknow 1",
     "Unknow 2",
@@ -1796,5 +1798,14 @@ const c8* kSoundEffectNames[119] = {
     "System 85",
 };
 #endif
+
+u32 GetMapNameCount() {
+#ifdef GAME_ORAS
+  static constexpr u32 kGameMaps = 536;
+  return overworld::StudioMap::ApplyNames(kMapNames, SIZE(kMapNames), kGameMaps);
+#else
+  return SIZE(kMapNames);
+#endif
+}
 
 } // namespace ui

@@ -46,6 +46,13 @@ constexpr u32 kListCapacity = 32 * 1024;
 // restart the music that it already plays.
 constexpr BackgroundMusicId kCarriers[2] = {BackgroundMusicId::kDefault,
                                             BackgroundMusicId::kBicycle};
+// The musics that carry the musics of Sango Studio: two stage musics of X and Y
+// that this game has and never plays. Their files are not read.
+constexpr u32 kMapCarrierIds[MusicFiles::kMapCarrierCount] = {
+    sys::Sound::kBankBackgroundMusic + 166,
+    sys::Sound::kBankBackgroundMusic + 175};
+constexpr const char* kMapCarrierFiles[MusicFiles::kMapCarrierCount] = {
+    "bgm_xy_sp_stage.dspadpcm.bcstm", "bgm_xy_sp_stage_02.dspadpcm.bcstm"};
 // PlayFile() asks for a file. If the game does not start a music before this
 // time, the request ends.
 constexpr u64 kPendingTicks = 3ull * SYSCLOCK_ARM11;
@@ -150,6 +157,33 @@ void MusicFiles::PlayFile(u32 index) {
   MusicLock::Play(kCarriers[use_second_carrier_ ? 1 : 0]);
 }
 
+u32 MusicFiles::ResolveMapMusic(u32 sound_id) {
+#ifdef GAME_ORAS
+  if ((sound_id & 0xFFFF0000) != kMapMusicBase) return sound_id;
+  const u16 number = static_cast<u16>(sound_id);
+  for (u32 i = 0; i < kMapCarrierCount; i++) {
+    if (carried_[i] == number) return kMapCarrierIds[i];
+  }
+  // The carrier that plays keeps its music: the game does not restart a music
+  // that it already plays.
+  const u32 playing = MusicLock::GetInstance().GetPlaying();
+  u32 slot = next_carrier_;
+  if (playing == kMapCarrierIds[slot]) slot = 1 - slot;
+  next_carrier_ = 1 - slot;
+  carried_[slot] = number;
+  return kMapCarrierIds[slot];
+#else
+  return sound_id;
+#endif
+}
+
+u32 MusicFiles::GetCarried(const char* file_name) const {
+  for (u32 i = 0; i < kMapCarrierCount; i++) {
+    if (std::strcmp(file_name, kMapCarrierFiles[i]) == 0) return carried_[i];
+  }
+  return 0;
+}
+
 const char* MusicFiles::TakePendingName() {
   if (!has_pending_) return nullptr;
   has_pending_ = false;
@@ -171,6 +205,14 @@ HOOK(void*, OpenStreamFile,
     static char redirected[kPathCapacity];
     const char* name = GetFileName(path);
     bool found = false;
+    if (const u32 number = files.GetCarried(name)) {
+      std::snprintf(redirected, sizeof(redirected), "%scustom/%lu%s", kFolder,
+                    number, kExtension);
+      if (Exists(redirected)) {
+        return original(stream, redirected, begin, length, is_tryable, callback,
+                        argument);
+      }
+    }
     if (StartsWith(name, "bgm_")) {
       if (const char* pending = files.TakePendingName()) {
         std::snprintf(redirected, sizeof(redirected), "%s%s%s", kFolder,

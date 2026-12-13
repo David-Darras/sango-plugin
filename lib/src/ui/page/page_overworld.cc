@@ -28,6 +28,7 @@
 #include "overworld/native/map_manager.h"
 #include "overworld/native/model_manager.h"
 #include "overworld/native/prop_model_manager.h"
+#include "overworld/patch/studio_map.h"
 #include "overworld/native/weather_manager.h"
 #include "overworld/native/world_layout.h"
 #include "overworld/patch/day_care.h"
@@ -288,11 +289,11 @@ void LoadWorldLayoutPage(MainApplication& app, void* args) {
        .Add("Is Applied", result.is_applied)
        .WithReadOnly()
        .Add("Anchor Map", request.anchor)
-       .WithArray(kMapNames, SIZE(kMapNames))
+       .WithArray(kMapNames, GetMapNameCount())
        .Add("Side", request.side)
        .WithArray(kSideNames, SIZE(kSideNames))
        .Add("Grafted Map", request.map)
-       .WithArray(kMapNames, SIZE(kMapNames))
+       .WithArray(kMapNames, GetMapNameCount())
        .Add("Shift (blocks)", request.shift)
        .WithMin(-31)
        .WithMax(31)
@@ -304,11 +305,11 @@ void LoadWorldLayoutPage(MainApplication& app, void* args) {
     auto& link = overworld::MapGraft::GetLink(i);
     app.AddSection(LINK_NAMES[i])
        .Add("Leaving Map", link.from)
-       .WithArray(kMapNames, SIZE(kMapNames))
+       .WithArray(kMapNames, GetMapNameCount())
        .Add("Through Side", link.side)
        .WithArray(kSideNames, SIZE(kSideNames))
        .Add("Lands On Map", link.to)
-       .WithArray(kMapNames, SIZE(kMapNames))
+       .WithArray(kMapNames, GetMapNameCount())
        .Add("Tile X", link.tile_x)
        .WithBounds(0, WorldLayout::kMaxWidth * WorldLayout::kTilesPerBlockSide)
        .Add("Tile Z", link.tile_z)
@@ -432,7 +433,7 @@ void LoadHiddenItemPage(MainApplication& app, void* args) {
      .Add("Tile Z", hidden_item.tile_z)
      .Add("Height", hidden_item.height)
      .Add("Map ID", hidden_item.map_id)
-     .WithArray(kMapNames, SIZE(kMapNames))
+     .WithArray(kMapNames, GetMapNameCount())
      .AddSection("Respawn")
      .Add("Respawn Rate", &hidden_item.flags, 0, 7)
      .WithBounds(0, 127)
@@ -453,7 +454,7 @@ void LoadRandomHiddenItemPage(MainApplication& app, void* args) {
 
   app.AddSection("Place")
      .Add("Map ID", random_item.map_id)
-     .WithArray(kMapNames, SIZE(kMapNames))
+     .WithArray(kMapNames, GetMapNameCount())
      .Add("UID", &random_item.flags, 0, 15)
      .Add("Is Mirage Spot", &random_item.flags, 15, 1)
      .Add("Tile X", random_item.tile_x)
@@ -614,7 +615,7 @@ void LoadLocationPage(MainApplication& app, void* args) {
      .Add("Reload Map", RefreshMap)
      .WithDescription("Closes the menu and loads the current map again.")
      .Add("Map", map_manager.GetMapId())
-     .WithArray(kMapNames, SIZE(kMapNames))
+     .WithArray(kMapNames, GetMapNameCount())
      .WithReadOnly()
      .WithDescription("The map where the player is now.")
      .Add("Map ID", map_manager.GetMapId())
@@ -635,7 +636,7 @@ void LoadLocationPage(MainApplication& app, void* args) {
          "has 720 x 720 units.")
      .AddSection("Teleport To")
      .Add("Map", target_map)
-     .WithArray(kMapNames, SIZE(kMapNames))
+     .WithArray(kMapNames, GetMapNameCount())
      .WithCallback(Teleport)
      .WithDescription("Press {A} to teleport to this map and to the tile "
          "below.")

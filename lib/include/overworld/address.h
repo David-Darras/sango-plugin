@@ -52,6 +52,28 @@ constexpr uptr kPlayerSetCommand = GAME_ADDRESS(0, 0x0076A6F4);
 /// first parameter is the object that keeps these resources (ORAS only).
 constexpr uptr kGetResidentModel = GAME_ADDRESS(0, 0x0075B450);
 constexpr uptr kLoadMapData = GAME_ADDRESS(0x003BCFA0, 0x003D9BD4);
+/// The size of the table of the settings of all the maps, in bytes: a number in
+/// the code that the game reads (ORAS only). It is the size of the memory that
+/// the table gets, and the size that the table must have when the game has read
+/// it.
+constexpr uptr kZoneTableSize = GAME_ADDRESS(0, 0x00112C04);
+/// The pointer to the table of the settings of all the maps: the game reads the
+/// table once, when it starts (ORAS only).
+constexpr uptr kZoneTablePointer = GAME_ADDRESS(0, 0x005F45BC);
+/// The two checks that a map number is below the number of maps of the game:
+/// "cmp rn, #536" (ORAS only). The game stops when the number is not below.
+constexpr uptr kZoneNumberCheck1 = GAME_ADDRESS(0, 0x003D9A30);
+constexpr uptr kZoneNumberCheck2 = GAME_ADDRESS(0, 0x003D9CB4);
+/// The table of the script that each map loads when the player comes in: one
+/// number for each map of the game, 536 of them (ORAS only).
+constexpr uptr kZoneScriptTable = GAME_ADDRESS(0, 0x00587D74);
+/// The two words of the code that hold the address of kZoneScriptTable (ORAS
+/// only).
+constexpr uptr kZoneScriptTableRef1 = GAME_ADDRESS(0, 0x003FB6E4);
+constexpr uptr kZoneScriptTableRef2 = GAME_ADDRESS(0, 0x003FFA50);
+/// In the code of the field module: the call that stops the game when a map
+/// block has less than 7 files at the time the game starts to build it.
+constexpr uptr kMapBlockFileCountCheck = GAME_ADDRESS(0, 0x00711964);
 constexpr uptr kGetDexNavTable = GAME_ADDRESS(0, 0x004013A4);
 constexpr uptr kGetEncounterContactAction = GAME_ADDRESS(0, 0x0076E10C);
 constexpr uptr kGetOverworldBackgroundMusic = GAME_ADDRESS(

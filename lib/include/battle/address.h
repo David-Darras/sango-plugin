@@ -43,6 +43,10 @@ constexpr uptr kStartMegaEvolutionAnimation = GAME_ADDRESS(0x006E465C, 0x0072EF1
 constexpr uptr kStartEntryAnimation = GAME_ADDRESS(0x007255BC, 0x00775354);
 constexpr uptr kPlayAnimation = GAME_ADDRESS(0x007027AC, 0x007510A8);
 constexpr uptr kUpdateView = GAME_ADDRESS(0x006EE0AC, 0x0073B60C);
+/// Tells if the camera is inside the box of a Pokemon model. ORAS only.
+constexpr uptr kPokemonModelHitsCamera = GAME_ADDRESS(0, 0x0071FCD0);
+/// Tells if a Pokemon model is far enough in front of the camera. ORAS only.
+constexpr uptr kPokemonModelInFrontOfCamera = GAME_ADDRESS(0, 0x00720B6C);
 constexpr uptr kUpdateGauge = GAME_ADDRESS(0x006D4578, 0x0071E174);
 constexpr uptr kTypeChart = GAME_ADDRESS(0x0077A2A8, 0x007CE428);
 // The effect of a type against a type: the number of the result (0 no effect,

@@ -118,6 +118,9 @@ constexpr uptr kH3dModelGetTranslate = GAME_ADDRESS(0x0049D104, 0x004CCFD8);
 constexpr uptr kH3dModelSetRotate = GAME_ADDRESS(0x0037FD10, 0x003966E0);
 constexpr uptr kH3dModelSetScale = GAME_ADDRESS(0x00384B78, 0x0039B594);
 constexpr uptr kH3dModelSetShaderSymbol = GAME_ADDRESS(0x003812D0, 0x00397BCC);
+/// The vertical field of view of a camera, in radians. ORAS only.
+constexpr uptr kCameraGetFovY = GAME_ADDRESS(0, 0x004CC3B0);
+constexpr uptr kCameraSetFovY = GAME_ADDRESS(0, 0x00394770);
 /// More functions of the 3D models. ORAS only.
 constexpr uptr kH3dModelSetVisible = GAME_ADDRESS(0, 0x00396558);
 constexpr uptr kH3dModelSetMeshNodeVisible = GAME_ADDRESS(0, 0x00396CE8);

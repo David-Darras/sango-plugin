@@ -24,6 +24,7 @@
 
 #include "overworld/patch/overworld.h"
 #include "core/hook.h"
+#include "core/patch/music_files.h"
 #include "core/patch/music_lock.h"
 #include "overworld/patch/day_care.h"
 #include "system/native/sound.h"
@@ -64,7 +65,8 @@ u32 Overworld::GetBackgroundMusic(u32 sound_manager, u32 map_id, u32 player_form
     return sys::Sound::kBankBackgroundMusic +
            static_cast<u32>(instance.background_music);
   }
-  return get_background_music_hook(sound_manager, map_id, player_form);
+  return core::MusicFiles::GetInstance().ResolveMapMusic(
+      get_background_music_hook(sound_manager, map_id, player_form));
 }
 
 } // namespace overworld

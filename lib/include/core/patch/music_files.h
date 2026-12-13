@@ -43,6 +43,12 @@ namespace core {
  *   ".dspadpcm.bcstm", then "|", then the title that the menu shows. Without
  *   "|", the title is the name.
  *
+ * A map can have a music that the game does not have: its value in the
+ * settings of the map is kMapMusicBase plus a number, and its file is
+ * `sdmc:/sango-studio/music/custom/<number>.dspadpcm.bcstm` (Sango Studio
+ * writes it). ResolveMapMusic() gives the game a music that it never plays in
+ * its place, and the hook reads the file of the number for it (ORAS only).
+ *
  * The same hook reads the sound effects from a copy of the sound archive:
  * when the file `sdmc:/sango-studio/music/sango_sound.bcsar` exists, the game reads
  * the sounds that the archive holds (the sequences, the banks and the waves)
@@ -58,6 +64,25 @@ public:
   static constexpr u32 kMaxFiles = 400;
   static constexpr u32 kNameCapacity = 40;
   static constexpr u32 kTitleCapacity = 48;
+
+  /// The value of the first music of Sango Studio in the settings of a map.
+  static constexpr u32 kMapMusicBase = 0x00530000;
+  /// The number of musics of the game that carry the musics of Sango Studio:
+  /// two, because the game fades a music out while the next one starts.
+  static constexpr u32 kMapCarrierCount = 2;
+
+  /**
+   * @brief Turns the music of a map into a music that the game can play.
+   *
+   * @param sound_id The music that the settings of the map ask for.
+   * @return The same id for a music of the game; a carrier for a music of
+   *         Sango Studio.
+   */
+  u32 ResolveMapMusic(u32 sound_id);
+
+  /// Returns the number of the music of Sango Studio that a file of the game
+  /// carries, or 0.
+  u32 GetCarried(const char* file_name) const;
 
   /// true: the game plays only its own files.
   bool is_disabled = false;
@@ -97,6 +122,8 @@ private:
   u64 pending_tick_ = 0; ///< The time of PlayFile().
   bool has_pending_ = false;
   bool use_second_carrier_ = false;
+  u16 carried_[kMapCarrierCount] = {}; ///< The number that each carrier plays.
+  u32 next_carrier_ = 0;
 };
 
 } // namespace core

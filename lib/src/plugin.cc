@@ -49,6 +49,7 @@
 #include "core/patch/game_speed.h"
 #include "core/patch/text_editor.h"
 #include "overworld/patch/map_editor.h"
+#include "overworld/patch/studio_map.h"
 #include "overworld/patch/zone_settings.h"
 #include "script/patch/data_scripts.h"
 #include "script/patch/studio_events.h"

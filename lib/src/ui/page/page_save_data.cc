@@ -1132,7 +1132,7 @@ void LoadSaveDataBerryTreePage(MainApplication& app, void* args) {
      .Add("Use Default Berry", tree.use_default_berry)
      .AddSection("Place")
      .Add("Map ID", loc.map_id)
-     .WithArray(kMapNames, SIZE(kMapNames))
+     .WithArray(kMapNames, GetMapNameCount())
      .Add("Tile X", loc.tile_x)
      .Add("Tile Z", loc.tile_z)
      .Add("Height", loc.height);

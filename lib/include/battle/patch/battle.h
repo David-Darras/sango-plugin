@@ -119,6 +119,8 @@ private:
   static Color8 GetHpGaugeColor(f32 ratio);
   static void UpdateGaugeHook(uptr gauge, u16 max_hp, u32 new_hp);
   static void UpdateViewHook(uptr self);
+  static bool ModelHitsCameraHook(uptr model, const Vec3* position, f32 near);
+  static bool ModelInFrontOfCameraHook(uptr model);
   static void PokemonModelSettingsHook(uptr model, uptr p0, uptr p1);
   static bool PokemonModelFrameBoxHook(f32* box, uptr model, f32 yaw,
                                        bool is_on_ground);

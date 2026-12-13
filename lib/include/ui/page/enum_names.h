@@ -19,9 +19,14 @@ extern const c8* kBackgroundMusicNames[216];
 extern const c8* kMapNames[360];
 #endif
 #ifndef GAME_XY
-/// The names of MapId. The index is the value.
-extern const c8* kMapNames[536];
+/// The names of MapId. The index is the value. The first 536 are the maps of the
+/// game; the next ones are for the maps that Sango Studio made after them (see
+/// overworld::StudioMap::ApplyNames()).
+extern const c8* kMapNames[1024];
 #endif
+/// The number of names of kMapNames to show in a list: the maps of the game and
+/// the maps of Sango Studio after them. Call it each time a page is made.
+u32 GetMapNameCount();
 /// The names of ModelId. The index is the value.
 extern const c8* kModelNames[354];
 #ifndef GAME_XY

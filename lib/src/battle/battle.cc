@@ -36,6 +36,7 @@
 #include "battle/patch/game_extension.h"
 #include "battle/patch/type_chart.h"
 #include "core/hook.h"
+#include "overworld/patch/camera.h"
 #include "overworld/patch/overworld.h"
 #include "system/native/sound.h"
 #include "pokemon/address.h"
@@ -51,6 +52,8 @@ core::Hook<void(void*, u8, bool)> start_mega_evolution_animation_hook;
 core::Hook<void(void*, EntryAnimationData*)> start_entry_animation_hook;
 core::Hook<void(uptr, u16)> play_animation_hook;
 core::Hook<void(uptr)> update_view_hook;
+core::Hook<bool(uptr, const Vec3*, f32)> model_hits_camera_hook;
+core::Hook<bool(uptr)> model_in_front_of_camera_hook;
 core::Hook<void(uptr, uptr, uptr)> pokemon_model_settings_hook;
 core::Hook<bool(f32*, uptr, f32, bool)> pokemon_model_frame_box_hook;
 // The update of the model of one Pokémon (sub_47748C, Alpha Sapphire): it reads the model at +0x1D0
@@ -108,6 +111,44 @@ bool HasNewFaint(const Team& team) {
   return has_new_faint;
 }
 
+/// The offset of the camera of the game in the battle view.
+constexpr u32 kViewCameraOffset = 0x1F4;
+
+uptr kept_angle_view = 0; ///< The view that has the kept angle (0: none).
+f32 kept_angle = 0.0f;    ///< The field of view that stays.
+
+/// Returns true when a camera mode of the plugin replaces the camera of the
+/// game in battle.
+bool HasPluginCamera() {
+  return overworld::Camera::GetInstance().battle_state !=
+         overworld::CameraState::kIdle;
+}
+
+/// Keeps the field of view while the camera is one of the plugin: the game
+/// cannot zoom. Call it before the update of the view to read the angle, and
+/// after it to set the angle again.
+void KeepViewAngle(uptr view, bool is_after_update) {
+#ifdef GAME_ORAS
+  if (!HasPluginCamera()) {
+    kept_angle_view = 0;
+    return;
+  }
+  const uptr camera = READ32(view + kViewCameraOffset);
+  if (camera == 0) return;
+  if (!is_after_update && kept_angle_view != view) {
+    kept_angle = core::GameFunction<f32(uptr)>::Call(
+        renderer::address::kCameraGetFovY, camera);
+    kept_angle_view = view;
+  } else if (is_after_update && kept_angle_view == view) {
+    core::GameFunction<void(uptr, f32)>::Call(renderer::address::kCameraSetFovY,
+                                              camera, kept_angle);
+  }
+#else
+  (void)view;
+  (void)is_after_update;
+#endif
+}
+
 void FaintTeam(Team& team) {
   for (u32 i = 0; i < team.count && i < kLevelUpSlots; i++) {
     if (team.pokemon[i] != nullptr) team.pokemon[i]->hp = 0;
@@ -131,6 +172,11 @@ void Battle::Initialize() {
   update_view_hook.Install(address::kUpdateView, UpdateViewHook,
                            address::kVtable);
 #ifdef GAME_ORAS
+  model_hits_camera_hook.Install(address::kPokemonModelHitsCamera,
+                                 ModelHitsCameraHook, address::kVtable);
+  model_in_front_of_camera_hook.Install(address::kPokemonModelInFrontOfCamera,
+                                        ModelInFrontOfCameraHook,
+                                        address::kVtable);
   pokemon_model_update_hook.Install(kPokemonModelUpdate, PokemonModelUpdateHook);
 #endif
   pokemon_model_settings_hook.Install(pokemon::address::kPokemonModelSettings,
@@ -315,9 +361,22 @@ void Battle::UpdateViewHook(uptr self) {
   IdleEffects::Update(self);
   RestCamera::Update();
   Dynamax::Update(self);
+  KeepViewAngle(self, false);
   update_view_hook(self);
+  KeepViewAngle(self, true);
   Dynamax::AfterUpdate(self);
   Ground::Update(self);
+}
+
+bool Battle::ModelHitsCameraHook(uptr model, const Vec3* position, f32 near) {
+  // The game hides this Pokémon for its own camera, which is not on the screen.
+  if (HasPluginCamera()) return false;
+  return model_hits_camera_hook(model, position, near);
+}
+
+bool Battle::ModelInFrontOfCameraHook(uptr model) {
+  if (HasPluginCamera()) return true;
+  return model_in_front_of_camera_hook(model);
 }
 
 void Battle::PokemonModelSettingsHook(uptr model, uptr p0, uptr p1) {
