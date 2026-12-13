@@ -43,12 +43,12 @@ namespace overworld {
  *
  * When the player enters another world, the editor writes the changes of the
  * old world to its file (if auto-save is on), then reads the file of the new
- * world. The files are `sdmc:/sango/maps/layout_<number>.tiles`.
+ * world. The files are `sdmc:/sango-studio/plugin/maps/layout_<number>.tiles`.
  *
  * The editor can write the tiles around the player to a text file, one
  * character for each tile, and read the file again. With the live reload,
  * it reads the file each time that it changes, so the player can edit the
- * map on a computer. The file is `sdmc:/sango/maps/layout_<number>.txt`.
+ * map on a computer. The file is `sdmc:/sango-studio/plugin/maps/layout_<number>.txt`.
  *
  * The editor does not know the original attribute of a tile. To get the
  * original tiles again, clear the edits and load the map again.

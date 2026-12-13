@@ -22,6 +22,7 @@
  * The declarations are in pokemon/patch/model_loader.h.
  */
 
+#include "core/data_folder.h"
 #include "pokemon/patch/model_loader.h"
 
 #include <cstdio>
@@ -101,8 +102,8 @@ void Trace(const c8* text, u32 a = 0, u32 b = 0) {
     size += snprintf(out + size, sizeof(out) - size, "%s\n",
                      lines[i % kLines]);
   }
-  sys::File::CreateDirectory(u"sdmc:/sango");
-  sys::File file(u"sdmc:/sango/follow_trace.txt", true);
+  core::MakeDataFolder();
+  sys::File file(u"sdmc:/sango-studio/plugin/follow_trace.txt", true);
   if (file.IsOpen()) file.Write(out, size);
 }
 } // namespace

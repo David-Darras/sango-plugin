@@ -76,7 +76,7 @@ void* FindResidentModels() {
 #endif
 const c16 kMapsFolder[] = SANGO_DATA_PATH(u"maps");
 // Shared by all the products, like the folders of the models.
-const c16 kPackPath[] = u"sdmc:/sango/grass/grass.pc";
+const c16 kPackPath[] = u"sdmc:/sango-studio/plugin/grass/grass.pc";
 constexpr u32 kPlacedMagic = 0x31535247;  // "GRS1"
 
 void MakePlacedPath(u32 layout, c16* out) {
@@ -84,7 +84,7 @@ void MakePlacedPath(u32 layout, c16* out) {
                       static_cast<int>(layout));
 }
 
-constexpr const c16* kTracePath = u"sdmc:/sango/tall_grass.log";
+constexpr const c16* kTracePath = u"sdmc:/sango-studio/plugin/tall_grass.log";
 
 void Trace(const c8* step) {
   static u32 offset = 0;
@@ -165,7 +165,7 @@ bool TallGrass::LoadXyResources() {
   if (pack == nullptr) {
     // The heap of the field may be not ready: try some times.
     if (++ctx.xy_failures_ >= kPackAttempts) {
-      ui::Log::Print(u"tall grass: no file sango/grass/grass.pc");
+      ui::Log::Print(u"tall grass: no file sango-studio/plugin/grass/grass.pc");
       ctx.is_xy_missing_ = true;
     }
     return false;

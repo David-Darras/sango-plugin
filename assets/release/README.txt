@@ -15,7 +15,7 @@ You need
 What is in this zip
 -------------------
   luma/plugins/000400000011C500/sango_plugin.3gx   The plugin.
-  sango/types/, sango/items/                       The icons of the plugin.
+  sango-studio/plugin/types/, sango-studio/plugin/items/                       The icons of the plugin.
   README.txt                                       This file.
 
 Install the plugin
@@ -38,7 +38,7 @@ have NO folder inside: they hold the files directly. So you must make the
 folder yourself, then unzip the pack INSIDE this folder.
 
 The folders go in the "sango" folder of the SD card:
-  Azahar on Windows:  %APPDATA%/Azahar/sdmc/sango/
+  Azahar on Windows:  %APPDATA%/Azahar/sdmc/sango-studio/plugin/
   A 3DS console:      sango/ at the root of the SD card.
 Make the "sango" folder if it does not exist.
 
@@ -67,15 +67,15 @@ Make the "sango" folder if it does not exist.
 
 5. Tall grass (the 5 kinds of grass of Pokemon X and Y, optional):
      {{GRASS_URL}}
-   This is one file, not an archive. Make the folder  sango/grass/  and copy
-   the file in it. You must get sango/grass/grass.pc .
+   This is one file, not an archive. Make the folder  sango-studio/plugin/grass/  and copy
+   the file in it. You must get sango-studio/plugin/grass/grass.pc .
 
 6. Battle backgrounds (the backgrounds of the battles of Pokemon X and Y,
    optional):
      {{BACKGROUNDS_URL}}
    Unzip the pack in  sango/ . The pack has its own folders:
-   sango/battle_background/ and sango/names/ . You must get files like
-   sango/battle_background/index.bin and sango/names/bgground.bin .
+   sango-studio/plugin/battle_background/ and sango-studio/plugin/names/ . You must get files like
+   sango-studio/plugin/battle_background/index.bin and sango-studio/plugin/names/bgground.bin .
 
 If a file is in sango/ and not in its folder, the plugin does not find it.
 Without the packs the plugin works, but the new Pokemon, the new characters,

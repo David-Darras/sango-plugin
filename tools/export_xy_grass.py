@@ -8,7 +8,7 @@ of wind). The tool takes the 5 models, converts them to the format of ORAS with
 the library SPICA.dll of the program SPICA (Windows only, see
 tools/convert_bch.ps1), and writes one pack, grass.pc.
 
-Copy the pack to sdmc:/sango/grass/grass.pc. In the game, the page
+Copy the pack to sdmc:/sango-studio/plugin/grass/grass.pc. In the game, the page
 Overworld > Tall Grass places the grass on the tiles in front of the player.
 
 These files are data of the game: do not share them.

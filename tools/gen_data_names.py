@@ -3,7 +3,7 @@
 
 This tool reads the enums of the library and writes one file for each kind of
 name (species.bin, move.bin...) in the given folder. The plugin reads the
-files from sdmc:/sango/names.
+files from sdmc:/sango-studio/plugin/names.
 
   python tools/gen_data_names.py --names <folder>
 

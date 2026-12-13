@@ -65,7 +65,7 @@ struct ItemSpec {
   /// of an item of the game.
   ///
   /// The icon of its own is the file `items/<name>.bclim` of the data folder
-  /// (sdmc:/sango for the overlay, see core/data_folder.h), with the
+  /// (sdmc:/sango-studio/plugin for the overlay, see core/data_folder.h), with the
   /// same letters as the name (for example `Plasma Core.bclim`). The image has
   /// 30 x 30 pixels (see tools/png_to_item_icon.py).
   ItemId icon_item;

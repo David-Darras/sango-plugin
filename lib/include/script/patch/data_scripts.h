@@ -35,7 +35,7 @@ namespace script {
  * 32000 to 32011. A sign, a trigger or a character that uses one of these
  * numbers starts the script (see overworld::TriggerEditor).
  *
- * The scripts are in the file `sdmc:/sango/scripts.txt`. Each line is
+ * The scripts are in the file `sdmc:/sango-studio/plugin/scripts.txt`. Each line is
  * `script step action parameter1 parameter2 text`.
  */
 class DataScripts {

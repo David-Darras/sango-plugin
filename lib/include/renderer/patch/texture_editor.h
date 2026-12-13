@@ -59,7 +59,7 @@ struct TextureTarget {
  * color count (the ETC1 formats) are not supported. ORAS only.
  *
  * The editor can keep a changed texture on the SD card, in the folder
- * sdmc:/sango/textures. A file is named after the original pixels of the
+ * sdmc:/sango-studio/plugin/textures. A file is named after the original pixels of the
  * texture (a hash of them), so that any model with the same texture gets the
  * change again when the game makes it.
  */

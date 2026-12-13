@@ -34,13 +34,13 @@ namespace core {
  *
  * @code
  * static core::Ini ini;  // 8 KB: do not put it on the stack.
- * if (ini.Load(u"sdmc:/sango/menu.ini")) {
+ * if (ini.Load(u"sdmc:/sango-studio/plugin/menu.ini")) {
  *   bool shadow = ini.GetBool("menu", "text_shadow", true);
  * }
  * ini.Clear();
  * ini.AddSection("menu");
  * ini.SetInt("text_shadow", 1);
- * ini.Save(u"sdmc:/sango/menu.ini");
+ * ini.Save(u"sdmc:/sango-studio/plugin/menu.ini");
  * @endcode
  */
 class Ini {

@@ -80,7 +80,7 @@ public:
   static bool LoadDecoration(LoadedModel* out, u32 decoration_index,
                              const Vec3& position);
   /// Reads a model pack from the SD card.
-  /// Adds a line to the file sdmc:/sango/follow_trace.txt (the last 24 lines
+  /// Adds a line to the file sdmc:/sango-studio/plugin/follow_trace.txt (the last 24 lines
   /// stay). The file shows the last step before a freeze.
   static void TraceStep(const c8* text, u32 a = 0, u32 b = 0);
   /// Forgets the memory that the loader kept in the heaps of the game: the

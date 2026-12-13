@@ -79,14 +79,6 @@ s32 GameSpeed::UpdateFrameHook(uptr addr) {
     return res;
   }
 
-  if (ctx.game_speed < 0) {
-    s32 divider = -ctx.game_speed;
-    if (ctx.frame_count % divider == 0) {
-      return update_frame_hook(addr);
-    }
-    return 1;
-  }
-
   return update_frame_hook(addr);
 }
 

@@ -266,7 +266,7 @@ void RegisterCustomItems() {
        SIZE(kDreamPillowReactions)});
 
   // Two items that the player uses in the Bag. The icon of its own is the
-  // file sdmc:/sango/items/<name>.bclim; ItemId::kHeartScale is the icon when
+  // file sdmc:/sango-studio/plugin/items/<name>.bclim; ItemId::kHeartScale is the icon when
   // the file is missing.
   ItemExtension::AddItem(
       {kItemShinySwitch, u"Shiny Switch",

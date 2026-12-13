@@ -1,7 +1,7 @@
 """Make a TGA image for the plugin from a PNG image (or a JPG, a BMP...).
 
 The plugin reads TGA images without compression, with 32 bits for each pixel
-(see ui::Image). The images of the menu go to sdmc:/sango/:
+(see ui::Image). The images of the menu go to sdmc:/sango-studio/plugin/:
 menu_top.tga (400 x 240) and menu_bottom.tga (320 x 240).
 
 Usage:

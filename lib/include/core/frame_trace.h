@@ -30,7 +30,7 @@ namespace core {
  * @brief The black box of the plugin.
  *
  * When it is on and the menu is open, the trace writes the file
- * `sdmc:/sango/frame_trace.txt` three times each second. The file always
+ * `sdmc:/sango-studio/plugin/frame_trace.txt` three times each second. The file always
  * has the same size, and each write replaces the last one. When the game
  * crashes, the file shows the last state: the page and the entry of the
  * menu, the number of texts and rectangles of the frame, the size of the

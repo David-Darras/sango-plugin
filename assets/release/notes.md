@@ -9,7 +9,7 @@ Sango Plugin {{VERSION}} for Pokémon Alpha Sapphire v1.4 (no ROM patch).
   The menu page **Battle > Trainer Models** has the switch **XY Trainer Models**.
 - **The class of a trainer.** `battle::TrainerClasses::Set` gives a trainer another class (the title, the 2D picture, the 3D model and the music of the class).
   The list of the 280 classes of the game is in `trainer_class.h`.
-- **The names of the lists are now files in `sango/names`** (the zip has them): they are not in the plugin any more, and the plugin reads them only while a menu needs them.
+- **The names of the lists are now files in `sango-studio/plugin/names`** (the zip has them): they are not in the plugin any more, and the plugin reads them only while a menu needs them.
 - **A 2D picture for the player.** **Battle > Trainer Models > Player Picture** gives the player the 2D picture of any class (also the classes of Pokémon X and Y), with the 2D introduction of the game, and no 3D model.
 - **A model for the player.** **Battle > Trainer Models > Player Model** gives the player any of these models in the battles: the 13 models of X and Y, and the models of the game (Zinnia, Steven, Maxie, Archie, Wally...).
   Each model plays its own introduction when the player throws the first Poké Ball, with its effects and its camera.
@@ -36,7 +36,7 @@ Sango Plugin {{VERSION}} for Pokémon Alpha Sapphire v1.4 (no ROM patch).
    - Optional, the trainer models of Pokémon X and Y (the models, their introductions and their motions): {{TRAINER_MODELS_URL}}
      → unzip in `sango/trainer_model/` (the pack has the folders `sequence` and `layout`)
    - Optional, the tall grass of Pokémon X and Y (one file, `grass.pc`, not in an archive): {{GRASS_URL}}
-     → copy the file to `sango/grass/grass.pc`
+     → copy the file to `sango-studio/plugin/grass/grass.pc`
    - Optional, the battle backgrounds of Pokémon X and Y: {{BACKGROUNDS_URL}}
      → unzip in `sango/` (the pack has the folders `battle_background` and `names`)
 3. Azahar: Emulation > Configure > System > Enable 3GX Plugin Loader.

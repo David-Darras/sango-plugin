@@ -29,7 +29,7 @@ namespace core {
 /**
  * @brief The names of one kind (the species, the moves...), read from a file.
  *
- * The files are in sdmc:/sango/names, made by tools/gen_data_names.py (see its
+ * The files are in sdmc:/sango-studio/plugin/names, made by tools/gen_data_names.py (see its
  * --names option). A file has its size, the number of names, one offset for
  * each name, then the names one after the other. Load() reads the file at once
  * and adds the address of the file to the offsets: the file is then an array

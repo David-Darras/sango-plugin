@@ -8,7 +8,7 @@ list for the overlay:
 
 It writes <out_folder>/xy_<name>.dspadpcm.bcstm for each .aac file and
 <out_folder>/list.txt (one line per file: the file name, "|", the Bulbapedia
-title of the music). Copy the content of the out folder to sdmc:/sango/bgm/.
+title of the music). Copy the content of the out folder to sdmc:/sango-studio/music/.
 The page Sound of the overlay then has the entry "SD Music".
 
 To add your own music, use add_music.py.

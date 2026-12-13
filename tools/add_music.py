@@ -13,7 +13,7 @@ Add music:
   python tools/add_music.py "My Song.mp3" --loop 12.5 90
   python tools/add_music.py my_music_folder
 
-The result is in the folder "sdmc/sango/bgm". Copy the folder "sango" of
+The result is in the folder "sdmc/sango-studio/music". Copy the folder "sango" of
 "sdmc" to the SD card of the console (or to the SD folder of the emulator).
 Without --loop and --no-loop, the music loops from the first second to the
 last second.
@@ -69,8 +69,8 @@ def main():
                       help="The loop points, in seconds.")
   parser.add_argument("--no-loop", action="store_true",
                       help="The music plays one time.")
-  parser.add_argument("--out", default=os.path.join("sdmc", "sango", "bgm"),
-                      help="The output folder. Default: sdmc/sango/bgm.")
+  parser.add_argument("--out", default=os.path.join("sdmc", "sango-studio", "music"),
+                      help="The output folder. Default: sdmc/sango-studio/music.")
   parser.add_argument("--ffmpeg")
   parser.add_argument("--vgaudio")
   args = parser.parse_args()

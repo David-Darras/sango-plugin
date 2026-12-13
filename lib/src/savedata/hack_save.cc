@@ -46,15 +46,21 @@ namespace {
 constexpr u32 kMagic = 0x4F474E53;
 constexpr u16 kLayoutVersion = 1;
 
-// The product: the hash of its data folder (sdmc:/sango/<product>/).
-u32 GetProductHash() {
-  static const c8 kFolder[] = SANGO_DATA_TEXT("");
-  u32 hash = 2166136261u;
-  for (u32 i = 0; kFolder[i] != '\0'; i++) {
-    hash ^= static_cast<u8>(kFolder[i]);
+u32 AddToHash(u32 hash, const c8* text) {
+  for (u32 i = 0; text[i] != '\0'; i++) {
+    hash ^= static_cast<u8>(text[i]);
     hash *= 16777619u;
   }
   return hash;
+}
+
+// The product: the hash of "sdmc:/sango/<product>/". This was the data folder of
+// a product, and the save data holds the hash: it does not change when the
+// folder moves.
+u32 GetProductHash() {
+  static const c8 kFolder[] = SANGO_DATA_TEXT("");
+  static const c8 kBase[] = "sdmc:/sango-studio/plugin";
+  return AddToHash(AddToHash(2166136261u, "sdmc:/sango"), kFolder + SIZE(kBase) - 1);
 }
 
 bool IsEmpty(const u8* data, u32 size) {

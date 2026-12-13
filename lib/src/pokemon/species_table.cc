@@ -459,27 +459,6 @@ void SpeciesTable::Update() {
 #endif
 }
 
-// Writes the first calls of the name hook in sdmc:/sango/name_trace.log: the
-// species, the language, the size of the file of the studio and whether a name
-// was replaced. It shows if the game uses this function for the names it shows.
-static void TraceName(u16 species, bool replaced) {
-  static sys::File file;
-  static bool opened = false;
-  static u32 lines = 0;
-  if (lines >= 40) return;
-  if (!opened) {
-    opened = true;
-    sys::File::CreateDirectory(u"sdmc:/sango");
-    file.Open(u"sdmc:/sango/name_trace.log");
-  }
-  if (!file.IsOpen()) return;
-  lines++;
-  file.WriteText(u"species %u language %u file %u replaced %u\n", species,
-                 static_cast<u32>(text_file_language),
-                 text_file_there ? 1 : 0,
-                 replaced ? 1 : 0);
-}
-
 void SpeciesTable::GetSpeciesNameHook(String* output, u16 species) {
   if (output != nullptr && overworld::WhosThatPokemon::AreNamesHidden()) {
     output->Set(u"???");
@@ -500,7 +479,6 @@ void SpeciesTable::GetSpeciesNameHook(String* output, u16 species) {
   const bool replaced = output != nullptr && species <= kSpeciesCount &&
                         StudioGameName(species, changed, kNameCharacters + 1);
   if (replaced) output->Set(changed);
-  TraceName(species, replaced);
 }
 
 void SpeciesTable::GetDefaultNicknameHook(c16* output, u16 species) {

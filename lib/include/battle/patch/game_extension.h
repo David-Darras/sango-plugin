@@ -111,7 +111,7 @@ struct TypeSpec {
   /// the icon) of the type of the game.
   ///
   /// The icon is the file `types/<name>.bclim` of the data folder
-  /// (sdmc:/sango for the overlay, see core/data_folder.h), with the same
+  /// (sdmc:/sango-studio/plugin for the overlay, see core/data_folder.h), with the same
   /// letters as the name (for example `Cosmic.bclim` for u"Cosmic"). The image
   /// has 50 x 20 pixels and the format RGBA4 (see tools/png_to_bclim.py).
   /// Without the file, a type of the game keeps its icon, and a new type shows
@@ -146,7 +146,7 @@ struct TypeSpec {
  * It also adds new types (AddType() and SetTypeChart()):
  *
  * @code
- * // The icon is sdmc:/sango/types/Cosmic.bclim.
+ * // The icon is sdmc:/sango-studio/plugin/types/Cosmic.bclim.
  * battle::GameExtension::AddType({static_cast<TypeId>(19), u"Cosmic",
  *                                 TypeId::kDragon});
  * battle::GameExtension::SetTypeChart(kMyChart, 19);

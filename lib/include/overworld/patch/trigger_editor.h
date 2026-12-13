@@ -44,7 +44,7 @@ namespace overworld {
  * grow), then applies the changes of the SD card. A change of a table takes
  * effect at once.
  *
- * A change stays in the file `sdmc:/sango/map_events.txt` when the player
+ * A change stays in the file `sdmc:/sango-studio/plugin/map_events.txt` when the player
  * saves it: the changes of the shipped events (by their number in the table)
  * and the added events. The editor does not remove the events of the game.
  *

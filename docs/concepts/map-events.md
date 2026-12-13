@@ -27,7 +27,7 @@ Open **Overworld > Map Events**.
    you give it one.
 4. **Move To Player** puts the zone of an event on your tile.
 5. **Save To The SD Card** writes the changes of the map to
-   `sdmc:/sango/map_events.txt`. The game reads the file when the map loads.
+   `sdmc:/sango-studio/plugin/map_events.txt`. The game reads the file when the map loads.
    The file keeps 64 events for all the maps.
 6. **Reset This Map** gives the map the events of the game again.
 

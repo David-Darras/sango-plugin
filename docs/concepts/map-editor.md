@@ -101,7 +101,7 @@ tile, its direction, its script, its movement or its trainer range), touch
 **Reload**: the game loads the map again and the character uses the new
 values. A trainer sees `Trainer range` tiles in front of it.
 
-**Save** writes the events of the map to `sdmc:/sango/map_events.txt` (the
+**Save** writes the events of the map to `sdmc:/sango-studio/plugin/map_events.txt` (the
 tiles keep their own file). The editor also writes the events when you close
 it, if you changed an event. A warp that leads to a map or an exit that does
 not exist can freeze the game: change the destination with care, and use the
@@ -113,7 +113,7 @@ numbers of the maps and exits of the game.
 rectangle or a fill. The editor keeps 1536 changed tiles of history.
 
 The editor writes the changes of a world to
-`sdmc:/sango/maps/layout_<number>.tiles` when you touch **Save**, when you
+`sdmc:/sango-studio/plugin/maps/layout_<number>.tiles` when you touch **Save**, when you
 close the editor and when you go to another world (the page of the menu has a
 switch **Save When Leaving**). The game reads the file when you enter the
 world, and the changes come back.
@@ -129,7 +129,7 @@ The Music**, **Change The Weather** (Alpha Sapphire only) or **Change The
 Time**, and choose a value. The game applies the settings each time that it
 loads the map, and gives back the old values when the player goes to a map
 without settings. The weather can need a few seconds to show. **Save To The SD
-Card** writes `sdmc:/sango/zones.txt`.
+Card** writes `sdmc:/sango-studio/plugin/zones.txt`.
 
 ## The scripts without code
 
@@ -142,7 +142,7 @@ the number 32000 to 32011 starts them. See [the scripts without code](data-scrip
 The page of the map editor has three ways to edit on a computer:
 
 - **Export The Tiles To Text** writes the 128 x 128 tiles around the player to
-  `sdmc:/sango/maps/layout_<number>.txt`: `#` is a wall, `~` water, `,` a tile
+  `sdmc:/sango-studio/plugin/maps/layout_<number>.txt`: `#` is a wall, `~` water, `,` a tile
   with wild Pokémon, `.` a plain tile, `?` a tile that is not loaded. The
   line `origin X Z` gives the tile of the top left corner.
 - **Import The Tiles From Text** reads the file and changes the tiles whose

@@ -40,7 +40,7 @@ namespace ui {
  * draws nothing before Prepare(), or when the file does not exist.
  *
  * @code
- * static ui::Image background(u"sdmc:/sango/menu_top.tga");
+ * static ui::Image background(u"sdmc:/sango-studio/plugin/menu_top.tga");
  * background.Draw(0, 0, Color(1, 1, 1, 1));
  * @endcode
  */

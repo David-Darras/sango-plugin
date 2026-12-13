@@ -21,16 +21,18 @@
  *
  * Each product has its own data folder: two ROM hacks on the same SD card do
  * not change the files of each other.
- * - The overlay: sdmc:/sango
- * - The other products: sdmc:/sango/<name of the product>
+ * - The overlay: sdmc:/sango-studio/plugin
+ * - The other products: sdmc:/sango-studio/plugin/<name of the product>
+ *
+ * sdmc:/sango-studio is the folder of Sango Studio. The studio does not read,
+ * move or remove the folder `plugin` in it.
  *
  * The data folder holds the files of the ROM hack: the scripts, the map
  * events, the zones, the texts, the translations, the maps, the icons of the
  * new types and items, the textures, the layouts, the skeletons and the
  * settings of the menu.
- * The packs that all the products share stay in sdmc:/sango: the models of
- * the Pokémon and of the characters, the music, the maps of X and Y and the
- * logs.
+ * The files that all the products share are in sdmc:/sango-studio/plugin: the
+ * logs, and the pack of the grass.
  *
  * The Makefile gives the folder (PRODUCT_DATA_FOLDER).
  */
@@ -42,10 +44,10 @@
 
 #ifndef PRODUCT_DATA_FOLDER
 /// The data folder after sdmc:/. The Makefile sets it for each product.
-#define PRODUCT_DATA_FOLDER "sango"
+#define PRODUCT_DATA_FOLDER "sango-studio/plugin"
 #endif
 
-/// The data folder of the product: u"sdmc:/sango/myhack".
+/// The data folder of the product: u"sdmc:/sango-studio/plugin/myhack".
 #define SANGO_DATA_FOLDER u"sdmc:/" PRODUCT_DATA_FOLDER
 /// A file of the data folder: SANGO_DATA_PATH(u"scripts.txt").
 #define SANGO_DATA_PATH(name) SANGO_DATA_FOLDER u"/" name
@@ -55,9 +57,10 @@
 
 namespace core {
 
-/// Makes the data folder of the product, and sdmc:/sango before it.
+/// Makes the data folder of the product, and the folders before it.
 INLINE void MakeDataFolder() {
-  sys::File::CreateDirectory(u"sdmc:/sango");
+  sys::File::CreateDirectory(u"sdmc:/sango-studio");
+  sys::File::CreateDirectory(u"sdmc:/sango-studio/plugin");
   sys::File::CreateDirectory(SANGO_DATA_FOLDER);
 }
 

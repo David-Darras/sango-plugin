@@ -31,8 +31,8 @@ namespace overworld {
 /// the models one time. Each patch of grass is a copy of a model.
 ///
 /// The player can also place grass by hand: the 5 kinds of grass of Pokémon X
-/// and Y (the pack sango/grass/grass.pc), on the tiles in front of the player.
-/// The list is saved for each world in sango/maps/layout_<id>.grass.
+/// and Y (the pack sango-studio/plugin/grass/grass.pc), on the tiles in front of the player.
+/// The list is saved for each world in sango-studio/plugin/maps/layout_<id>.grass.
 class TallGrass {
   MAKE_SINGLETON(TallGrass)
 

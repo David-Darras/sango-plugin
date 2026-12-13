@@ -135,7 +135,7 @@ def write_choices(folder, names_folder, oras_pieces, xy_pieces):
   entry 0 is the default and has no file); u16 count of the files of ORAS of
   the kind; u16 each of these files. The files of ORAS are the ones that the
   game can ask for: the plugin replaces all of them by the chosen piece.
-  names_folder/bg<name>.bin: the names of the entries (the format of sango/names).
+  names_folder/bg<name>.bin: the names of the entries (the format of sango-studio/plugin/names).
   """
   for kind, name in CHOICE_KINDS:
     entries = [(0, "Game Default")]
@@ -321,7 +321,7 @@ def main():
     for entry in index_entries:
       f.write(struct.pack("<II", *entry))
   # The piece of ORAS that each new piece replaces (u16 each), and the list of
-  # names for the menu (the format of sango/names).
+  # names for the menu (the format of sango-studio/plugin/names).
   with open(os.path.join(folder, "match.bin"), "wb") as f:
     f.write(struct.pack("<%dH" % len(matches), *matches))
   header = 8 + 4 * len(labels)

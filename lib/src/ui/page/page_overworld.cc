@@ -389,7 +389,7 @@ void LoadTallGrassPage(MainApplication& app, void* args) {
      .WithArray(kXyGrassNames, SIZE(kXyGrassNames))
      .WithBounds(0, SIZE(kXyGrassNames) - 1)
      .WithDescription("The grass of Pokemon X and Y. It needs the file "
-         "sango/grass/grass.pc.")
+         "sango-studio/plugin/grass/grass.pc.")
      .WithCallback(PlaceXyGrassSquare)
      .Add("Light Set", grass.placed_light_set)
      .WithBounds(0, 31)

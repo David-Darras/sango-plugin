@@ -64,7 +64,7 @@ struct PaneState {
  * the game calculates it: the animations of the game cannot undo them.
  *
  * A change is for a pane that has a path ("RootPane@400/N_Menu/T_Title") in a
- * screen (the process of the game). The file sdmc:/sango/layouts.ini keeps
+ * screen (the process of the game). The file sdmc:/sango-studio/plugin/layouts.ini keeps
  * the changes, and the editor reads it at the start.
  */
 class LayoutEditor {
@@ -154,7 +154,7 @@ public:
   /// The number of changes of all the screens.
   static u32 GetEditCount();
 
-  /// Writes the changes to sdmc:/sango/layouts.ini. Returns true on success.
+  /// Writes the changes to sdmc:/sango-studio/plugin/layouts.ini. Returns true on success.
   static bool Save();
 
   /// The name of the current screen (the class of its process).

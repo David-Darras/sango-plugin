@@ -178,7 +178,7 @@ automatically for the entries of type page.
 
 ## The settings file
 
-The menu keeps its settings in `sdmc:/sango/menu.ini`: the effects, the
+The menu keeps its settings in `sdmc:/sango-studio/plugin/menu.ini`: the effects, the
 colors, the sounds, the buttons that open the menu, the pinned entries and
 the recent values. The menu reads the file when the game starts, and writes
 it when the menu closes, only when a setting changed. The player can change
@@ -388,8 +388,8 @@ this. Use it only for short gaps: each space adds a small error. Draw a button w
 yellow), Menu Sounds (On / Off) and Fast Scroll Delay (the frames before a
 held button goes faster).
 
-**Background images.** The menu shows `sdmc:/sango/menu_top.tga` and
-`sdmc:/sango/menu_bottom.tga` behind its pages (Plugin Theme > Background
+**Background images.** The menu shows `sdmc:/sango-studio/plugin/menu_top.tga` and
+`sdmc:/sango-studio/plugin/menu_bottom.tga` behind its pages (Plugin Theme > Background
 Image). Save them as TGA without compression (24 or 32 bits): 400 x 240
 pixels for the top screen, 320 x 240 for the bottom screen. A smaller image
 shows in the center of the screen. Image Opacity sets the opacity of the

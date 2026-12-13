@@ -705,9 +705,9 @@ private:
 
   // The settings file (menu_settings.cc).
 
-  /// Reads sdmc:/sango/menu.ini: the theme, the options and the shortcuts.
+  /// Reads sdmc:/sango-studio/plugin/menu.ini: the theme, the options and the shortcuts.
   void LoadSettings();
-  /// Writes sdmc:/sango/menu.ini when a setting changed.
+  /// Writes sdmc:/sango-studio/plugin/menu.ini when a setting changed.
   void SaveSettings();
 
   /// Keeps the old value of an entry before a change (kMaxUndo changes).

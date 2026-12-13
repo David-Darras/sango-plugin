@@ -94,7 +94,7 @@ static void LoadPlayerPicturePage(MainApplication& app, void*) {
        .WithDescription("The class that gives the picture. The classes of "
                         "Pokemon X and Y have their pictures too.");
   } else {
-    app.Add("The names are missing: copy the folder sango/names.");
+    app.Add("The names are missing: copy the folder sango-studio/plugin/names.");
   }
 }
 

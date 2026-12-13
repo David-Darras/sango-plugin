@@ -51,7 +51,7 @@ right. The button under the tools changes the tab.
   shiny form). **Replace** changes the color that you picked with the Pick tool
   to the color of the palette, and keeps the shades.
 - **File**: **Export** writes the texture to
-  `sdmc:/sango/textures/export/XXXXXXXX.tga` (32 bits). **Import** reads this
+  `sdmc:/sango-studio/plugin/textures/export/XXXXXXXX.tga` (32 bits). **Import** reads this
   file (24 or 32 bits, same size). **Live** exports the texture, then reloads the
   file each time it changes: open the file in a program on your computer, save
   it, and the model changes in the game. **Save** and **Del** keep or delete the
@@ -74,11 +74,11 @@ example, move the UV of the eyes to change the look of a Pokémon.
 ## Saving a texture
 
 In the paint program, **Save** writes the texture to the SD card:
-`sdmc:/sango/textures/XXXXXXXX.tex`. The name comes from a hash of the original
+`sdmc:/sango-studio/plugin/textures/XXXXXXXX.tex`. The name comes from a hash of the original
 pixels. After a restart, the plugin gives the saved pixels to every model that
 makes the same original texture. **Del** deletes the saved file.
 
-The list of the saved textures is in `sdmc:/sango/textures/index.bin`. The
+The list of the saved textures is in `sdmc:/sango-studio/plugin/textures/index.bin`. The
 plugin keeps 256 textures at most.
 
 ## The skeleton
@@ -96,7 +96,7 @@ only through the bones under it. Try a bone of the body, the head or a limb.
 starts to draw the model. It works for all the models, also for the
 characters, because it does not depend on who calculates the bones.
 
-**Save To The SD Card** writes `sdmc:/sango/skeleton.ini`. A change is for all
+**Save To The SD Card** writes `sdmc:/sango-studio/plugin/skeleton.ini`. A change is for all
 the models that have the same skeleton: the key is a hash of the names of the
 bones. After a restart, every Pokémon of the same species gets its changes
 again. The file keeps 32 changes at most.

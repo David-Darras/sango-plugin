@@ -29,7 +29,7 @@ namespace core {
 /**
  * @brief The crash report.
  *
- * When it is on, the file `sdmc:/sango/crash_report.txt` always shows the last
+ * When it is on, the file `sdmc:/sango-studio/plugin/crash_report.txt` always shows the last
  * state that the plugin saw: the last scripts that started (number and zone),
  * the zone, the process and the event of the game, and the time of the game
  * in seconds. The plugin writes it each time a script starts, and when the

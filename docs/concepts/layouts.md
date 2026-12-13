@@ -49,7 +49,7 @@ The page has these entries:
   longer text than the box can hold is cut.
 - **Colors**: the colors of a text box or of a picture.
 - **Reset This Pane**: removes the change.
-- **Save To The SD Card**: writes the changes to `sdmc:/sango/layouts.ini`.
+- **Save To The SD Card**: writes the changes to `sdmc:/sango-studio/plugin/layouts.ini`.
 
 ## The saved changes
 

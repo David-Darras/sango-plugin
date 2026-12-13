@@ -53,7 +53,7 @@ struct BoneChange {
  * follow, as in a 3D program.
  *
  * A change is for all the models that have the same skeleton: the key is a
- * hash of the names of the bones. The file sdmc:/sango/skeleton.ini keeps the
+ * hash of the names of the bones. The file sdmc:/sango-studio/plugin/skeleton.ini keeps the
  * changes, and the editor reads it at the start. ORAS only.
  */
 class SkeletonEditor {
@@ -120,7 +120,7 @@ public:
   /// The legs go back to the animation of the game.
   static void ClearSeatPose();
 
-  /// Writes the changes to sdmc:/sango/skeleton.ini. Returns true on success.
+  /// Writes the changes to sdmc:/sango-studio/plugin/skeleton.ini. Returns true on success.
   static bool Save();
 
 private:

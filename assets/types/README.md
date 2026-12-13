@@ -4,7 +4,7 @@ The files of this folder are example icons of new types. The plugin and its over
 have no new type: the user adds types with Sango Studio, or in the code of a
 product (`battle::GameExtension::AddType()`). Each icon is a PNG of 50 x 20
 pixels, and its file has the name of the type, with a capital (`Cosmic.png` for
-the type "Cosmic"): the game reads the file `sdmc:/sango/types/<name>.bclim`.
+the type "Cosmic"): the game reads the file `sdmc:/sango-studio/plugin/types/<name>.bclim`.
 The release script does not put these files in the zip.
 
 To make an icon again, or to make a new one:

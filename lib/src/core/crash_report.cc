@@ -20,6 +20,7 @@
  * @brief The crash report. See core/crash_report.h.
  */
 
+#include "core/data_folder.h"
 #include "core/crash_report.h"
 
 #include <stdio.h>
@@ -36,7 +37,7 @@ namespace core {
 bool CrashReport::is_enabled = false;
 
 namespace {
-const c16* const kPath = u"sdmc:/sango/crash_report.txt";
+const c16* const kPath = u"sdmc:/sango-studio/plugin/crash_report.txt";
 /// The file always has this size: a new write replaces the old text.
 constexpr u32 kFileSize = 512;
 /// The frames between two reads of the state of the game.
@@ -77,7 +78,7 @@ void Write() {
 
   if (!is_directory_made) {
     is_directory_made = true;
-    sys::File::CreateDirectory(u"sdmc:/sango");
+    core::MakeDataFolder();
   }
   sys::File file;
   file.Open(kPath);

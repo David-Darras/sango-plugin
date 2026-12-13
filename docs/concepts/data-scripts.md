@@ -20,7 +20,7 @@ Open **Overworld > Map Editing > Map Editor > Scripts Without Code**.
    **Parameter 2** and the **Text** if the action needs them.
 3. **Add A Sign Here** and **Add A Trigger Here** put an event with this
    script on your tile. Walk away and test it.
-4. **Save To The SD Card** writes `sdmc:/sango/scripts.txt`.
+4. **Save To The SD Card** writes `sdmc:/sango-studio/plugin/scripts.txt`.
 
 The steps run in order. The action **End** stops the script: the steps after
 it do not run.

@@ -2,7 +2,7 @@
 """Converts a PNG to an item icon (a BCLIM image with a palette of 16 colors).
 
 The item icons of the game are 30 x 30 pixels, in a texture of 32 x 32. The
-plugin reads the file `sdmc:/sango/items/<name>.bclim` for the new item with
+plugin reads the file `sdmc:/sango-studio/plugin/items/<name>.bclim` for the new item with
 the same name (see battle::ItemExtension).
 
     png_to_item_icon.py plasma_core.png "Plasma Core.bclim"

@@ -123,13 +123,13 @@ LIB_INCLUDES	:=	lib/include \
 #   overlay/  sango_plugin.3gx: every page of the library under one menu
 #   kaizo/    sango_kaizo.3gx: the ROM hack
 # The data folder of a product on the SD card (see lib/include/core/data_folder.h):
-# sdmc:/sango for the overlay, sdmc:/sango/<product> for the others.
+# sdmc:/sango-studio/plugin for the overlay, sdmc:/sango-studio/plugin/<product> for the others.
 define PRODUCT_SETTINGS
 $(1)_PSF		:=	$(firstword $(wildcard $(1)/*.plgInfo))
 $(1)_TARGET		:=	$$(basename $$(notdir $$($(1)_PSF)))
 $(1)_SOURCES	:=	$(LIB_SOURCES) $(1)/src
 $(1)_INCLUDES	:=	$(LIB_INCLUDES) $(1)/include
-$(1)_DATA_FOLDER	:=	$(if $(filter overlay,$(1)),sango,sango/$(1))
+$(1)_DATA_FOLDER	:=	sango-studio/plugin$(if $(filter overlay,$(1)),,/$(1))
 endef
 $(foreach product,$(FOUND_PRODUCTS),$(eval $(call PRODUCT_SETTINGS,$(product))))
 

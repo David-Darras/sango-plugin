@@ -28,7 +28,7 @@ The tool writes (in <out_dir>):
   area/<id>.bin     the area pack with the textures
   matrix/<id>.bin   the map matrix: the grid of blocks and the camera limits
 
-Copy the three folders to sdmc:/sango/ (they replace data of ORAS; delete them
+Copy the three folders to sdmc:/sango-studio/plugin/ (they replace data of ORAS; delete them
 to get the game back). The maps 0 to 5 of ORAS are empty: the map 0 uses the
 matrix 0, the area 2 and the blocks that the tool writes. In the overlay, use
 Overworld > Go To Map with the map 0.

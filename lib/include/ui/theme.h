@@ -46,7 +46,7 @@ struct Theme {
 
   bool text_shadow = false; ///< Draws a shadow under the texts of the menu.
   bool animations = true; ///< Moves the cursor and the pages smoothly.
-  /// Draws sdmc:/sango/menu_top.tga and menu_bottom.tga behind the menu.
+  /// Draws sdmc:/sango-studio/plugin/menu_top.tga and menu_bottom.tga behind the menu.
   bool background_image = true;
   /// The opacity of the background images: 0 (hidden) to 1 (opaque).
   f32 background_image_opacity = 1.0f;

@@ -20,6 +20,7 @@
  * @brief The black box of the plugin. See core/frame_trace.h.
  */
 
+#include "core/data_folder.h"
 #include "core/frame_trace.h"
 
 #include <3ds.h>
@@ -38,7 +39,7 @@ namespace core {
 bool FrameTrace::is_enabled = false;
 
 namespace {
-const c16* const kPath = u"sdmc:/sango/frame_trace.txt";
+const c16* const kPath = u"sdmc:/sango-studio/plugin/frame_trace.txt";
 // The file always has this size: a new write replaces the old text.
 constexpr u32 kFileSize = 1024;
 // The frames between two writes: 3 writes each second at 60 frames.
@@ -148,7 +149,7 @@ void FrameTrace::EndFrame() {
   static bool is_directory_made = false;
   if (!is_directory_made) {
     is_directory_made = true;
-    sys::File::CreateDirectory(u"sdmc:/sango");
+    core::MakeDataFolder();
   }
   sys::File file;
   file.Open(kPath);

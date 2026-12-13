@@ -1014,36 +1014,8 @@ static u32 ReplacedSize(OverrideSet* set, u32 file_id) {
   return set->whole_file ? size : LzStoreSize(size);
 }
 
-// Writes a line "archive file" in sdmc:/sango/text_trace.log for the first
-// reads of the files of the texts of the game (the archives 71 to 78): it shows
-// which language the game reads, and which files.
-static void TraceText(u32* archive, u32 file_id) {
-  static sys::File file;
-  static bool opened = false;
-  static u32 lines = 0;
-  static u32 seen[64][2];
-  if (lines >= 64) return;
-  for (u32 number = 71; number <= 78; number++) {
-    if (!Archive::IsArchive(archive, static_cast<ArchiveId>(number))) continue;
-    for (u32 i = 0; i < lines; i++) {
-      if (seen[i][0] == number && seen[i][1] == file_id) return;
-    }
-    seen[lines][0] = number;
-    seen[lines][1] = file_id;
-    if (!opened) {
-      opened = true;
-      sys::File::CreateDirectory(u"sdmc:/sango");
-      file.Open(u"sdmc:/sango/text_trace.log");
-    }
-    lines++;
-    if (file.IsOpen()) file.WriteText(u"%u %u\n", number, file_id);
-    return;
-  }
-}
-
 u32 Archive::GetFileSizeHook(u32* archive, u32 file_id) {
   TraceId(30, file_id, 0);
-  TraceText(archive, file_id);
   file_id = RemapItemFile(archive, file_id);
   file_id = ReplacedStreamFile(archive, file_id);
   file_id = RateWithTable(archive, file_id);
@@ -1062,7 +1034,6 @@ u32 Archive::GetFileSizeHook(u32* archive, u32 file_id) {
 
 u32 Archive::GetFileSizeHook2(u32* archive, u32 file_id) {
   TraceId(31, file_id, 0);
-  TraceText(archive, file_id);
   file_id = RemapItemFile(archive, file_id);
   file_id = ReplacedStreamFile(archive, file_id);
   file_id = RateWithTable(archive, file_id);
@@ -1081,7 +1052,6 @@ u32 Archive::GetFileSizeHook2(u32* archive, u32 file_id) {
 
 void Archive::GetInfoHook(u32* archive, u32 file_id, u32* info) {
   TraceId(32, file_id, 0);
-  TraceText(archive, file_id);
   file_id = RemapItemFile(archive, file_id);
   file_id = ReplacedStreamFile(archive, file_id);
   file_id = RateWithTable(archive, file_id);
@@ -1243,7 +1213,6 @@ void Archive::ReadHook(u32* archive, u32 offset, u32 size,
 
 u32 Archive::LoadDataHook2(u32* archive, u32 file_id, void* buffer) {
   TraceId(33, file_id, 0);
-  TraceText(archive, file_id);
   file_id = RemapItemFile(archive, file_id);
   file_id = ReplacedStreamFile(archive, file_id);
   file_id = RateWithTable(archive, file_id);
@@ -1288,7 +1257,6 @@ u32 Archive::LoadDataHook2(u32* archive, u32 file_id, void* buffer) {
 void* Archive::LoadCompressedHook(u32* archive, u32 file_id, void* heap_work,
                                   void* heap_data, s32 align, u32* out_size) {
   TraceId(34, file_id, 0);
-  TraceText(archive, file_id);
   file_id = RemapItemFile(archive, file_id, false);
   file_id = ReplacedStreamFile(archive, file_id);
   OverrideSet* set = FindSet(archive, file_id);

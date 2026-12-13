@@ -40,9 +40,8 @@ const c8* kFrameRateNames[] = {"Default", "30 FPS", "60 FPS"};
 void LoadTopPage(MainApplication& app, void* args) {
   app.AddSection("Speed")
      .Add("Game Speed", core::GameSpeed::GetInstance().game_speed)
-     .WithBounds(-5, 5)
-     .WithDescription("1 is the normal speed. 2 to 5 make the game faster. "
-         "-2 to -5 make it slower.")
+     .WithBounds(1, 6)
+     .WithDescription("1 is the normal speed. 2 to 6 make the game faster.")
      .Add("Frame Rate", core::GameSpeed::GetInstance().frame_rate)
      .WithArray(kFrameRateNames, SIZE(kFrameRateNames))
      .WithDescription("Game: the engine chooses (30 frames in the field). "

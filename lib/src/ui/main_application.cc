@@ -58,7 +58,7 @@ namespace {
 
 // The name, the version and the author of the plugin. The first page shows it.
 // The start screen has the date of the build.
-const c8* const kCredit = PLUGIN_NAME " " PLUGIN_VERSION " by " PLUGIN_CREATOR;
+const c8* const kCredit = PLUGIN_NAME " Plugin " PLUGIN_VERSION " by " PLUGIN_CREATOR;
 
 // Each DrawText() adds many commands to the command list of the GPU, and
 // the list has a fixed size: about 100 texts in one frame make the game

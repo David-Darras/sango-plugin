@@ -51,8 +51,8 @@ close the list. The log of the plugin (**Plugin > Log**) also shows them.
 | `item N: use an id from 800 to 1023` | The id is not an item of the game and not a free id. | Use an id from 800 to 1023 for a new item. |
 | `script N: use an id from 30500 to 59999` | A C++ script has the id of a script of the game. | Use a free id: see [Scripts](../concepts/scripts.md). |
 | `character N: script N is not registered` | A character of `MapCharacter::Add()` has a free script id without a C++ script. | Call `NativeScript::Register()` with this id. |
-| `type N: no icon in sdmc:/sango/types` | The icon file of the type is not on the SD card. The game shows the icon of Fairy. | Copy `<name>.bclim` to `sdmc:/sango/types/`. |
-| `item N: no icon in sdmc:/sango/items` | The icon file of the item is not on the SD card, and the item has no `icon_item`. | Copy `<name>.bclim` to `sdmc:/sango/items/`, or set `icon_item`. |
+| `type N: no icon in sdmc:/sango-studio/plugin/types` | The icon file of the type is not on the SD card. The game shows the icon of Fairy. | Copy `<name>.bclim` to `sdmc:/sango-studio/plugin/types/`. |
+| `item N: no icon in sdmc:/sango-studio/plugin/items` | The icon file of the item is not on the SD card, and the item has no `icon_item`. | Copy `<name>.bclim` to `sdmc:/sango-studio/plugin/items/`, or set `icon_item`. |
 | `trainer N: more than 256 teams (use SetTable)` | `TrainerTeams::Add()` keeps 256 teams. | Use `TrainerTeams::SetTable()` for more teams. |
 | `character on map N: more than 128 characters` | `MapCharacter::Add()` keeps 128 characters for all the maps. | Remove a character. |
 | `characters: N models, use 16 at most` | The game loads the models of all your characters in each region, with the models of the region (33 at most). Too many models stop the game. | Use the same models for more characters. |
@@ -77,7 +77,7 @@ For your own pages, use `app.CheckProcess(...)`. Read [Add a menu page](../tutor
 
 ### The game crashes while the menu is open
 
-While the menu is open, the plugin writes the file `sdmc:/sango/frame_trace.txt`
+While the menu is open, the plugin writes the file `sdmc:/sango-studio/plugin/frame_trace.txt`
 three times each second. After a crash, read this file on the SD card. It shows
 the last page and the last entry of the menu, the number of texts and
 rectangles of the frame, the size of the command list of the GPU, and the free

@@ -7,8 +7,8 @@ Usage (the Makefile calls it):
 
 The zip has the layout of the SD card for the players:
   luma/plugins/000400000011C500/sango_plugin.3gx    the plugin (players)
-  sango/items/                                      the icons of the plugin
-  sango/names/                                      the names of the menus
+  sango-studio/plugin/items/                                      the icons of the plugin
+  sango-studio/plugin/names/                                      the names of the menus
   README.txt
 """
 
@@ -90,7 +90,7 @@ def pack(args):
         # The plugin has no new type: the user adds types with Sango Studio.
         sys.path.insert(0, os.path.join(ROOT, "tools"))
         from PIL import Image
-        # The icons of the new items (sdmc:/sango/items): the same, with the
+        # The icons of the new items (sdmc:/sango-studio/plugin/items): the same, with the
         # format of the item icons.
         items_dir = os.path.join(ROOT, "assets", "items")
         import png_to_item_icon
@@ -98,8 +98,8 @@ def pack(args):
             if name.endswith(".png"):
                 with Image.open(os.path.join(items_dir, name)) as image:
                     data = png_to_item_icon.convert(image)
-                z.writestr("sango/items/%s.bclim" % name[:-4], data)
-        # The names of the menus (sdmc:/sango/names): the plugin reads them
+                z.writestr("sango-studio/plugin/items/%s.bclim" % name[:-4], data)
+        # The names of the menus (sdmc:/sango-studio/plugin/names): the plugin reads them
         # from the SD card, they are not in the plugin.
         names_dir = tempfile.mkdtemp(prefix="sango-names-")
         try:
@@ -108,7 +108,7 @@ def pack(args):
                             "--names", names_dir], check=True,
                            stdout=subprocess.DEVNULL)
             for name in sorted(os.listdir(names_dir)):
-                z.write(os.path.join(names_dir, name), "sango/names/%s" % name)
+                z.write(os.path.join(names_dir, name), "sango-studio/plugin/names/%s" % name)
         finally:
             shutil.rmtree(names_dir, ignore_errors=True)
     shutil.copyfile(args.plugin, os.path.join(DIST, "sango_plugin.3gx"))

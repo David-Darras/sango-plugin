@@ -34,7 +34,7 @@ namespace overworld {
  * When the player goes to a map without settings, the editor gives back the
  * values that these tools had before the first setting was applied.
  *
- * The settings are in the file `sdmc:/sango/zones.txt`. Each line is
+ * The settings are in the file `sdmc:/sango-studio/plugin/zones.txt`. Each line is
  * `map music weather hour minute`; -1 means that the map does not change
  * this value.
  */
