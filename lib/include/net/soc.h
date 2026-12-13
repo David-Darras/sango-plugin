@@ -17,10 +17,10 @@
 
 /**
  * @file soc.h
- * @brief The network service of the console, shared by the online mode and the Studio link.
+ * @brief The network service of the console, for the online mode.
  *
- * The service can start one time only. The two users call the same functions: the first call of
- * OpenSoc() starts it, the next calls do nothing.
+ * The service can start one time only: the first call of OpenSoc() starts it, the next calls do
+ * nothing.
  */
 
 #pragma once

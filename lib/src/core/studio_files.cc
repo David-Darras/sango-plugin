@@ -22,7 +22,6 @@
  * The declarations are in core/patch/studio_files.h.
  */
 
-#include "net/studio_link.h"
 #include "core/patch/studio_files.h"
 
 #include <cstring>
@@ -175,7 +174,6 @@ void StudioFiles::Load() {
 #ifdef GAME_ORAS
   RefreshPokedexData();
   plugin::AddFrameListener(Update);
-  plugin::AddFrameListener(net::StudioLink::Update);
 #endif
 }
 

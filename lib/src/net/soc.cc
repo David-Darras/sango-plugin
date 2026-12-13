@@ -17,7 +17,7 @@
 
 /**
  * @file soc.cc
- * @brief The network service of the console, shared by the online mode and the Studio link.
+ * @brief The network service of the console, for the online mode.
  *
  * The declarations are in net/soc.h.
  */
