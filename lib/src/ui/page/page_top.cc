@@ -35,18 +35,11 @@ const c8* kFrameRateNames[] = {"Default", "30 FPS", "60 FPS"};
 } // namespace
 
 // The first page. The entries are in groups that tell what they are for: the
-// speed of the game, what the player plays with, the data, the look and the
-// sound, then the plugin. The quick access (the pinned entries) comes last.
+// adventure, what makes the play easier, the save and the tables of the game,
+// the picture and the sound, then the settings of the menu. The quick access
+// (the pinned entries) comes last.
 void LoadTopPage(MainApplication& app, void* args) {
-  app.AddSection("Speed")
-     .Add("Game Speed", core::GameSpeed::GetInstance().game_speed)
-     .WithBounds(1, 6)
-     .WithDescription("1 is the normal speed. 2 to 6 make the game faster.")
-     .Add("Frame Rate", core::GameSpeed::GetInstance().frame_rate)
-     .WithArray(kFrameRateNames, SIZE(kFrameRateNames))
-     .WithDescription("Game: the engine chooses (30 frames in the field). "
-         "60 FPS is smoother, but some animations and scripts run too fast.")
-     .AddSection("Play")
+  app.AddSection("Adventure")
      .Add("Overworld", LoadOverworldPage)
      .WithDescription("Applications, field moves, location, weather, wild "
          "Pokemon, characters, camera and objects of the map.")
@@ -56,10 +49,18 @@ void LoadTopPage(MainApplication& app, void* args) {
      .Add("Pokemon", LoadPokemonPage)
      .WithDescription("Shiny Pokemon, randomizers and rules for the "
          "Pokemon.")
+     .AddSection("Comfort")
+     .Add("Game Speed", core::GameSpeed::GetInstance().game_speed)
+     .WithBounds(1, 6)
+     .WithDescription("1 is the normal speed. 2 to 6 make the game faster.")
+     .Add("Frame Rate", core::GameSpeed::GetInstance().frame_rate)
+     .WithArray(kFrameRateNames, SIZE(kFrameRateNames))
+     .WithDescription("Game: the engine chooses (30 frames in the field). "
+         "60 FPS is smoother, but some animations and scripts run too fast.")
      .Add("Cheats", LoadCheatsPage)
      .WithDescription("Noclip, Auto Surf, Swarm, Day Care and other fun "
          "features.")
-     .AddSection("Data")
+     .AddSection("Save And Data")
      .Add("Save Data", LoadSaveDataPage)
      .WithDescription("The save file: money, badges, bag, team, boxes... "
          "Change it with care.")
@@ -72,7 +73,7 @@ void LoadTopPage(MainApplication& app, void* args) {
   if (PageExtensions::GetInstance().data_section != nullptr) {
     PageExtensions::GetInstance().data_section(app);
   }
-  app.AddSection("Look And Sound")
+  app.AddSection("Ambience")
      .Add("Graphics", LoadGraphicsPage)
      .WithDescription("Lighting, outlines, color filters, layouts and the "
          "model loader.")
@@ -81,7 +82,7 @@ void LoadTopPage(MainApplication& app, void* args) {
      .Add("Title Screen", LoadTitleScreenPage)
      .WithDescription("The videos, the cry and the timing of the title "
          "screen, and the start of a new game.")
-     .AddSection("Plugin")
+     .AddSection("Settings")
      .Add("Plugin Theme", LoadThemePage)
      .WithDescription("The colors, the sounds and the button of the "
          "menu.")

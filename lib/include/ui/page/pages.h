@@ -41,7 +41,7 @@ struct PageExtensions {
   MAKE_SINGLETON(PageExtensions)
   /// Adds entries to the end of the page "Pokemon" (the top page of the menu).
   void (*pokemon_page)(MainApplication& app) = nullptr;
-  /// Adds entries to the end of the section "Data" of the top page.
+  /// Adds entries to the end of the section "Save And Data" of the top page.
   void (*data_section)(MainApplication& app) = nullptr;
 };
 

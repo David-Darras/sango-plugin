@@ -25,7 +25,7 @@
  *
  * When there is a problem, the top screen shows the list a few seconds after
  * the start. The player closes it with A or B. The log of the plugin
- * (Plugin > Log) also shows each problem.
+ * (Settings > Log) also shows each problem.
  *
  * @see docs/getting-started/05-troubleshooting.md
  */

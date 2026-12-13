@@ -196,7 +196,7 @@ void Problems::DrawTop() {
                                       theme.unselected_text_color);
   }
   if (self.count_ > shown) {
-    core::Utils::Format(line, u"... and %u more: see Plugin > Log",
+    core::Utils::Format(line, u"... and %u more: see Settings > Log",
                         self.count_ - shown);
     sys::Graphics::DrawTextWithShadow(24, 60 + 22 * shown, line,
                                       theme.unselected_text_color);

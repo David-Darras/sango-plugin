@@ -292,17 +292,17 @@ void MainApplication::DrawContext(const PageItem& entry) {
 
 void MainApplication::DrawHelp(Editor editor) {
   static const c16* const kLines[] = {
-      u"Up / Down: select an entry. {L} / {R}: previous / next section.",
-      u"On a grid of values, {L} / {R}: previous / next page of the grid.",
+      u"Up / Down: entry. {L} / {R}: section.",
+      u"On a grid of values, {L} / {R}: page of the grid.",
       u"Left / Right: change the value. Hold: faster.",
       u"{A}: open, run or switch. {B}: back.",
-      u"{Y}: filter the values of a grid. Hold {Y}: copy, paste, reset...",
-      u"Pin (bottom screen): pin the entry to the quick access.",
-      u"{X}: the pinned entries in a circle (push a direction).",
-      u"{L} + {R}, or Walk: the game gets the buttons (walk mode).",
+      u"{Y}: filter a grid. Hold {Y}: copy, paste, reset.",
+      u"Pin (bottom screen): add to the quick access.",
+      u"{X}: the pinned entries in a circle.",
+      u"{L} + {R}, or Walk: the game gets the buttons.",
       u"Undo (top right): cancel the last changes.",
-      u"Reset: the value of the page opening. Hold it to see it.",
-      u"A mark on the left of a line: the value changed.",
+      u"Reset: value of the page opening. Hold: see it.",
+      u"A mark left of a line: the value changed.",
   };
   const c16* editor_line = u"";
   switch (editor) {
