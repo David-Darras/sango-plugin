@@ -690,8 +690,10 @@ void MainApplication::DrawFooter() const {
   process_name[sizeof(process_name) - 1] = '\0';
   const char* event_name = core::Utils::Unmangle(
       core::EventManager::GetInstance().GetCurrentEventName(vtable));
-  core::Utils::Format(buffer, u"Process: %s  |  Event: %s", process_name,
-                      event_name);
+  core::Utils::Format(
+      buffer, u"Process: %s  |  Event: %s",
+      process_name[0] != '\0' ? process_name : "None",
+      event_name != nullptr && event_name[0] != '\0' ? event_name : "None");
   sys::Graphics::SetTextScale(0.4f, 0.4f);
   Color dim = theme_.unselected_text_color;
   dim.a *= 0.5f;
