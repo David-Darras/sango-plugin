@@ -29,6 +29,7 @@
 #include "overworld/patch/player_cheats.h"
 #include "overworld/patch/pokemon_flight.h"
 #include "overworld/patch/run_animation.h"
+#include "core/patch/script_skips.h"
 #include "ui/main_application.h"
 #include "ui/page/enum_names.h"
 #include "ui/page/pages.h"
@@ -142,6 +143,10 @@ void LoadCheatsPage(MainApplication& app, void* args) {
      .WithDescription("The seat goes back along the Pokemon: more is closer "
                       "to the tail.")
 #endif
+     .AddSection("Scripts")
+     .Add("Skip Key Presses", core::ScriptSkips::GetInstance().no_key_press)
+     .WithDescription("The messages continue without a key press.")
+     .Add("Skip Cutscenes", core::ScriptSkips::GetInstance().no_cutscene)
      .AddSection("Day Care")
      .Add("Instant Egg Hatch", day_care.instant_egg_hatch)
      .WithCallback(overworld::DayCare::ApplyEggHatch)

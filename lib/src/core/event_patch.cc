@@ -23,7 +23,7 @@
  */
 
 #include "core/patch/event_patch.h"
-#include "core/patch/script_loader.h"
+#include "core/patch/script_skips.h"
 #include "core/hook.h"
 #include "core/native/event_manager.h"
 #include "overworld/address.h"
@@ -50,7 +50,7 @@ void EventPatch::OnUpdate(uptr vtable) {
 void EventPatch::OnLoad(uptr vtable) {
   switch (vtable) {
     case overworld::address::kCallScriptVtable:
-      ScriptLoader::PatchLoad();
+      ScriptSkips::PatchLoad();
       break;
   }
 }

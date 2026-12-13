@@ -34,9 +34,17 @@ Coroutine* Coroutine::self_ = nullptr;
 namespace script {
 namespace {
 core::Hook<void(ScriptDescriptor*, u16, s32, void*)> descriptor_setup_hook;
+core::Hook<void(void*, const void*, u32, const c8*)> load_hook;
+
+// The game loads a script: a C++ script can give its program in its place.
+void LoadHook(void* self, const void* buffer, u32 size, const c8* name) {
+  NativeScript::OnLoad(self, buffer, size);
+  load_hook(self, buffer, size, name);
+}
 } // namespace
 
 void NativeScript::Initialize() {
+  load_hook.Install(core::address::kScriptPawnBaseLoad, LoadHook);
   GetInstance().BuildStub();
   descriptor_setup_hook.Install(core::address::kScriptDescriptorSetup,
                                 DescriptorSetupHook);

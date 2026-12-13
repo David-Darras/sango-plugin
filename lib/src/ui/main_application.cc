@@ -1725,12 +1725,19 @@ PageItem& Painter::GetEntry(MainApplication& app, u32 index) {
   return app.entries_[index];
 }
 
+// The logo behind the lines of the top screen (400 x 240).
+static void DrawWatermark() {
+  constexpr s32 kSide = 64;
+  DrawLogo((400 - kSide) / 2, (240 - kSide) / 2, kSide, 0.8f);
+}
+
 void MainAppPainter::DrawPageBackground(MainApplication& app) {
   if (app.IsWalking()) {
     // The game stays visible behind the page.
     Color color = app.theme_.background_color;
     color.a *= app.theme_.walk_opacity;
     sys::Graphics::FillScreen(color);
+    DrawWatermark();
     return;
   }
   if (app.theme_.background_image) {
@@ -1738,6 +1745,7 @@ void MainAppPainter::DrawPageBackground(MainApplication& app) {
         400, 240, Color(1, 1, 1, app.theme_.background_image_opacity));
   }
   sys::Graphics::FillScreen(app.theme_.background_color);
+  DrawWatermark();
 }
 
 // Draws a text of a line of the page. Only the selected line has a shadow: a

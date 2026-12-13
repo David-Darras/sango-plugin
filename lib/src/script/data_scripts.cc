@@ -30,7 +30,7 @@
 #include <cstdio>
 #include <cstring>
 
-#include "core/patch/text_editor.h"
+#include "core/text_markers.h"
 #include "script/patch/native_script.h"
 #include "system/native/file.h"
 
@@ -92,7 +92,7 @@ bool DataScripts::LoadLine(const c8* line) {
   if (target == nullptr || action < 0 || action >= kActionCount) return false;
   if (*p == ' ') p++;
   c16 joined[2 * kPartLength];
-  const u32 length = core::TextEditor::FromUtf8(
+  const u32 length = core::TextMarkers::FromUtf8(
       p, static_cast<u32>(strlen(p)), joined, sizeof(joined) / sizeof(joined[0]));
   *target = Step();
   target->action = static_cast<u8>(action);
@@ -156,7 +156,7 @@ bool DataScripts::Save() {
                           (unsigned)step.action, (unsigned)step.parameter_1,
                           (unsigned)step.parameter_2);
       if (used < 0) continue;
-      used += static_cast<int>(core::TextEditor::ToUtf8(
+      used += static_cast<int>(core::TextMarkers::ToUtf8(
           joined, line + used, kLineSize - static_cast<u32>(used) - 2));
       line[used++] = '\n';
       file.Write(line, static_cast<u32>(used));
@@ -213,10 +213,10 @@ void DataScripts::Run(Context& context, u32 script) {
           marked[length++] = step.text_2[k];
         }
         marked[length] = 0;
-        c16 raw[core::TextEditor::kMaxLength + 1];
+        c16 raw[core::TextMarkers::kMaxLength + 1];
         u32 raw_length = 0;
         const c8* error = nullptr;
-        if (core::TextEditor::Decode(marked, raw, core::TextEditor::kMaxLength + 1,
+        if (core::TextMarkers::Decode(marked, raw, core::TextMarkers::kMaxLength + 1,
                                      raw_length, &error)) {
           context.Talk(raw, step.parameter_1 != 0 ? WindowType::kTalkVariable
                                                   : WindowType::kSign);

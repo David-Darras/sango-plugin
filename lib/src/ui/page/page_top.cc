@@ -23,6 +23,7 @@
 #include "battle/patch/game_extension.h"
 #include "core/native/event_manager.h"
 #include "core/patch/game_speed.h"
+#include "core/problems.h"
 #include "savedata/native/pokemon_team.h"
 #include "savedata/native/savedata.h"
 #include "ui/main_application.h"
@@ -68,12 +69,7 @@ void LoadTopPage(MainApplication& app, void* args) {
          "one.")
      .Add("Game Data", LoadGameDataPage)
      .WithDescription("The tables of the game: species, moves, TMs, items "
-         "and the type chart.")
-     .Add("Scripts", LoadScriptPage)
-     .WithDescription("The overworld scripts and the C++ scripts.")
-     .Add("Game Text", LoadTextEditorPage)
-     .WithDescription("The last texts that the game read: change the "
-         "dialogues and the names, add colors and pauses.");
+         "and the type chart.");
   if (PageExtensions::GetInstance().data_section != nullptr) {
     PageExtensions::GetInstance().data_section(app);
   }
@@ -91,11 +87,14 @@ void LoadTopPage(MainApplication& app, void* args) {
      .WithDescription("The colors, the sounds and the button of the "
          "menu.")
      .Add("Log", LoadLogPage)
-     .WithDescription("The last messages of the plugin.")
-     .Add("Problems", LoadProblemsPage)
-     .WithDescription("The problems that the plugin found at the start: "
-         "the ids, the lists that are full, the mistakes of the files.")
-     .Add("System", LoadSystemPage)
+     .WithDescription("The last messages of the plugin.");
+  // The page shows only when there is something to read in it.
+  if (core::Problems::GetCount() != 0) {
+    app.Add("Problems", LoadProblemsPage)
+       .WithDescription("The problems that the plugin found: the ids, the "
+           "lists that are full, the mistakes of the files.");
+  }
+  app.Add("System", LoadSystemPage)
      .WithDescription("The performance overlay and the clock of the "
          "game.")
      .AddQuickAccess();

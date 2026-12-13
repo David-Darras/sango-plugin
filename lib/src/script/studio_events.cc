@@ -28,7 +28,7 @@
 #include <cstring>
 
 #include "core/heap_buffer.h"
-#include "core/patch/text_editor.h"
+#include "core/text_markers.h"
 #include "script/patch/native_script.h"
 #include "system/native/file.h"
 #include "ui/log.h"
@@ -112,7 +112,7 @@ bool ReadText(const EventStep& step, u32 first, u32 last, c16* raw) {
   marked[length] = 0;
   u32 raw_length = 0;
   const c8* error = nullptr;
-  return core::TextEditor::Decode(marked, raw, kTextCapacity, raw_length, &error);
+  return core::TextMarkers::Decode(marked, raw, kTextCapacity, raw_length, &error);
 }
 
 bool TestFlag(Context& context, const EventStep& step) {

@@ -6,7 +6,6 @@ battle::EffectStyles
 battle::GameExtension
 battle::MoveChoreographies
 core::CheatCodeManager
-core::TextEditor
 kaizo::Painter
 net::Network
 overworld::Camera

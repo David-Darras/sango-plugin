@@ -32,7 +32,7 @@ namespace ui {
 struct Theme {
   MAKE_SINGLETON(Theme)
   // The colors of Sango Studio: white, dark text, indigo.
-  Color background_color = Color{0.965f, 0.969f, 0.988f, 0.94f};
+  Color background_color = Color{0.965f, 0.969f, 0.988f, 1};
   Color unselected_text_color = Color{0.11f, 0.125f, 0.188f, 1};
   Color selected_text_color = Color{0.31f, 0.275f, 0.898f, 1};
 
@@ -56,7 +56,7 @@ struct Theme {
   u8 fast_delay = 45;
   /// The opacity of the background color in walk mode (0: invisible, 1: as in
   /// the menu).
-  f32 walk_opacity = 0.4f;
+  f32 walk_opacity = 0.25f;
 
   /// Plays a sound of the menu, when Theme::sounds is on.
   void Play(u16 sound) const {
@@ -78,7 +78,7 @@ struct Theme {
   void ApplyPreset(Preset preset) {
     switch (preset) {
       case Preset::kDefault:
-        SetColors(Color{0.965f, 0.969f, 0.988f, 0.94f},
+        SetColors(Color{0.965f, 0.969f, 0.988f, 1},
                   Color{0.11f, 0.125f, 0.188f, 1},
                   Color{0.31f, 0.275f, 0.898f, 1});
         break;

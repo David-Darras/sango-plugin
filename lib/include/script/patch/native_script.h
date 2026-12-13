@@ -65,9 +65,6 @@ public:
   static constexpr u32 kMessageCapacity = 512;
   static constexpr s32 kBorrowedScriptId = (s32)ScriptId::kDoNothing;
 
-  bool log_activity = false; ///< true: writes the start and the end of each C++ script to the log.
-  u32 run_count = 0;
-
   static void Initialize();
 
   /// Links a script id to a C++ function. 256 scripts at most.
@@ -106,7 +103,8 @@ public:
     return GetInstance().entries_[index < kMaxScripts ? index : 0].id;
   }
 
-  /// Gives the small .amx program to the game. core::ScriptLoader calls it.
+  /// Gives the small .amx program to the game. The hook of the script
+  /// load calls it.
   static bool OnLoad(void* self, const void*& buffer, u32& size) {
     auto& ctx = GetInstance();
     auto* vm = (ScriptVm*)self;
@@ -137,10 +135,6 @@ public:
     ctx.vm_ = vm;
     ctx.context_.Bind(&vm->amx);
     ctx.coroutine_.Start(RunScript, &ctx);
-    ctx.run_count++;
-    if (ctx.log_activity) {
-      ui::Log::Print(u"script %d -> C++", descriptor->script_id);
-    }
 
     buffer = ctx.stub_;
     size = ((const AmxHeader*)ctx.stub_)->total_file_size;
@@ -186,11 +180,6 @@ private:
     }
     if (alive) return 1;
 
-    if (ctx.log_activity) {
-      ui::Log::Print(u"script %d done (stack %u bytes)",
-                                (s32)ctx.current_->id,
-                                ctx.coroutine_.GetStackHighWater());
-    }
     ctx.current_ = nullptr;
     ctx.vm_ = nullptr;
     return 0;

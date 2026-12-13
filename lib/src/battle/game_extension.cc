@@ -38,7 +38,6 @@
 
 #include "core/constant/archive_id.h"
 #include "core/hook.h"
-#include "core/patch/text_editor.h"
 #include "battle/native/broadcaster.h"
 #include "battle/native/listener.h"
 #include "battle/native/pokemon.h"
@@ -573,7 +572,6 @@ void GameExtension::MessageGetStringHook(Message* self, u32 str_id,
     const bool is_new = !is_game && IsNatureMemoCall(__builtin_return_address(0));
     if ((is_game || is_new) &&
         pokemon::StudioFormulas::PatchNatureTrainerMemo(str_id, output)) {
-      core::TextEditor::OnString(self, str_id, output);
       return;
     }
     if (is_new) {
@@ -584,14 +582,12 @@ void GameExtension::MessageGetStringHook(Message* self, u32 str_id,
   // A nature has the name of natures.csv of Sango Studio, when the file has one.
   if (IsTextFile(self, kNatureNameFile, kNatureNameLines) &&
       pokemon::StudioFormulas::PatchNatureName(str_id, output)) {
-    core::TextEditor::OnString(self, str_id, output);
     return;
   }
   // The text file of the types has 18 texts: a new type has its name here,
   // and the game does not read its text.
   if (IsTypeFile(self) && str_id >= kGameTypeCount &&
       PatchTypeName(str_id, output)) {
-    core::TextEditor::OnString(self, str_id, output);
     return;
   }
   // A new move has no text "<Pokemon> used <move>!" in the file of the game:
@@ -610,7 +606,6 @@ void GameExtension::MessageGetStringHook(Message* self, u32 str_id,
       name.size = 0;
       GetMoveName().GetString(kTemplateMove, &name);
       ReplaceText(output, template_name, spec->name);
-      core::TextEditor::OnString(self, str_id, output);
       return;
     }
   }
@@ -651,9 +646,6 @@ void GameExtension::MessageGetStringHook(Message* self, u32 str_id,
     default:
       break;
   }
-  // The last step: the text editor sees the text with the patches above, and
-  // replaces it when the player changed it.
-  core::TextEditor::OnString(self, str_id, output);
 }
 
 void GameExtension::SetAbilityNameHook(uptr self, u32 archive, u32 ability) {

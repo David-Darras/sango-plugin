@@ -119,9 +119,6 @@ void LoadMapEditorPage(MainApplication& app, void* args);
 void LoadMapEventsPage(MainApplication& app, void* args);
 void LoadSignEventPage(MainApplication& app, void* args);
 void LoadTriggerEventPage(MainApplication& app, void* args);
-// The texts of the game: the last texts that the game read, then one text.
-void LoadTextEditorPage(MainApplication& app, void* args);
-void LoadTextPage(MainApplication& app, void* args);
 // The 3D models of the screen (ORAS): the list, one model, one material.
 void LoadModelViewerPage(MainApplication& app, void* args);
 void LoadModelPage(MainApplication& app, void* args);
@@ -130,7 +127,6 @@ void LoadMaterialPage(MainApplication& app, void* args);
 void LoadSkeletonPage(MainApplication& app, void* args);
 void LoadBonePage(MainApplication& app, void* args);
 void LoadModelLoaderPage(MainApplication& app, void* args);
-void LoadScriptPage(MainApplication& app, void* args);
 void LoadTitleScreenPage(MainApplication& app, void* args);
 void LoadNewGamePage(MainApplication& app, void* args);
 void LoadSystemPage(MainApplication& app, void* args);

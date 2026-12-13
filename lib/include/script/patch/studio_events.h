@@ -57,7 +57,7 @@ namespace script {
  * | 2 | The step to go to (a jump), or 0xFFFF to end the event. |
  * | 4 each | The values a, b and c. |
  * | 2 | The number of characters of the text. |
- * | 2 each | The characters of the text (UTF-16), in the readable form of core::TextEditor. |
+ * | 2 each | The characters of the text (UTF-16), in the readable form of core::TextMarkers. |
  */
 class StudioEvents {
   MAKE_SINGLETON(StudioEvents)

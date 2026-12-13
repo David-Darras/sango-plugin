@@ -47,7 +47,6 @@
 #include "core/patch/device_patch.h"
 #include "core/patch/event_patch.h"
 #include "core/patch/game_speed.h"
-#include "core/patch/text_editor.h"
 #include "overworld/patch/map_editor.h"
 #include "overworld/patch/studio_map.h"
 #include "overworld/patch/zone_settings.h"
@@ -59,7 +58,6 @@
 #include "core/patch/mixer.h"
 #include "core/patch/save_slots.h"
 #include "core/patch/music_lock.h"
-#include "core/patch/script_loader.h"
 #include "overworld/patch/auto_surf.h"
 #include "overworld/patch/fishing_help.h"
 #include "overworld/patch/fixed_pokemon.h"
@@ -135,7 +133,6 @@ void InitializeEngine() {
   sys::File::MountSdmc();
 
   core::GameSpeed::Initialize();
-  core::TextEditor::Initialize();
   overworld::TriggerEditor::Initialize();
   renderer::Lighting::Initialize();
   renderer::ModelViewer::Initialize();
@@ -153,7 +150,6 @@ void InitializeEngine() {
   overworld::MapDataLoader::Initialize();
   overworld::WildEncounter::Initialize();
   core::Archive::Initialize();
-  core::ScriptLoader::Initialize();
   script::NativeScript::Initialize();
   script::DataScripts::Initialize();
   script::StudioEvents::Initialize();

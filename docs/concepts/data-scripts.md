@@ -42,7 +42,7 @@ it do not run.
 | Give Pokemon | The number of the gift in the table of the game. | Not used. |
 
 **Say** shows the text with the same markers as the
-[game text editor](game-text.md): `[red]`, `[/color]`, `[nl]`, `[wait:30]`... A
+[texts of the game](game-text.md): `[red]`, `[/color]`, `[nl]`, `[wait:30]`... A
 text has two parts of 31 characters, because the keyboard of the menu holds 31
 characters. The editor joins the two parts. A wrong marker shows nothing.
 
