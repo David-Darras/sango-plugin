@@ -131,12 +131,6 @@ loads the map, and gives back the old values when the player goes to a map
 without settings. The weather can need a few seconds to show. **Save To The SD
 Card** writes `sdmc:/sango-studio/plugin/zones.txt`.
 
-## The scripts without code
-
-Open **Map Editor > Scripts Without Code** to write scripts with steps (show a
-text, give an item, set a flag...). A sign, a trigger or a character that has
-the number 32000 to 32011 starts them. See [the scripts without code](data-scripts.md).
-
 ## Text files and live reload
 
 The page of the map editor has three ways to edit on a computer:
@@ -148,7 +142,7 @@ The page of the map editor has three ways to edit on a computer:
 - **Import The Tiles From Text** reads the file and changes the tiles whose
   character is different. An undo cancels the import.
 - **Live Reload Of The Files** reads the files again each time that they
-  change: the text file of the tiles, `map_events.txt` and `scripts.txt`. Open
+  change: the text file of the tiles and `map_events.txt`. Open
   the file on a computer, save it, and the game changes. The check runs one
   time every 0.75 second.
 

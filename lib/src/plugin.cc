@@ -50,7 +50,6 @@
 #include "overworld/patch/map_editor.h"
 #include "overworld/patch/studio_map.h"
 #include "overworld/patch/zone_settings.h"
-#include "script/patch/data_scripts.h"
 #include "script/patch/studio_events.h"
 #include "overworld/patch/trigger_editor.h"
 #include "core/patch/process_patch.h"
@@ -151,7 +150,6 @@ void InitializeEngine() {
   overworld::WildEncounter::Initialize();
   core::Archive::Initialize();
   script::NativeScript::Initialize();
-  script::DataScripts::Initialize();
   script::StudioEvents::Initialize();
   overworld::ZoneSettings::Initialize();
   overworld::AutoSurf::Initialize();
@@ -263,7 +261,6 @@ void UpdateFrame() {
   overworld::MapEditor::Update();
   overworld::TriggerEditor::Update();
   overworld::ZoneSettings::Update();
-  script::DataScripts::Update();
 #endif
 }
 

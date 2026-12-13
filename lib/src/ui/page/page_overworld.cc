@@ -318,11 +318,6 @@ void LoadWorldLayoutPage(MainApplication& app, void* args) {
   }
 }
 
-static void PlayOverworldMusic(void*) {
-  core::MusicLock::Play(
-      overworld::Overworld::GetInstance().background_music);
-}
-
 namespace {
 overworld::DecorationId selected_decoration =
     overworld::DecorationId::kSmallDesk;
@@ -655,8 +650,6 @@ const c8* kEncounterModeNames[] = {"Normal", "Never", "Always"};
 void LoadOverworldPage(MainApplication& app, void* args) {
   if (app.CheckProcess(overworld::address::kVtable)) return;
 
-  auto& music = overworld::Overworld::GetInstance();
-
   app.AddSection("Actions")
      .Add("Applications", LoadAppPage)
      .WithDescription("Opens the PC, the Move Reminder or the Move Deleter "
@@ -685,16 +678,6 @@ void LoadOverworldPage(MainApplication& app, void* args) {
      .WithDescription("The player and the people of the map: model, "
          "animation, position and size.")
      .Add("Camera", LoadOverworldCameraPage)
-     .Add("Map Events", LoadMapEventsPage)
-     .WithDescription("The signs and the triggers of the map: the zones that "
-         "start a script. Change them or add your own.")
-     .AddSection("Music")
-     .Add("Freeze Background Music", music.freeze_background_music)
-     .WithDescription("On: the overworld always plays the music below.")
-     .Add("Background Music", music.background_music)
-     .WithArray(kBackgroundMusicNames, SIZE(kBackgroundMusicNames))
-     .WithCallback(PlayOverworldMusic)
-     .WithDescription("Press {A} to play this music now.")
      .AddSection("Objects")
      .Add("Decorations", LoadDecorationPage)
      .WithDescription("Places Secret Base decorations in the overworld.")

@@ -3,7 +3,7 @@
 > In [Sango Studio](https://github.com/David-Darras/sango-studio), the page **Story Text** changes the texts of the story, and the tabs Text of the pages **Species**, **Move**, **Ability** and **Item** change the names and the descriptions, in every language.
 
 This page gives the markers of the tags (colors, pauses) that the files of the
-plugin accept, for example the texts of the [scripts without code](data-scripts.md).
+plugin accept.
 
 ## The markers
 

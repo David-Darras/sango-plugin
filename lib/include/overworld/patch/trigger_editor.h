@@ -127,10 +127,6 @@ public:
   /// written.
   static bool Save();
 
-  /// Gives the current map the events of the game again, and forgets the
-  /// saved changes of this map (the file changes at the next Save()).
-  static void ResetMap();
-
   static u32 GetRecordCount();
 
 private:

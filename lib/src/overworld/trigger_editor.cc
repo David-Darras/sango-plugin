@@ -740,15 +740,6 @@ void TriggerEditor::RestoreShipped() {
   }
 }
 
-void TriggerEditor::ResetMap() {
-  auto& self = GetInstance();
-  if (!IsActive()) return;
-  for (Record& record : self.records_) {
-    if (record.is_used && record.map == self.map_) record.is_used = false;
-  }
-  self.RestoreShipped();
-}
-
 void TriggerEditor::ReloadFromFile() {
   for (Record& record : records_) record.is_used = false;
   Initialize();

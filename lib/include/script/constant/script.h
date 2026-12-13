@@ -348,8 +348,7 @@ enum class ScriptId : u16 {
 
 /// The first id of HackScript(). The library uses the ids before it.
 constexpr u16 kFirstHackScript = 31000;
-/// The number of ids of HackScript(): HackScript(0) to HackScript(999). The
-/// scripts of the menu (32000 and more) come after them.
+/// The number of ids of HackScript(): HackScript(0) to HackScript(999).
 constexpr u16 kHackScriptCount = 1000;
 
 /**

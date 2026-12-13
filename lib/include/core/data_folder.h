@@ -49,10 +49,10 @@
 
 /// The data folder of the product: u"sdmc:/sango-studio/plugin/myhack".
 #define SANGO_DATA_FOLDER u"sdmc:/" PRODUCT_DATA_FOLDER
-/// A file of the data folder: SANGO_DATA_PATH(u"scripts.txt").
+/// A file of the data folder: SANGO_DATA_PATH(u"map_events.txt").
 #define SANGO_DATA_PATH(name) SANGO_DATA_FOLDER u"/" name
 /// A file of the data folder, as a text of the menu:
-/// SANGO_DATA_TEXT("scripts.txt").
+/// SANGO_DATA_TEXT("map_events.txt").
 #define SANGO_DATA_TEXT(name) "sdmc:/" PRODUCT_DATA_FOLDER "/" name
 
 namespace core {

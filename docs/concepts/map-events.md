@@ -14,22 +14,12 @@ The map has two more tables: the warps (they change the map) and the
 interrupt triggers (the game checks them at each frame). The editor does not
 change these two tables.
 
-## The menu
+## Change them
 
-Open **Overworld > Map Events**.
-
-1. The page lists the signs and the triggers of the current map. A plus means
-   an event that you added. A star means a change of an event of the game. The
-   numbers are the tile and the script.
-2. Open an event to change it. The change is live: walk to the zone to test it.
-3. **Add A Sign Here** and **Add A Trigger Here** add an event on your tile,
-   at your height. The new event has no script (65535): it does nothing until
-   you give it one.
-4. **Move To Player** puts the zone of an event on your tile.
-5. **Save To The SD Card** writes the changes of the map to
-   `sdmc:/sango-studio/plugin/map_events.txt`. The game reads the file when the map loads.
-   The file keeps 64 events for all the maps.
-6. **Reset This Map** gives the map the events of the game again.
+Use Sango Studio (page **World**, mode Events), or the mode Events of the
+[map editor](map-editor.md) on the console. The plugin keeps the changes in
+`sdmc:/sango-studio/plugin/map_events.txt`. The game reads the file when the
+map loads. The file keeps 64 events for all the maps.
 
 The editor does not remove an event of the game. To disable one, give it the
 script 65535, or move it to a place where nobody goes.
@@ -84,4 +74,3 @@ model trigger_x trigger_z trigger_width trigger_depth`.
 - It does not make a script. It starts the scripts that exist: those of the
   game, and those that you add with the C++ scripts.
 - It leaves a map alone when this map has more than 40 signs or 40 triggers.
-- The list shows the first 20 signs and the first 20 triggers.

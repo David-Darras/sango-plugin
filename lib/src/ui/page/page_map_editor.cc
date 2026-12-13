@@ -30,7 +30,6 @@
 #include "overworld/native/world_layout.h"
 #include "overworld/patch/map_editor.h"
 #include "overworld/patch/trigger_editor.h"
-#include "script/patch/data_scripts.h"
 #include "ui/main_application.h"
 #include "ui/map_edit_application.h"
 #include "ui/page/page_common.h"
@@ -81,11 +80,10 @@ void ImportText(void*) {
   MainApplication::GetInstance().Refresh();
 }
 
-// One switch for all the files: the tiles, the events and the scripts.
+// One switch for the two files: the tiles and the events.
 void ApplyLiveReload(void*) {
   const bool is_live = MapEditor::GetInstance().is_live;
   overworld::TriggerEditor::GetInstance().is_live = is_live;
-  script::DataScripts::GetInstance().is_live = is_live;
 }
 
 #ifdef SANGO_INGAME_EDITORS
@@ -126,14 +124,7 @@ void LoadMapEditorPage(MainApplication& app, void* args) {
                       "editor keeps 1536 runs for a world.");
   app.Add(tile_note);
 
-  app.AddSection("Events, Scripts And Zone");
-  app.Add("Map Events", LoadMapEventsPage)
-     .WithDescription("The list of the signs and the triggers of the map. "
-                      "The touch editor has the mode Events for all the "
-                      "events.");
-  app.Add("Scripts Without Code", LoadDataScriptsPage)
-     .WithDescription("Write scripts with steps: show a text, give an item, "
-                      "set a flag... A sign or a trigger starts them.");
+  app.AddSection("Zone");
   app.Add("Music, Weather And Time Of This Map", LoadZoneSettingsPage)
      .WithDescription("Gives the current map its own music, weather and time "
                       "of day.");
@@ -149,8 +140,8 @@ void LoadMapEditorPage(MainApplication& app, void* args) {
   app.OnChange(ApplyLiveReload);
   app.Add("Live Reload Of The Files", editor.is_live)
      .WithDescription("On: the game reads again the text file of the tiles, "
-                      "the events file and the scripts file each time that "
-                      "you save them on a computer. Put the SD card files "
+                      "and the events file each time that you save them "
+                      "on a computer. Put the SD card files "
                       "where the plugin reads them.");
 
   app.AddSection("Changes");
