@@ -929,6 +929,7 @@ private:
     bool pin = false;
     bool filter = false; ///< Opens the filter of a grid of values (Y).
     bool run = false;
+    bool edit = false; ///< Opens the editor of an entry that has an action too (A, a long touch).
     bool apply = false; ///< Applies the numpad or the keyboard.
     bool search = false;
     bool undo = false;
@@ -953,6 +954,9 @@ private:
                     Editor editor, u8 index, Input& input);
   bool RunAction(Input& input, PageItem& entry, const PageItem& selected,
                  Editor editor, u8 index);
+  /// True for an entry that has a value and an action (the cry, the music): X or a tap runs the action, A or a long
+  /// touch opens the editor that chooses the value.
+  static bool HasValueAction(const PageItem& entry, Editor editor);
   bool ChangeEntry(const Input& input, PageItem& entry,
                    const PageItem& selected, Editor editor, u8 index);
 
@@ -1146,6 +1150,8 @@ private:
   u8 context_cursor_ = 0; ///< The selected action (ContextAction).
   bool is_help_open_ = false; ///< The help of the controls shows.
   u32 y_hold_frames_ = 0; ///< The frames that Y stays down.
+  u32 touch_hold_frames_ = 0; ///< The frames that the stylus stays on a line or a button.
+  s32 touch_long_ = -1; ///< The entry whose line or button was held, or -1.
   /// The frames that the stylus stays on the description.
   u32 header_hold_frames_ = 0;
   bool has_clip_ = false; ///< Copy kept a value.

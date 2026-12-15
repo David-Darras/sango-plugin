@@ -354,6 +354,12 @@ void MainApplication::SaveColorUndo(const PageItem& entry, u32 index) {
   PushUndo(entry, index, color, is_byte ? sizeof(Color8) : sizeof(Color));
 }
 
+bool MainApplication::HasValueAction(const PageItem& entry, Editor editor) {
+  return entry.HasCallback() && !entry.IsReadOnly() && entry.HasValue() &&
+         (editor == Editor::kPicker || editor == Editor::kChoices ||
+          editor == Editor::kNumber || editor == Editor::kText);
+}
+
 MainApplication::Editor MainApplication::GetEditor(
     const PageItem& entry) const {
   if (entry.IsReadOnly() && entry.GetType() != kTypeMenu) {
@@ -1275,6 +1281,19 @@ bool MainApplication::ReadInput(sys::Controller& controller,
   }
   if (controller.IsKeyReleased(Key::kB)) input.back = true;
   if (controller.IsKeyReleased(Key::kA)) input.run = true;
+  // An entry with a value and an action: A opens the editor of the value, X runs the action. (A tap of the stylus runs the action,
+  // a long touch opens the editor.)
+  if (HasValueAction(entry, editor)) {
+    if (controller.IsKeyReleased(Key::kA)) {
+      input.run = false;
+      input.edit = true;
+    }
+    if (controller.IsKeyReleased(Key::kX)) input.run = true;
+  }
+  if (touch_long_ >= 0) {
+    input.edit = true;
+    touch_long_ = -1;
+  }
   if (controller.IsKeyDown(Key::kY)) {
     if (++y_hold_frames_ == kLongPressFrames) {
       OpenContext();
@@ -1532,6 +1551,8 @@ s32 MainApplication::ReadListTouch() {
       return -1;
     }
     if (!is_list_touch_) {
+      // The stylus that held a line already opened its editor: it does nothing more until it leaves the screen.
+      if (touch_hold_frames_ > kLongPressFrames) return -1;
       // A touch that starts on a button of the screen is not for the list.
       if (y >= kListTop && y < kListTop + track && touch.GetX() >= 300 &&
           max_offset != 0) {
@@ -1540,12 +1561,25 @@ s32 MainApplication::ReadListTouch() {
       }
       if (y >= kListTop && y < kListTop + track && touch.GetX() < 300) {
         is_list_touch_ = true;
+        touch_hold_frames_ = 0;
         is_list_dragged_ = false;
         list_touch_start_ = static_cast<s16>(y);
         list_touch_last_ = static_cast<s16>(y);
         list_scroll_ = 0;
       }
       return -1;
+    }
+    // A stylus held on a line, without a drag: the line opens its editor (an entry with a value and an action).
+    if (!is_list_dragged_ && ++touch_hold_frames_ == kLongPressFrames) {
+      const s32 held = list_offset_ + (list_touch_start_ - kListTop) / kListRowHeight;
+      if (held < (s32)entries_count_ && entries_[held].IsSelectable()) {
+        Select(held);
+        is_picked_ = true;
+        touch_long_ = held;
+        touch_hold_frames_ = kLongPressFrames + 1;
+        is_list_touch_ = false;
+        return -1;
+      }
     }
     // The list follows the stylus: a drag up shows the lines below.
     list_scroll_ = static_cast<s16>(list_scroll_ + list_touch_last_ - y);
@@ -1567,6 +1601,7 @@ s32 MainApplication::ReadListTouch() {
     return -1;
   }
   is_thumb_touch_ = false;
+  touch_hold_frames_ = 0;
   if (!is_list_touch_) return -1;
   is_list_touch_ = false;
   if (is_list_dragged_) return -1;
@@ -1623,8 +1658,10 @@ void MainApplication::UpdateList(sys::Controller& controller) {
     }
     input.run = true;
   }
-  if (input.run && editor != Editor::kRun && editor != Editor::kSwitch &&
-      editor != Editor::kNone) {
+  const bool has_action = HasValueAction(entry, editor);
+  if ((input.edit && has_action) ||
+      (input.run && !has_action && editor != Editor::kRun &&
+       editor != Editor::kSwitch && editor != Editor::kNone)) {
     theme_.Play(theme_.confirm_sound);
     if (editor == Editor::kPicker) {
       // A list of values: the filter and its keyboard open at once.
@@ -1672,9 +1709,23 @@ void MainApplication::UpdatePie(sys::Controller& controller) {
   const u32 first = pie_page_ * 8;
   const u32 count = total - first < 8 ? total - first : 8;
   s32 tapped = -1;
+  s32 held = -1;
   for (u32 i = 0; i < count; i++) {
     touch_[kTouchRadial0 + i].Update();
     if (touch_[kTouchRadial0 + i].IsReleased()) tapped = i;
+    if (touch_[kTouchRadial0 + i].IsDown()) held = i;
+  }
+  if (held >= 0) {
+    // A button held: it opens the editor of its entry (an entry with a value and an action).
+    if (++touch_hold_frames_ == kLongPressFrames) {
+      touch_long_ = PieEntry(first + held);
+      Select(touch_long_);
+      is_picked_ = true;
+    }
+  } else {
+    // The release that ends a long press is not a tap.
+    if (touch_hold_frames_ >= kLongPressFrames) tapped = -1;
+    touch_hold_frames_ = 0;
   }
   if (tapped >= 0) {
     Select(PieEntry(first + tapped));
@@ -1757,8 +1808,10 @@ void MainApplication::UpdatePie(sys::Controller& controller) {
   const PageItem chosen_copy = chosen;
   const u8 chosen_index = GetSelectedIndex();
   const Editor chosen_editor = GetEditor(chosen);
-  if (input.run && chosen_editor != Editor::kRun &&
-      chosen_editor != Editor::kSwitch && chosen_editor != Editor::kNone) {
+  const bool chosen_action = HasValueAction(chosen, chosen_editor);
+  if ((input.edit && chosen_action) ||
+      (input.run && !chosen_action && chosen_editor != Editor::kRun &&
+       chosen_editor != Editor::kSwitch && chosen_editor != Editor::kNone)) {
     // A value to choose or to type: its editor opens (the filter of a list).
     theme_.Play(theme_.confirm_sound);
     if (chosen_editor == Editor::kPicker) {

@@ -251,7 +251,7 @@ void LoadCharactersPage(MainApplication& app, void* args) {
 #endif
   app.Add("Animation", character_animation)
      .WithCallback(PlayCharacterAnimation)
-     .WithDescription("Select an animation, then press {A} to play it.");
+     .WithDescription("Select an animation with {A}, then press {X} to play it.");
 
   // The page changes the position and the scale: it moves the character on
   // the screen too (see ApplyCharacterChanges()).
@@ -327,7 +327,7 @@ void LoadCharactersPage(MainApplication& app, void* args) {
     app.AddSection("Appearance")
        .Add("Hitbox Width", resource.width)
        .WithCallback(RefreshMap)
-       .WithDescription("The width in tiles. Press {A} to load the map again.")
+       .WithDescription("The width in tiles. Press {X} to load the map again.")
        .Add("Hitbox Depth", resource.depth)
        .WithCallback(RefreshMap)
        .Add("Shadow", resource.shadow_kind)

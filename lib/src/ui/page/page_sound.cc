@@ -85,22 +85,22 @@ void LoadSoundPage(MainApplication& app, void* args) {
       .WithDescription(kVolumeDescription)
       .AddSpecies("Pokemon Cry", pokemon_cry_species)
       .WithCallback(PlayPokemonCry)
-      .WithDescription("Press {A} to play the cry.")
+      .WithDescription("Press {X} to play the cry. Press {A} to choose it.")
       .Add("Sound Effect", sound_effect_id)
 #ifndef GAME_XY
       .WithArray(kSoundEffectNames, SIZE(kSoundEffectNames))
 #endif
       .WithCallback(PlaySoundEffect)
-      .WithDescription("Press {A} to play the sound effect.")
+      .WithDescription("Press {X} to play the sound effect. Press {A} to choose it.")
       .Add("Background Music", background_music)
       .WithArray(kBackgroundMusicNames, SIZE(kBackgroundMusicNames))
       .WithCallback(PlayBackgroundMusic)
-      .WithDescription("Press {A} to play the music.");
+      .WithDescription("Press {X} to play the music. Press {A} to choose it.");
   if (sd_music_count > 0) {
     app.Add("SD Music", sd_music)
         .WithArray(sd_music_names, sd_music_count)
         .WithCallback(PlaySdMusic)
-        .WithDescription("Press {A} to play a file of sdmc:/sango-studio/music/list.txt.");
+        .WithDescription("Press {X} to play a file of sdmc:/sango-studio/music/list.txt. Press {A} to choose it.");
   }
 }
 } // namespace ui

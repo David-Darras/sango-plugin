@@ -293,7 +293,7 @@ static void LoadDecorationPage(MainApplication& app, void* args) {
   app.Add("Decoration", selected_decoration)
      .WithArray(DECORATION_NAMES, SIZE(DECORATION_NAMES))
      .WithCallback(PlaceSelectedDecoration)
-     .WithDescription("Select a decoration, then press {A} to place it in "
+     .WithDescription("Select a decoration with {A}, then press {X} to place it in "
          "front of the player.")
      .Add("Remove All", ClearDecorations)
      .WithConfirm()
@@ -512,7 +512,7 @@ void LoadLocationPage(MainApplication& app, void* args) {
      .Add("Map", target_map)
      .WithArray(kMapNames, GetMapNameCount())
      .WithCallback(Teleport)
-     .WithDescription("Press {A} to teleport to this map and to the tile "
+     .WithDescription("Press {X} to teleport to this map and to the tile "
          "below.")
      .Add("Tile X", target_tile.x)
      .Add("Tile Z", target_tile.z)
