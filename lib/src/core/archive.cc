@@ -234,6 +234,9 @@ static constexpr u32 kStudioAmieCakeToken = 0x17000000;
 // The pictures of the Poké Puffs (the archive 146, 26 files), compressed as in
 // the archive.
 static constexpr u32 kStudioAmiePuffToken = 0x16000000;
+// The pictures of the Pokémon-Amie backgrounds (the archive 145, 241 files),
+// compressed as in the archive.
+static constexpr u32 kStudioAmieBackgroundToken = 0x15000000;
 // The fake offset of the mega evolution tables that Sango Studio writes
 // (the archive 193), not compressed.
 static constexpr u32 kMegaEvolutionToken = 0x21000000;
@@ -314,6 +317,7 @@ static OverrideEntry studio_camera_entries[256];
 static OverrideEntry studio_amie_goods_entries[4];
 static OverrideEntry studio_amie_cake_entries[4];
 static OverrideEntry studio_amie_puff_entries[32];
+static OverrideEntry studio_amie_background_entries[256];
 static OverrideEntry studio_weather_entries[16];
 #include "core/data/layout_pool.inc"
 static OverrideEntry layout_entries[kLayoutPoolSize];
@@ -559,6 +563,10 @@ static OverrideSet override_sets[] = {
     {ArchiveId::kPokemonAmiePokePuff, u"sdmc:/sango-studio/amie/puff/index.bin",
      u"sdmc:/sango-studio/amie/puff/%d.bin", kStudioAmiePuffToken, true,
      studio_amie_puff_entries, 32, 0, false},
+    {ArchiveId::kPokemonAmieBackground,
+     u"sdmc:/sango-studio/amie/background/index.bin",
+     u"sdmc:/sango-studio/amie/background/%d.bin", kStudioAmieBackgroundToken,
+     true, studio_amie_background_entries, 256, 0, false},
     // The layouts of the menus: one set for each archive that has some.
 #include "core/data/layout_sets.inc"
 };
