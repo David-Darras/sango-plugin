@@ -106,7 +106,8 @@ void LoadScreenshotPage(MainApplication& app, void* args) {
 }
 
 void LoadGraphicsPage(MainApplication& app, void* args) {
-  app.AddSection("3D Models")
+  app.AsPie()
+     .AddSection("3D Models")
      .Add("Lighting", LoadLightPage)
      .WithDescription("The outlines, the ambient light and the diffuse "
                       "light of the 3D models.")

@@ -550,7 +550,8 @@ const c8* kEncounterModeNames[] = {"Normal", "Never", "Always"};
 void LoadOverworldPage(MainApplication& app, void* args) {
   if (app.CheckProcess(overworld::address::kVtable)) return;
 
-  app.AddSection("Actions")
+  app.AsPie()
+     .AddSection("Actions")
      .Add("Applications", LoadAppPage)
      .WithDescription("Opens the PC, the Move Reminder or the Move Deleter "
          "from anywhere.")

@@ -29,7 +29,7 @@
 namespace ui {
 namespace layout {
 // The layout of the bottom screen (320 x 240 pixels).
-constexpr s32 kEditorY = 58; // The top of the editor.
+constexpr s32 kEditorY = 44; // The top of the editor.
 constexpr s32 kFooterY = 193; // The line of the process and the event.
 constexpr s32 kNavY = 206; // The top of the navigation buttons.
 constexpr s32 kNavHeight = 30;

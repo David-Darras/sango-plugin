@@ -411,8 +411,9 @@ public:
   MainApplication& AddQuickAccess();
 
   /// Shows the page as a circle: the logo in the middle and one button for
-  /// each entry (8 at most), the first one on top, then clockwise. Call it
+  /// each entry (8 at most for each circle), the first one on top, then clockwise. Call it
   /// before the entries. Use it for the pages that only open other pages.
+  /// More than 8 entries make several circles: L and R change the circle.
   MainApplication& AsPie() {
     if (!is_indexing_) is_pie_ = 1;
     return *this;
@@ -859,7 +860,12 @@ private:
   void DrawPageBack() const;
   /// The title in the middle of the top and the credit in the middle of the
   /// bottom, on a list or a circle.
-  void DrawScreenFrame() const;
+  void DrawScreenFrame(const c16* title = nullptr) const;
+  /// The number of buttons of a circle (the entries that open or change
+  /// something, not the titles of the sections).
+  u32 PieCount() const;
+  /// The entry of the n-th button of a circle, or -1.
+  s32 PieEntry(u32 n) const;
   /// Draws the lines of the list on the bottom screen.
   void DrawList(u32 selected) const;
   /// Scrolls the list so that the selected entry shows.
@@ -1048,6 +1054,7 @@ private:
   bool is_thumb_touch_ = false; ///< The stylus holds the bar of the list.
   u8 stick_hold_ = 0; ///< Frames that the Circle Pad has pointed the same way.
   s8 stick_direction_ = -1; ///< 0 up, 1 right, 2 down, 3 left, -1 none.
+  u8 pie_page_ = 0; ///< The page of eight buttons that a circle shows.
   bool is_picked_ = false; ///< A line or a button of the page is selected.
   s8 pie_candidate_ = -1; ///< The button that the arrows point at now.
   u8 pie_frames_ = 0; ///< How long the arrows pointed at it.

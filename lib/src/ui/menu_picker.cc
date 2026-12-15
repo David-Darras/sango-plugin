@@ -558,15 +558,10 @@ void MainApplication::DrawFilterResults() {
 }
 
 void MainApplication::DrawFilterKeyboard(const PageItem& entry) {
+  // Only the title (the name of the entry) and the keyboard.
   c16 text[64];
-  sys::Graphics::SetTextScale(0.6f, 0.6f);
-  core::Utils::Format(text, u"%s: filter", entry.GetName());
-  DrawLabel(6, 15, text, theme_.selected_text_color);
-  sys::Graphics::SetTextScale(0.45f, 0.45f);
-  DrawLabel(6, 33, u"Type a part of the name (or the number).",
-            theme_.unselected_text_color);
-  DrawLabel(6, 45, u"Up / Down: choose.  {A}: OK.  {B}: back.",
-            theme_.unselected_text_color);
+  core::Utils::Format(text, u"%s", entry.GetName());
   keyboard_.Draw();
+  DrawScreenFrame(text);
 }
 } // namespace ui

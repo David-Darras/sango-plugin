@@ -64,6 +64,7 @@ void LoadTopPage(MainApplication& app, void* args) {
 
 // The tables of the game and the rules for the Pokemon.
 void LoadDatabasePage(MainApplication& app, void* args) {
+  app.AsPie();
   LoadGameDataPage(app, args);
   app.AddSection("Pokemon")
      .Add("Rules And Randomizers", LoadPokemonPage)
@@ -75,7 +76,8 @@ void LoadDatabasePage(MainApplication& app, void* args) {
 }
 
 void LoadSavePage(MainApplication& app, void* args) {
-  app.Add("Save Data", LoadSaveDataPage)
+  app.AsPie()
+     .Add("Save Data", LoadSaveDataPage)
      .WithDescription("The save file: money, badges, bag, team, boxes... "
          "Change it with care.")
      .Add("Save Slots", LoadSaveSlotsPage)

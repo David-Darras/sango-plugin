@@ -675,7 +675,8 @@ void LoadTrainerBattlePage(MainApplication& app, void* args) {
 #endif
 
 void LoadBattlePage(MainApplication& app, void* args) {
-  app.AddSection("Options")
+  app.AsPie()
+     .AddSection("Options")
      .Add("Settings", LoadBattleSettingsPage)
      .WithDescription("The multipliers, the rules, the display and the "
                       "animations of all the battles.")

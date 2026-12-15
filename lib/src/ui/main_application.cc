@@ -208,7 +208,7 @@ void MainApplication::InitializeTouch() {
   // The buttons stay on the first line: the name of the entry is under them.
   touch_[kTouchHelp].Initialize(294, 1, 22, 13);
   touch_[kTouchWalk].Initialize(240, 1, 50, 13);
-  touch_[kTouchUndo].Initialize(186, 1, 50, 13);
+  touch_[kTouchUndo].Initialize(268, 3, 48, 17);
   touch_[kTouchOff].Initialize(10, kEditorY + 10, 145, 50);
   touch_[kTouchOn].Initialize(165, kEditorY + 10, 145, 50);
   touch_[kTouchRun].Initialize(10, kEditorY + 10, 300, 50);
@@ -251,7 +251,7 @@ void MainApplication::InitializeTouch() {
   touch_[kTouchPickerFilter].Initialize(186, kPickerBarY, 80,
                                         kPickerBarHeight);
   touch_[kTouchPageNext].Initialize(270, kPickerBarY, 40, kPickerBarHeight);
-  touch_[kTouchReset].Initialize(132, 1, 50, 13);
+  touch_[kTouchReset].Initialize(216, 3, 48, 17);
   touch_[kTouchPageBack].Initialize(4, 3, 34, 17);
   // Min, Max and Hex: on the right of the bar of the numpad.
   const s32 tool_x = 10 + Numpad::kKeysWidth + 6;
@@ -285,8 +285,8 @@ void MainApplication::PrepareEditor(const PageItem& entry) {
       break;
     }
     case Editor::kText:
-      keyboard_.SetInput((const c16*)entry.GetAddress(),
-                         entry.GetTextCapacity());
+      // The field starts empty: the player types the new text.
+      keyboard_.SetInput(u"", entry.GetTextCapacity());
       break;
     case Editor::kPicker:
       PreparePicker(entry, GetSelectedIndex());
@@ -409,6 +409,12 @@ void MainApplication::DrawTouch(TouchId id, const c16* label, bool is_active,
   c16 expanded[96];
   label = ExpandButtons(label, expanded, SIZE(expanded));
   sys::Graphics::SetTextScale(0.5f, 0.5f);
+  // A long label gets smaller to stay inside its button.
+  const s32 full_width = sys::Graphics::GetTextWidth(label);
+  if (full_width > width - 10) {
+    const f32 scale = 0.5f * (width - 10) / full_width;
+    sys::Graphics::SetTextScale(scale, scale);
+  }
   s32 label_x = x + (width - sys::Graphics::GetTextWidth(label)) / 2;
   if (label_x < x + 2) label_x = x + 2;
   Color text = theme_.unselected_text_color;
@@ -489,79 +495,22 @@ void MainApplication::DrawBottomPage(sys::Graphics& graphics) {
 
   c16 buffer[BUFFER_SIZE];
 
-  // Where the player is: the names of the open pages. The first page shows
-  // the name, the version and the author of the plugin.
-  c8 path[96] = "";
-  for (u32 i = 1; i < contexts_count_; i++) {
-    const c8* title = contexts_[i].title;
-    if (title == nullptr) continue;
-    strncat(path, "/", sizeof(path) - strlen(path) - 1);
-    strncat(path, title, sizeof(path) - strlen(path) - 1);
-  }
-  // The help, Undo, and Reset when the value changed since the page opened.
-  const bool has_reset = !UsesList() && IsChanged(index) && entry.CanWriteValue();
-  // The first page has the logo before the name of the plugin. The logo goes
-  // first: a rectangle changes the scale of the texts.
-  const bool is_first_page = contexts_count_ <= 1;
-  const s32 logo_width = is_first_page ? 15 : 0;
-  if (is_first_page) DrawLogo(5, 1, 12, 1.0f);
-  sys::Graphics::SetTextScale(0.45f, 0.45f);
-  // The text stops before the first button.
-  // The title is quieter than the entry under it.
-  Color dim_title = theme_.unselected_text_color;
-  dim_title.a *= 0.55f;
-  DrawPart(6 + logo_width, 3, is_first_page ? kCredit : path,
-           (has_reset ? 122 : (undo_count_ != 0 ? 176 : 230)) - logo_width,
-           dim_title);
-  DrawTouch(kTouchHelp, u"?", false);
-  DrawTouch(kTouchWalk, u"Walk", false);
+  // The title bar: the name of the entry (the value under the stylus in a
+  // list of values), and Undo and Reset when they can work.
+  const bool has_reset = IsChanged(index) && entry.CanWriteValue();
   if (undo_count_ != 0) {
     core::Utils::Format(buffer, u"Undo %u", undo_count_);
     DrawTouch(kTouchUndo, buffer, false);
   }
   if (has_reset) DrawTouch(kTouchReset, u"Reset", false);
-
-  // The selected entry and its description.
-  c8 entry_path[128];
-  bool is_pinned = false;
-  const Shortcut* shortcut = GetShortcut(index);
-  if (shortcut != nullptr) {
-    is_pinned = FindPin(shortcut->path) >= 0;
-  } else if (BuildPath(index, entry_path, sizeof(entry_path))) {
-    is_pinned = FindPin(entry_path) >= 0;
-  }
-  sys::Graphics::SetTextScale(0.6f, 0.6f);
+  c16 title[96];
   if (editor == Editor::kPicker && picker_hover_ >= 0) {
-    // The value under the stylus: the player sees it before the choice.
     c16 name[48];
     NameList::GetName(entry, picker_hover_, name, SIZE(name));
-    core::Utils::Format(buffer, u"> %ls  (%d)", name, picker_hover_);
-  } else if (has_reset && index < snapshot_count_) {
-    // The value of the page opening: the player compares before Reset.
-    c16 before[256];
-    GetValueTextOf(entry, snapshot_[index], before);
-    core::Utils::Format(buffer, u"%s%s   (before: %ls)", entry.GetName(),
-                        is_pinned ? "  [Pinned]" : "", before);
+    core::Utils::Format(title, u"%ls (%d)", name, picker_hover_);
   } else {
-    core::Utils::Format(buffer, u"%s%s", entry.GetName(),
-                        is_pinned ? "  [Pinned]" : "");
+    core::Utils::Format(title, u"%s", entry.GetName());
   }
-  DrawLabel(6, 15, buffer, theme_.selected_text_color);
-  const c8* description = entry.GetDescription();
-  if (description == nullptr) {
-    if (entry.IsReadOnly()) {
-      description = "This value is for information only.";
-    } else if (editor == Editor::kPicker) {
-      description = "Touch a value, then lift the stylus. Filter: type a "
-                    "part of its name.";
-    } else if (editor == Editor::kColor) {
-      description = "Drag in the square or on the bars, or touch a color. "
-                    "Left / Right: change this value.";
-    } else {
-      description = GetHint(entry.GetType(), entry.GetArraySize() != 0);
-    }
-  }
-  DrawWrapped(6, 33, description, theme_.unselected_text_color);
 
   // The editor of the value, or the menu of the entry.
   const s32 value_index = entry.HasValue() ? entry.GetIndex() : -1;
@@ -670,8 +619,8 @@ void MainApplication::DrawBottomPage(sys::Graphics& graphics) {
   }
   if (is_context_open_) DrawContext(entry);
 
-  DrawFooter();
-  DrawNavigation(is_pinned);
+  DrawPageBack();
+  DrawScreenFrame(title);
 }
 
 void MainApplication::DescribeState(c8* out, u32 size) const {
@@ -807,37 +756,18 @@ void MainApplication::ReadTouch(const PageItem& entry, Input& input) {
     touch_index_ = index;
   }
 
-  if (UsesList()) {
-    // No button on a list or a circle, except the small one for Back.
-    if (contexts_count_ > 1) {
-      touch_[kTouchPageBack].Update();
-      if (touch_[kTouchPageBack].IsReleased()) input.back = true;
-    }
-    return;
+  // The only fixed button is the small one for Back (and Undo / Reset in
+  // the title bar of an editor).
+  if (contexts_count_ > 1) {
+    touch_[kTouchPageBack].Update();
+    if (touch_[kTouchPageBack].IsReleased()) input.back = true;
   }
-  for (u32 i = kTouchSectionUp; i <= kTouchBack; i++) touch_[i].Update();
-  touch_[kTouchHelp].Update();
-  if (touch_[kTouchHelp].IsReleased()) input.help = true;
-  touch_[kTouchWalk].Update();
-  if (touch_[kTouchWalk].IsReleased()) input.walk = true;
-  // A long press on the description opens the menu of the entry.
-  sys::TouchScreen& touch_screen = sys::TouchScreen::GetInstance();
-  if (!UsesList() && touch_screen.IsDown() && touch_screen.GetY() >= 28 &&
-      touch_screen.GetY() < kEditorY) {
-    if (++header_hold_frames_ == kLongPressFrames) input.context = true;
-  } else {
-    header_hold_frames_ = 0;
-  }
-  if (touch_[kTouchSectionUp].IsReleased()) input.section = -1;
-  if (touch_[kTouchSectionDown].IsReleased()) input.section = 1;
-  if (touch_[kTouchPin].IsReleased()) input.pin = true;
-  if (touch_[kTouchSearch].IsReleased()) input.search = true;
-  if (touch_[kTouchBack].IsReleased()) input.back = true;
+  if (UsesList()) return;
   if (undo_count_ != 0) {
     touch_[kTouchUndo].Update();
     if (touch_[kTouchUndo].IsReleased()) input.undo = true;
   }
-  if (!UsesList() && IsChanged(index) && entry.CanWriteValue()) {
+  if (IsChanged(index) && entry.CanWriteValue()) {
     touch_[kTouchReset].Update();
     if (touch_[kTouchReset].IsReleased()) input.reset = true;
   }
@@ -1527,15 +1457,36 @@ void MainApplication::UpdateList(sys::Controller& controller) {
   }
 }
 
+u32 MainApplication::PieCount() const {
+  u32 count = 0;
+  for (u32 i = 0; i < entries_count_; i++) {
+    if (entries_[i].IsSelectable()) count++;
+  }
+  return count;
+}
+
+s32 MainApplication::PieEntry(u32 n) const {
+  for (u32 i = 0; i < entries_count_; i++) {
+    if (!entries_[i].IsSelectable()) continue;
+    if (n == 0) return i;
+    n--;
+  }
+  return -1;
+}
+
 void MainApplication::UpdatePie(sys::Controller& controller) {
-  const u32 count = entries_count_ < 8 ? entries_count_ : 8;
+  const u32 total = PieCount();
+  const u32 pages = (total + 7) / 8;
+  if (pie_page_ >= pages) pie_page_ = 0;
+  const u32 first = pie_page_ * 8;
+  const u32 count = total - first < 8 ? total - first : 8;
   s32 tapped = -1;
   for (u32 i = 0; i < count; i++) {
     touch_[kTouchRadial0 + i].Update();
     if (touch_[kTouchRadial0 + i].IsReleased()) tapped = i;
   }
   if (tapped >= 0) {
-    Select(tapped);
+    Select(PieEntry(first + tapped));
     is_picked_ = true;
   }
 
@@ -1576,18 +1527,29 @@ void MainApplication::UpdatePie(sys::Controller& controller) {
       theme_.Play(theme_.next_sound);
       pie_armed_ = static_cast<s8>(direction);
       is_picked_ = true;
-      Select(direction);
+      Select(PieEntry(first + direction));
     }
   } else if (pie_armed_ >= 0) {
     // Let go: the button that was lit opens.
-    Select(pie_armed_);
+    Select(PieEntry(first + pie_armed_));
     pie_armed_ = -1;
     input.run = true;
   }
   if (input.section != 0) {
     theme_.Play(theme_.next_sound);
-    Select(is_picked_ ? (index + count + input.section) % count : 0);
-    is_picked_ = true;
+    if (pages > 1) {
+      // L and R turn the circle.
+      pie_page_ = static_cast<u8>((pie_page_ + pages + input.section) % pages);
+      is_picked_ = false;
+      pie_armed_ = -1;
+    } else {
+      s32 slot = 0;
+      for (u32 i = 0; i < count; i++) {
+        if (PieEntry(first + i) == index) slot = i;
+      }
+      Select(PieEntry(first + (is_picked_ ? (slot + count + input.section) % count : 0)));
+      is_picked_ = true;
+    }
     return;
   }
   if (!is_picked_ && !input.back) return;
@@ -1601,19 +1563,23 @@ void MainApplication::UpdatePie(sys::Controller& controller) {
   ChangeEntry(input, chosen, chosen_copy, GetEditor(chosen), chosen_index);
 }
 
-void MainApplication::DrawScreenFrame() const {
+void MainApplication::DrawScreenFrame(const c16* title_text) const {
   Color dim = theme_.unselected_text_color;
   dim.a *= 0.7f;
   sys::Graphics::SetTextScale(kListTitleScale100 / 100.0f,
                               kListTitleScale100 / 100.0f);
   // The title is in the middle of the top, the credit in the middle of the
   // bottom.
-  const c8* title = "Sango Plugin";
+  const c8* title = "Home";
   if (contexts_count_ > 1 && contexts_[contexts_count_ - 1].title != nullptr) {
     title = contexts_[contexts_count_ - 1].title;
   }
   c16 text[96];
-  core::Utils::Format(text, u"%s", title);
+  if (title_text != nullptr) {
+    core::Utils::Format(text, u"%ls", title_text);
+  } else {
+    core::Utils::Format(text, u"%s", title);
+  }
   s32 width = sys::Graphics::GetTextWidth(text);
   DrawLabel((320 - width) / 2, 13, text, theme_.selected_text_color);
   sys::Graphics::SetTextScale(kListTextScale100 / 100.0f,
@@ -1629,13 +1595,26 @@ void MainApplication::DrawPageBack() const {
 }
 
 void MainApplication::DrawPie(u32 selected) const {
-  const u32 count = entries_count_ < 8 ? entries_count_ : 8;
+  const u32 total = PieCount();
+  const u32 first = (pie_page_ * 8 < total ? pie_page_ : 0) * 8;
+  const u32 count = total - first < 8 ? total - first : 8;
   // The logo is first: a rectangle changes the scale of the texts.
   DrawLogo(118, 77, 84, 1.0f);
   c16 name[64];
   for (u32 i = 0; i < count; i++) {
-    entries_[i].GetNameText(name);
-    DrawTouch((TouchId)(kTouchRadial0 + i), name, i == selected);
+    const s32 entry = PieEntry(first + i);
+    if (entry < 0) break;
+    entries_[entry].GetNameText(name);
+    DrawTouch((TouchId)(kTouchRadial0 + i), name, (u32)entry == selected);
+  }
+  if (total > 8) {
+    // The number of the circle, at the top right.
+    sys::Graphics::SetTextScale(0.45f, 0.45f);
+    core::Utils::Format(name, u"{L} %u/%u {R}", (first / 8) + 1,
+                        (total + 7) / 8);
+    Color dim = theme_.unselected_text_color;
+    dim.a *= 0.7f;
+    DrawLabel(240, 13, name, dim);
   }
 }
 
@@ -2051,6 +2030,7 @@ void MainApplication::Open(menu_callback_t load_menu, void* args,
   is_list_touch_ = false;
   list_seen_ = 0xFFFF;
   is_picked_ = false;
+  pie_page_ = 0;
 
   entries_count_ = 0;
   is_quick_access_ = 0;
@@ -2086,6 +2066,7 @@ void MainApplication::Close() {
   is_list_touch_ = false;
   list_seen_ = 0xFFFF;
   is_picked_ = false;
+  pie_page_ = 0;
 
   entries_count_ = 0;
   is_quick_access_ = 0;
