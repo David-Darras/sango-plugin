@@ -256,6 +256,7 @@ void MainApplication::InitializeTouch() {
   touch_[kTouchPageBack].Initialize(0, 0, 40, 22);
   touch_[kTouchNoteClose].Initialize(280, 0, 40, 22);
   touch_[kTouchMinimize].Initialize(276, 0, 22, 22);
+  touch_[kTouchNote].Initialize(0, 218, 22, 22);
   touch_[kTouchCloseMenu].Initialize(298, 0, 22, 22);
   // Min, Max and Hex: on the right of the bar of the numpad.
   const s32 tool_x = 10 + Numpad::kKeysWidth + 6;
@@ -505,6 +506,11 @@ void MainApplication::DrawBottomPage(sys::Graphics& graphics) {
     DrawTouch(kTouchMinimize, u"-", false);
     draw_dx_ = 0;
     DrawCloseCross(kTouchCloseMenu);
+    if (HasNote()) {
+      draw_dx_ = SlideOffset(kTouchNote);
+      DrawTouch(kTouchNote, u"?", false);
+      draw_dx_ = 0;
+    }
     DrawScreenFrame();
     return;
   }
@@ -781,6 +787,10 @@ void MainApplication::ReadTouch(const PageItem& entry, Input& input) {
   if (UsesList()) {
     touch_[kTouchMinimize].Update();
     touch_[kTouchCloseMenu].Update();
+    if (HasNote()) {
+      touch_[kTouchNote].Update();
+      if (touch_[kTouchNote].IsReleased()) OpenNote();
+    }
     if (touch_[kTouchMinimize].IsReleased()) CloseMenu(true);
     if (touch_[kTouchCloseMenu].IsReleased()) CloseMenu(false);
     return;
@@ -1094,6 +1104,13 @@ bool MainApplication::UpdateIcon() {
 
 void MainApplication::DrawIcon() const {
   DrawLogo(icon_x_, icon_y_, 28, is_icon_touch_ ? 1.0f : 0.85f);
+}
+
+bool MainApplication::HasNote() const {
+  if (!is_picked_ || is_note_open_ || is_context_open_) return false;
+  const MenuContext& ctx = contexts_[contexts_count_ - 1];
+  const u32 index = ctx.cursor + ctx.offset;
+  return index < entries_count_ && entries_[index].GetDescription() != nullptr;
 }
 
 void MainApplication::OpenNote() {

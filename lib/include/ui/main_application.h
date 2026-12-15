@@ -578,6 +578,7 @@ private:
     kTouchNoteClose, ///< The cross that closes a note.
     kTouchMinimize, ///< "-": the menu becomes a small icon.
     kTouchCloseMenu, ///< "X": the menu closes.
+    kTouchNote, ///< "?": shows the note of the selected entry.
     kTouchMax,
   };
 
@@ -901,6 +902,8 @@ private:
   bool UpdateIcon();
   void DrawIcon() const;
   void OpenNote();
+  /// true when the selected entry of a list or a circle has a note.
+  bool HasNote() const;
   void UpdateNote(sys::Controller& controller);
   void DrawNote() const;
   /// The title in the middle of the top and the credit in the middle of the
