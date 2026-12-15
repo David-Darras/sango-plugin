@@ -44,7 +44,7 @@ struct Theme {
 
   u8 keys[3] = {};
 
-  bool text_shadow = false; ///< Draws a shadow under the texts of the menu.
+  bool text_shadow = true; ///< Draws a shadow under the texts of the menu.
   bool animations = true; ///< Moves the cursor and the pages smoothly.
   /// Draws sdmc:/sango-studio/plugin/menu_top.tga and menu_bottom.tga behind the menu.
   bool background_image = true;

@@ -403,7 +403,8 @@ void MainApplication::DrawTouch(TouchId id, const c16* label, bool is_active,
   // One rectangle for each button. A pressed button sinks by one pixel.
   Color fill = is_active || is_down ? theme_.selected_text_color
                                     : theme_.unselected_text_color;
-  fill.a = (is_down ? 0.7f : (is_active ? 0.4f : 0.12f)) * fade_;
+  // As in Sango Studio: a chosen button is blue with a white text.
+  fill.a = (is_down ? 0.8f : (is_active ? 1.0f : 0.12f)) * fade_;
   const s32 inset = is_down ? 1 : 0;
   DrawPill(x + inset, y + inset, width - 2 * inset, height - 2 * inset, fill);
   // The label is in the center of the button.
@@ -418,7 +419,8 @@ void MainApplication::DrawTouch(TouchId id, const c16* label, bool is_active,
   }
   s32 label_x = x + (width - sys::Graphics::GetTextWidth(label)) / 2;
   if (label_x < x + 2) label_x = x + 2;
-  Color text = theme_.unselected_text_color;
+  Color text = is_active || is_down ? Color(1, 1, 1, 1)
+                                    : theme_.unselected_text_color;
   if (!is_enabled) text.a *= 0.35f;
   // The glyphs sit low in their box: lift the text to center it.
   DrawLabel(label_x, y + (height - 12) / 2 - 2, label, text);
@@ -1920,12 +1922,13 @@ void MainApplication::DrawList(u32 selected) const {
             static_cast<s32>(row);
     if (is_pressed || is_selected) {
       Color box = theme_.selected_text_color;
-      box.a = (is_pressed ? 0.55f : 0.22f) * fade_;
+      box.a = (is_pressed ? 0.8f : 1.0f) * fade_;
       // The glyphs sit low in their box: the bar goes down to center on them.
       DrawPill(left, y + 3, right - left, kListRowHeight - 2, box);
     }
-    Color color = is_selected ? theme_.selected_text_color
-                              : theme_.unselected_text_color;
+    // A chosen line: white text on the blue bar.
+    Color color = is_selected || is_pressed ? Color(1, 1, 1, 1)
+                                            : theme_.unselected_text_color;
     if (entry.IsReadOnly()) color.a *= 0.65f;
     if (IsChanged(index)) {
       sys::Graphics::DrawRect(left + 2, y + 7, 3, 4,
