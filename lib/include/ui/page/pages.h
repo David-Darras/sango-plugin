@@ -77,10 +77,8 @@ void LoadOverworldPage(MainApplication& app, void* args);
 void LoadWeatherPage(MainApplication& app, void* args);
 void LoadTimeOfDayPage(MainApplication& app, void* args);
 void LoadWorldLayoutPage(MainApplication& app, void* args);
-void LoadOverworldMapTilePage(MainApplication& app, void* args);
 void LoadPropModelPage(MainApplication& app, void* args);
 void LoadOverworldEncounterPage(MainApplication& app, void* args);
-void LoadTallGrassPage(MainApplication& app, void* args);
 
 // Pokémon: shiny Pokémon, randomizers and the rules for the Pokémon.
 void LoadPokemonPage(MainApplication& app, void* args);
@@ -109,9 +107,6 @@ void LoadLayoutsPage(MainApplication& app, void* args);
 void LoadScreenshotPage(MainApplication& app, void* args);
 void LoadPanePage(MainApplication& app, void* args);
 // The music, the weather and the time of the current map.
-void LoadZoneSettingsPage(MainApplication& app, void* args);
-// The map editor: opens the touch editor of the tiles and manages the changes.
-void LoadMapEditorPage(MainApplication& app, void* args);
 void LoadSignEventPage(MainApplication& app, void* args);
 void LoadTriggerEventPage(MainApplication& app, void* args);
 // The 3D models of the screen (ORAS): the list, one model, one material.

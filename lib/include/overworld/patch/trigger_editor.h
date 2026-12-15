@@ -65,12 +65,6 @@ public:
   /// Reads the changes of the SD card.
   static void Initialize();
 
-  /// Reads the file again when it changes, and applies it to the current
-  /// map (is_live).
-  static void Update();
-
-  bool is_live = false;
-
   /// Called when the game loads the events of a map: takes the tables.
   static void OnMapEventsLoaded(MapEventData* events);
 
@@ -153,13 +147,14 @@ private:
   };
 
   static bool LoadLine(const c8* line);
+  /// Puts a decoration of a line "map D+ index x z height facing decoration".
+  static bool LoadDecorationLine(s32 map, const c8* p);
   /// Copies the fields of a character that the editor changes.
   static void CopyCharacterFields(CharacterPlacement& to,
                                   const CharacterPlacement& from);
   void ApplyRecords();
   void TakeTables();
   void RestoreShipped();
-  void ReloadFromFile();
   Record* NewRecord();
 
   MapEventData* events_ = nullptr;

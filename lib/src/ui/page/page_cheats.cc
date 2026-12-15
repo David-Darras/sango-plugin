@@ -29,6 +29,7 @@
 #include "overworld/patch/player_cheats.h"
 #include "overworld/patch/pokemon_flight.h"
 #include "overworld/patch/run_animation.h"
+#include "overworld/patch/tall_grass.h"
 #include "core/patch/script_skips.h"
 #include "ui/main_application.h"
 #include "ui/page/enum_names.h"
@@ -38,6 +39,14 @@ namespace ui {
 #ifdef GAME_ORAS
 static const c8* kStepFrames[] = {"1", "2", "3", "4", "5",
                                   "6", "7", "8", "12"};
+#endif
+
+#ifdef GAME_ORAS
+static void ApplyTallGrassEverywhere(void*) {
+  auto& grass = overworld::TallGrass::GetInstance();
+  grass.starts_battles = grass.is_enabled;
+  if (grass.is_enabled) grass.density = 100;
+}
 #endif
 
 void LoadCheatsPage(MainApplication& app, void* args) {
@@ -81,6 +90,14 @@ void LoadCheatsPage(MainApplication& app, void* args) {
      .Add("Run Animation", overworld::RunAnimation::GetInstance().enabled)
      .WithDescription("The characters that have no run animation of their "
                       "own use a faster walk animation when they run.")
+#ifdef GAME_ORAS
+     .Add("Tall Grass Everywhere",
+          overworld::TallGrass::GetInstance().is_enabled)
+     .WithCallback(ApplyTallGrassEverywhere)
+     .WithDescription("Grass grows around the player, and a step in it can "
+                      "start a wild battle. Where the zone has no wild "
+                      "Pokemon, any species can come.")
+#endif
      .AddSection("Followers")
      .Add("Swarm Mod", CheatCodeId::kSwarmMod)
      .WithDescription("The people of the map follow the player in a circle.")

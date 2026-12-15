@@ -33,13 +33,11 @@
 #include "overworld/native/world_layout.h"
 #include "overworld/patch/day_care.h"
 #include "overworld/patch/overworld.h"
-#include "overworld/patch/tall_grass.h"
 #include "overworld/patch/wild_encounter.h"
 #include "overworld/patch/healer_follower.h"
 #include "overworld/patch/map_character.h"
 #include "overworld/patch/map_data_loader.h"
 #include "overworld/patch/map_graft.h"
-#include "overworld/patch/map_tile.h"
 #include "overworld/constant/decoration.h"
 #include "overworld/patch/placed_decorations.h"
 #include "overworld/patch/tile_editor.h"
@@ -145,36 +143,6 @@ void LoadTimeOfDayPage(MainApplication& app, void* args) {
      .Add("Evening (18:00)", [](void*) { SetTimeOfDay(18); })
      .Add("Night (22:00)", [](void*) { SetTimeOfDay(22); })
      .Add("Midnight (0:00)", [](void*) { SetTimeOfDay(0); });
-}
-
-void LoadOverworldMapTilePage(MainApplication& app, void* args) {
-  if (app.CheckProcess(overworld::address::kVtable)) return;
-
-  auto& ctx = overworld::MapTile::GetInstance();
-
-  app.Add("Override Tiles", ctx.is_enabled)
-     .WithDescription("On: all the tiles of the map use the attributes of "
-         "this page.")
-     .AddSection("Movement")
-     .Add("Is Impassable", ctx.is_impassable)
-     .Add("Is Water", ctx.is_water)
-     .Add("Permits Encounters", ctx.permits_encounters)
-     .Add("Allows Diagonal Movement", ctx.allows_diagonal_movement)
-     .Add("Blocks Trainer Movement", ctx.blocks_trainer_movement)
-     .Add("Can Place Decorations", ctx.can_place_decorations)
-     .Add("Can Move Decoration Cursor", ctx.can_move_decoration_cursor)
-     .AddSection("Look")
-     .Add("Has Shadow", ctx.has_shadow)
-     .Add("Reflection 0", ctx.has_reflection_0)
-     .Add("Reflection 1", ctx.has_reflection_1)
-     .Add("Reflection 2", ctx.has_reflection_2)
-     .Add("Reflection 3", ctx.has_reflection_3)
-     .AddSection("Types")
-     .Add("Footstep Sound Type", ctx.foot_step_id)
-     .WithArray(FOOT_STEPS, SIZE(FOOT_STEPS))
-     .Add("Battle Background Type", ctx.battle_background_id)
-     .Add("Ground Type", ctx.ground_id)
-     .WithArray(GROUNDS, SIZE(GROUNDS));
 }
 
 void LoadOverworldEncounterPage(MainApplication& app, void* args) {
@@ -339,74 +307,6 @@ static void LoadDecorationPage(MainApplication& app, void* args) {
      .WithConfirm()
      .WithDescription("Removes all the decorations that the menu placed. "
          "Hold {A} to confirm.");
-}
-
-#ifdef GAME_ORAS
-static void PlaceXyGrass(void*) {
-  overworld::TallGrass::PlaceInFrontOfPlayer();
-}
-
-static void PlaceXyGrassSquare(void*) {
-  overworld::TallGrass::PlaceSquareInFrontOfPlayer(3);
-}
-
-static void RemoveXyGrass(void*) {
-  overworld::TallGrass::RemoveInFrontOfPlayer();
-}
-
-static void RemoveAllXyGrass(void*) { overworld::TallGrass::RemoveAllPlaced(); }
-#endif
-
-void LoadTallGrassPage(MainApplication& app, void* args) {
-  static const c8* kMixNames[] = {"All", "Green", "Ferns", "Ash"};
-  auto& grass = overworld::TallGrass::GetInstance();
-  app.Add("Enabled", grass.is_enabled)
-     .WithDescription("Shows 3D tall grass on the tiles around the player.")
-     .Add("Types", grass.mix)
-     .WithArray(kMixNames, SIZE(kMixNames))
-     .WithBounds(0, SIZE(kMixNames) - 1)
-     .Add("Radius (tiles)", grass.radius)
-     .WithBounds(1, overworld::TallGrass::kMaxRadius)
-     .Add("Density (%)", grass.density)
-     .WithBounds(1, 100)
-     .Add("Wild Battles", grass.starts_battles)
-     .WithDescription("A step in the grass can start a wild battle with a "
-                      "Pokemon of the grass of the zone. A zone without wild "
-                      "Pokemon in the grass has no battle.")
-     .Add("Chance (%)", grass.battle_chance)
-     .WithBounds(1, 100)
-     .WithDescription("The chance of a battle at each new tile of grass.");
-#ifdef GAME_ORAS
-  static const c8* kXyGrassNames[] = {"XY Grass 1", "XY Grass 2", "XY Grass 3",
-                                      "XY Grass 4", "XY Grass 5"};
-  app.AddSection("Grass Of X And Y")
-     .Add("Kind", grass.placed_kind)
-     .WithArray(kXyGrassNames, SIZE(kXyGrassNames))
-     .WithBounds(0, SIZE(kXyGrassNames) - 1)
-     .WithDescription("The grass of Pokemon X and Y. It needs the file "
-         "sango-studio/plugin/grass/grass.pc.")
-     .WithCallback(PlaceXyGrassSquare)
-     .Add("Light Set", grass.placed_light_set)
-     .WithBounds(0, 31)
-     .WithDescription("Test: the light of the placed grass. 15 is the light "
-         "of the Pokemon models, the other numbers are lights of the game.")
-     .Add("Width (tiles)", grass.placed_width)
-     .WithBounds(1, overworld::TallGrass::kMaxSide)
-     .Add("Depth (tiles)", grass.placed_depth)
-     .WithBounds(1, overworld::TallGrass::kMaxSide)
-     .Add("Place In Front", PlaceXyGrass)
-     .WithDescription("Places the grass on the tiles in front of the player. "
-         "The map keeps it in a file.")
-     .Add("Place 3x3 Square", PlaceXyGrassSquare)
-     .WithDescription("Places a square of 3 x 3 tiles of this kind in front "
-         "of the player.")
-     .Add("Remove In Front", RemoveXyGrass)
-     .WithDescription("Removes the placed grass from the same tiles.")
-     .Add("Remove All Here", RemoveAllXyGrass)
-     .WithConfirm()
-     .WithDescription("Removes all the grass that you placed in this world. "
-         "Hold {A} to confirm.");
-#endif
 }
 
 void LoadHiddenItemPage(MainApplication& app, void* args) {
@@ -678,16 +578,12 @@ void LoadOverworldPage(MainApplication& app, void* args) {
      .WithDescription("The player and the people of the map: model, "
          "animation, position and size.")
      .Add("Camera", LoadOverworldCameraPage)
-     .AddSection("Objects")
      .Add("Decorations", LoadDecorationPage)
      .WithDescription("Places Secret Base decorations in the overworld.")
      .Add("Props", LoadPropModelPage)
      .WithDescription("The doors and the other objects of the map: size, "
          "rotation, position.")
-     .AddSection("Map Editing")
-     .Add("Map Editor", LoadMapEditorPage)
-     .WithDescription("Paints the attributes of the tiles with the stylus, "
-         "with undo and one file for each world.")
+     .AddSection("Map")
      .Add("Hidden Items", LoadHiddenItemPage)
      .Add("Random Hidden Items", LoadRandomHiddenItemPage)
 #ifdef GAME_ORAS
@@ -697,13 +593,6 @@ void LoadOverworldPage(MainApplication& app, void* args) {
 #endif
       .Add("World Layout", LoadWorldLayoutPage)
       .WithDescription("Joins maps together (grafts) and edits the tiles.")
-      .Add("Map Tile", LoadOverworldMapTilePage)
-      .WithDescription("Replaces the attributes of all the tiles: water, "
-          "walls, encounters...")
-#ifdef GAME_ORAS
-      .Add("Tall Grass", LoadTallGrassPage)
-      .WithDescription("Shows 3D tall grass around the player.")
-#endif
       ;
 }
 } // namespace ui

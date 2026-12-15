@@ -35,6 +35,7 @@
 #include "overworld/native/map_manager.h"
 #include "overworld/native/model_manager.h"
 #include "overworld/native/world_layout.h"
+#include "overworld/patch/placed_decorations.h"
 #include "system/native/file.h"
 #include "ui/log.h"
 
@@ -112,6 +113,26 @@ void TriggerEditor::CopyCharacterFields(CharacterPlacement& to,
   to.trigger_depth = from.trigger_depth;
 }
 
+bool TriggerEditor::LoadDecorationLine(s32 map, const c8* p) {
+  s32 index;
+  s32 f[5] = {};
+  if (!core::ParseInt(p, index)) return false;
+  for (u32 i = 0; i < 5; i++) {
+    if (!core::ParseInt(p, f[i])) return false;
+  }
+  if (f[4] < 0 || f[4] >= static_cast<s32>(address::kDecorationCount)) {
+    return false;
+  }
+  DecorationRequest request;
+  request.map_id = static_cast<MapId>(map);
+  request.tile_x = static_cast<s16>(f[0]);
+  request.tile_z = static_cast<s16>(f[1]);
+  request.ground_height = static_cast<f32>(f[2]);
+  request.facing = static_cast<Facing>(f[3]);
+  request.decoration = static_cast<DecorationId>(f[4]);
+  return PlacedDecorations::Add(request);
+}
+
 bool TriggerEditor::LoadLine(const c8* line) {
   const c8* p = line;
   s32 map;
@@ -120,6 +141,7 @@ bool TriggerEditor::LoadLine(const c8* line) {
   while (*p == ' ') p++;
   const c8 type = p[0];
   const c8 mode = p[1];
+  if (type == 'D' && mode == '+') return LoadDecorationLine(map, p + 2);
   const bool is_known =
       ((type == 'S' || type == 'T' || type == 'W') &&
        (mode == '+' || mode == '=')) ||
@@ -737,41 +759,6 @@ void TriggerEditor::RestoreShipped() {
   // when it loads again.
   for (u32 i = 0; i < character_count_ && events_->characters != nullptr; i++) {
     events_->characters[i] = shipped_characters_[i];
-  }
-}
-
-void TriggerEditor::ReloadFromFile() {
-  for (Record& record : records_) record.is_used = false;
-  Initialize();
-  if (!IsActive()) return;
-  RestoreShipped();
-  ApplyRecords();
-  events_->sign_count = sign_count_;
-  events_->trigger_count = trigger_count_;
-  events_->warp_count = warp_count_;
-}
-
-void TriggerEditor::Update() {
-  auto& self = GetInstance();
-  if (!self.is_live) return;
-  if (++self.frame_ % 45 != 0) return;
-  core::HeapBuffer file(8192);
-  if (!file.IsValid()) return;
-  const u8* buffer = file.Get();
-  const u32 size = sys::File::ReadAll(kPath, file.Get(), file.Size());
-  u32 hash = 2166136261u ^ size;
-  for (u32 i = 0; i < size; i++) {
-    hash ^= buffer[i];
-    hash *= 16777619u;
-  }
-  if (!self.has_baseline_) {
-    self.file_hash_ = hash;
-    self.has_baseline_ = true;
-    return;
-  }
-  if (hash != self.file_hash_) {
-    self.file_hash_ = hash;
-    self.ReloadFromFile();
   }
 }
 

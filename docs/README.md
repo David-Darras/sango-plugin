@@ -34,7 +34,6 @@ Read these pages to understand the code.
 - [The texts of the game](concepts/game-text.md): the markers of the colors and the pauses.
 - [The signs and the triggers of the map](concepts/map-events.md): the zones that start a script, and their file.
 - [The world overlay](concepts/world-overlay.md): colors on the ground for the tiles, the events and the trainers.
-- [The map editor](concepts/map-editor.md): paint the tiles, place events, set the music and the weather of a map.
 - [Settings](concepts/settings.md): the values that change how a feature works.
 
 ## Tutorials

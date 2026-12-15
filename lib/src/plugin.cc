@@ -47,9 +47,7 @@
 #include "core/patch/device_patch.h"
 #include "core/patch/event_patch.h"
 #include "core/patch/game_speed.h"
-#include "overworld/patch/map_editor.h"
 #include "overworld/patch/studio_map.h"
-#include "overworld/patch/zone_settings.h"
 #include "script/patch/studio_events.h"
 #include "overworld/patch/trigger_editor.h"
 #include "core/patch/process_patch.h"
@@ -60,6 +58,7 @@
 #include "overworld/patch/auto_surf.h"
 #include "overworld/patch/fishing_help.h"
 #include "overworld/patch/fixed_pokemon.h"
+#include "overworld/patch/hidden_item_files.h"
 #include "pokemon/patch/machine_moves.h"
 #include "overworld/patch/camera.h"
 #include "overworld/patch/overworld.h"
@@ -151,7 +150,6 @@ void InitializeEngine() {
   core::Archive::Initialize();
   script::NativeScript::Initialize();
   script::StudioEvents::Initialize();
-  overworld::ZoneSettings::Initialize();
   overworld::AutoSurf::Initialize();
   overworld::PlacedDecorations::Initialize();
 #ifdef GAME_ORAS
@@ -258,9 +256,6 @@ void UpdateFrame() {
 #ifndef GAME_XY
   overworld::MapGraft::Update();
   overworld::TileEditor::Update();
-  overworld::MapEditor::Update();
-  overworld::TriggerEditor::Update();
-  overworld::ZoneSettings::Update();
 #endif
 }
 
@@ -307,6 +302,7 @@ void DrawFrame() {
   overworld::FishingHelp::Update();
   overworld::WeatherStates::Update();
   pokemon::MachineMoves::Update();
+  overworld::HiddenItemFiles::Update();
   overworld::FixedPokemon::Update();
   core::StudioFeatures::Update();
 }

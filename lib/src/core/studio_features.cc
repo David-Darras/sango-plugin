@@ -75,7 +75,6 @@
 #include "overworld/patch/gift_pokemon.h"
 #include "overworld/patch/healer_follower.h"
 #include "overworld/patch/map_character.h"
-#include "overworld/patch/map_editor.h"
 #include "overworld/patch/map_graft.h"
 #include "overworld/patch/player_cheats.h"
 #include "overworld/patch/studio_map.h"
@@ -483,8 +482,6 @@ const Setting kSettings[] = {
                   overworld::WorldOverlay::GetInstance().radius),
     SANGO_FEATURE("marks.opacity",
                   overworld::WorldOverlay::GetInstance().opacity),
-    SANGO_FEATURE("maps.ignore_editor_changes",
-                  overworld::MapEditor::GetInstance().is_disabled),
     SANGO_FEATURE("maps.ignore_tile_changes",
                   overworld::TileEditor::GetInstance().is_disabled),
     SANGO_FEATURE("maps.no_joined_maps",

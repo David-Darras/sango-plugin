@@ -22,7 +22,7 @@
  *
  * @code
  * core::LineReader reader;
- * if (!reader.Open(SANGO_DATA_PATH(u"zones.txt"))) return;
+ * if (!reader.Open(SANGO_DATA_PATH(u"map_events.txt"))) return;
  * c8 line[96];
  * while (reader.Next(line, sizeof(line))) {
  *   const c8* p = line;

@@ -37,6 +37,7 @@
 #include "overworld/patch/wild_encounter.h"
 #include "overworld/native/model_manager.h"
 #include "overworld/native/world_layout.h"
+#include "savedata/native/pokemon_team.h"
 #include "overworld/patch/placed_decorations.h"
 #include "overworld/patch/tile_editor.h"
 #include "renderer/native/h3d_model.h"
@@ -695,16 +696,27 @@ void TallGrass::StartBattle() {
 #ifdef GAME_ORAS
   auto& ctx = GetInstance();
   if (!address::kCallStaticEncounter) return;
-  // The Pokémon of the grass of this zone. A zone without wild Pokémon in the
-  // grass has no battle.
+  // The Pokémon of the grass of this zone. In a zone without wild Pokémon in
+  // the grass, any species can come, at the level of the team.
   PokeInfoOnAction places[12];
   const u32 count = WildEncounter::GetGrassTable(
       MapManager::GetInstance().GetMap(), places, 12);
-  if (count == 0) return;
-  const PokeInfoOnAction& place = places[core::Utils::GetRandomValue(count)];
-  u32 low = place.min_level;
-  u32 high = place.max_level < low ? low : place.max_level;
-  const u32 level = low + core::Utils::GetRandomValue(high - low + 1);
+  SpeciesId species;
+  u32 form = 0;
+  u32 level;
+  if (count == 0) {
+    species = static_cast<SpeciesId>(
+        1 + core::Utils::GetRandomValue(
+                static_cast<u32>(SpeciesId::kCount) - 1));
+    level = savedata::PokemonTeam::GetInstance().GetMaxLevel();
+  } else {
+    const PokeInfoOnAction& place = places[core::Utils::GetRandomValue(count)];
+    species = static_cast<SpeciesId>(place.species);
+    form = static_cast<u32>(place.form);
+    const u32 low = place.min_level;
+    const u32 high = place.max_level < low ? low : place.max_level;
+    level = low + core::Utils::GetRandomValue(high - low + 1);
+  }
 
   constexpr StaticEncounterId kLent = StaticEncounterId::kWurmple;
   StaticEncounter& row = StaticEncounter::GetInstance(kLent);
@@ -714,8 +726,8 @@ void TallGrass::StartBattle() {
     std::memcpy(ctx.saved_encounter_, &row, sizeof(StaticEncounter));
     ctx.has_saved_encounter_ = true;
   }
-  row.species = place.species;
-  row.form = place.form;
+  row.species = static_cast<decltype(row.species)>(species);
+  row.form = static_cast<decltype(row.form)>(form);
   row.level = static_cast<u8>(level);
   row.is_shiny = ShinyRoll::kRandom;
   row.gender = GenderRoll::kRandom;
