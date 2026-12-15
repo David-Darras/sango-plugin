@@ -32,6 +32,7 @@
  */
 
 #include "ui/main_application.h"
+#include "ui/widget/pill.h"
 
 #include <cstring>
 
@@ -346,8 +347,7 @@ void MainApplication::DrawPicker(const PageItem& entry, s32 value) const {
       if ((s32)id == value || is_hover) {
         Color fill = theme_.selected_text_color;
         fill.a = is_hover ? 0.7f : 0.4f;
-        sys::Graphics::DrawRect(x, y, kPickerCellWidth - 1,
-                                kPickerCellHeight - 1, fill);
+        DrawPill(x, y, kPickerCellWidth - 1, kPickerCellHeight - 1, fill);
       }
       // A suggested value has a mark at its top-left corner.
       if (IsSuggested(id)) {

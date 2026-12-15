@@ -96,6 +96,12 @@ void LoadItemDataPage(MainApplication& app, void* args);
 // The save data, one page for each part.
 void LoadSaveDataPage(MainApplication& app, void* args);
 void LoadSaveSlotsPage(MainApplication& app, void* args);
+/// The save file and the slots.
+void LoadSavePage(MainApplication& app, void* args);
+/// The tables of the game and the rules for the Pokemon.
+void LoadDatabasePage(MainApplication& app, void* args);
+/// The speed, the title screen, the theme, the log and the system.
+void LoadSettingsPage(MainApplication& app, void* args);
 
 // The graphics (lighting, filters, layouts and the model loader), the
 // scripts, the title screen and the system.

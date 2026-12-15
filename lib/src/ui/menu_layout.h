@@ -34,7 +34,19 @@ constexpr s32 kFooterY = 193; // The line of the process and the event.
 constexpr s32 kNavY = 206; // The top of the navigation buttons.
 constexpr s32 kNavHeight = 30;
 constexpr u32 kNavCount = 5; // The buttons of the navigation bar.
+// The title bar is 36 px high and the credit bar 36 px (the drawing of the
+// screens, 19 cm for 320 px).
+constexpr s32 kListTop = 38; // The list of the page, on the bottom screen.
+constexpr s32 kListRowHeight = 18; // As high as a line of the top screen.
+// The titles of the sections and the title of the screen (a bit bigger).
+constexpr s32 kListTitleScale100 = 56;
+constexpr u32 kListRows = 9;
+constexpr s32 kListTextScale100 = 47; // The size of the text of a line, in %.
 constexpr u32 kWrapLength = 120; // The most bytes that one line of a description holds.
+
+// The arrows must point at a button for this number of frames before it
+// lights up: a diagonal is two keys, and they never go down together.
+constexpr u8 kPieStableFrames = 3;
 
 // The grid of values: 6 columns and 3 rows of cells, then a bar with the
 // page buttons, the views and the filter. An icon is a texture of 64 x 32

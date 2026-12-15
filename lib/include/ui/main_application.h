@@ -126,6 +126,11 @@ public:
    * @param args A value that the page function receives.
    * @param title The name of the page. The bottom screen shows it.
    */
+  /// Walk mode: the game gets the buttons. L + R go back to the menu.
+  void StartWalking() { SetWalking(true); }
+  /// Opens the search page.
+  void OpenSearch() { Open(LoadSearchPage, nullptr, "Search"); }
+
   void Open(menu_callback_t load_menu, void* args = nullptr,
             const c8* title = nullptr);
 
@@ -405,6 +410,14 @@ public:
   /// entry with Y. Use it at the start of the first page.
   MainApplication& AddQuickAccess();
 
+  /// Shows the page as a circle: the logo in the middle and one button for
+  /// each entry (8 at most), the first one on top, then clockwise. Call it
+  /// before the entries. Use it for the pages that only open other pages.
+  MainApplication& AsPie() {
+    if (!is_indexing_) is_pie_ = 1;
+    return *this;
+  }
+
 #define ADD(type, type_id)                                      \
   MainApplication &Add(const c8 *name, type &var) {                  \
     if (entries_count_ < kMaxEntries)                           \
@@ -552,6 +565,7 @@ private:
     kTouchToMax, ///< The numpad: the largest value.
     kTouchHex, ///< The numpad: the hexadecimal keys.
     kTouchColorKeys, ///< The color picker: switch to the numpad.
+    kTouchPageBack, ///< The small back button of a list or a circle.
     kTouchMax,
   };
 
@@ -604,6 +618,7 @@ private:
       contexts_count_(0),
       is_walking_(0),
       is_quick_access_(0),
+      is_pie_(0),
       is_indexing_(0),
       index_failed_(0),
       is_search_page_(0),
@@ -828,6 +843,27 @@ private:
   Editor GetEditor(const PageItem& entry) const;
   /// Places the touch buttons of the bottom screen.
   void InitializeTouch();
+  /// True while the bottom screen shows the list of the page (the top screen
+  /// shows the game). A touch on a line runs it or opens its editor.
+  bool UsesList() const { return is_list_view_ && painter_->ShowBottom(); }
+  /// Updates the list of the bottom screen: the stylus scrolls it and touches
+  /// its lines, the buttons move in it.
+  void UpdateList(sys::Controller& controller);
+  /// Reads the stylus on the list. Returns the entry that the player touched,
+  /// or -1. A drag scrolls the list.
+  s32 ReadListTouch();
+  /// Updates and draws a page that is a circle of buttons (see AsPie()).
+  void UpdatePie(sys::Controller& controller);
+  void DrawPie(u32 selected) const;
+  /// The small back button, on the pages that have a page before them.
+  void DrawPageBack() const;
+  /// The title in the middle of the top and the credit in the middle of the
+  /// bottom, on a list or a circle.
+  void DrawScreenFrame() const;
+  /// Draws the lines of the list on the bottom screen.
+  void DrawList(u32 selected) const;
+  /// Scrolls the list so that the selected entry shows.
+  void ShowSelectedInList();
   /// The actions that the buttons and the touch screen ask for in one frame.
   struct Input {
     s32 move = 0; ///< The number of entries to move (Up / Down).
@@ -941,6 +977,7 @@ private:
   u32 contexts_count_ : 4;
   u32 is_walking_ : 1; ///< Walk mode: the game sees the buttons.
   u32 is_quick_access_ : 1; ///< The page shows the quick access.
+  u32 is_pie_ : 1; ///< The page is a circle of at most 8 buttons.
   u32 is_indexing_ : 1; ///< The page loads into the second list.
   u32 index_failed_ : 1; ///< CheckProcess failed while indexing.
   u32 is_search_page_ : 1; ///< The page is the search page.
@@ -1001,6 +1038,21 @@ private:
   bool is_picker_touch_ = false; ///< A touch started in the grid.
   s16 picker_hover_ = -1; ///< The value under the stylus, or -1.
   bool picker_was_down_ = false; ///< The stylus touched the last frame.
+  bool is_list_view_ = true; ///< The bottom screen shows the list.
+  u16 list_offset_ = 0; ///< The first entry of the list.
+  s16 list_scroll_ = 0; ///< The pixels of a drag that did not scroll a line.
+  s16 list_touch_start_ = 0; ///< Where the stylus touched the list.
+  s16 list_touch_last_ = 0;
+  bool is_list_touch_ = false; ///< A touch started in the list.
+  bool is_list_dragged_ = false; ///< The touch moved: it is not a tap.
+  bool is_thumb_touch_ = false; ///< The stylus holds the bar of the list.
+  u8 stick_hold_ = 0; ///< Frames that the Circle Pad has pointed the same way.
+  s8 stick_direction_ = -1; ///< 0 up, 1 right, 2 down, 3 left, -1 none.
+  bool is_picked_ = false; ///< A line or a button of the page is selected.
+  s8 pie_candidate_ = -1; ///< The button that the arrows point at now.
+  u8 pie_frames_ = 0; ///< How long the arrows pointed at it.
+  s8 pie_armed_ = -1; ///< The button that opens when the arrows are released.
+  u16 list_seen_ = 0xFFFF; ///< The selected entry the last time.
   u16 suggestions_[kMaxSuggestions];
   u8 suggestion_count_ = 0;
   u16 value_recents_[kValueKindCount][kMaxValueRecents] = {};

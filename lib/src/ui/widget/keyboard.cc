@@ -23,6 +23,7 @@
  */
 
 #include "ui/widget/keyboard.h"
+#include "ui/widget/pill.h"
 
 #include <cstring>
 
@@ -119,8 +120,8 @@ void Keyboard::DrawKey(u32 id, const c16* label, u32 offset_x) const {
   if (button.IsDown()) {
     Color fill = theme.selected_text_color;
     fill.a = 0.7f;
-    sys::Graphics::DrawRect(button.GetX(), button.GetY(), button.GetWidth(),
-                            button.GetHeight(), fill);
+    DrawPill(button.GetX(), button.GetY(), button.GetWidth(),
+             button.GetHeight(), fill);
   }
   if (label == nullptr) return;
   // The label is in the center of the key. `offset_x` is the margin when

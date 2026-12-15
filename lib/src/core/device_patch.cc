@@ -136,17 +136,24 @@ HOOK(bool, IsTouchRepeated, (void* touch), sys::address::kTouchscreenIsRepeated)
   return original(touch);
 }
 
+#endif
+
 // The Circle Pad (the position of the stick, from -1 to 1): the menu does not
 // use it, and the game moves its cursors with it.
 HOOK(f32, GetStickX, (void* stick), sys::address::kCirclePadReadX) {
-  if (DevicePatch::GetInstance().use_redirection) return 0.0f;
+  if (DevicePatch::GetInstance().use_redirection &&
+      !DevicePatch::GetInstance().is_reading_stick) {
+    return 0.0f;
+  }
   return original(stick);
 }
 
 HOOK(f32, GetStickY, (void* stick), sys::address::kCirclePadReadY) {
-  if (DevicePatch::GetInstance().use_redirection) return 0.0f;
+  if (DevicePatch::GetInstance().use_redirection &&
+      !DevicePatch::GetInstance().is_reading_stick) {
+    return 0.0f;
+  }
   return original(stick);
 }
-#endif
 
 } // namespace core

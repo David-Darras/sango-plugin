@@ -30,6 +30,7 @@ namespace core {
 /// device_patch.cc: the plugin installs them at the start.
 struct DevicePatch {
   MAKE_SINGLETON(DevicePatch)
+  bool is_reading_stick = false; ///< The menu reads the Circle Pad: the hooks give the real value.
   bool use_redirection = false; ///< true: the game sees no button. The menu sets it when it opens.
 };
 

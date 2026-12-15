@@ -23,6 +23,7 @@
  */
 
 #include "ui/widget/numpad.h"
+#include "ui/widget/pill.h"
 
 #include <string.h>
 
@@ -122,7 +123,7 @@ void Numpad::DrawKey(ButtonId id, const c16* label, bool is_enabled) const {
   const bool is_down = is_enabled && button.IsDown();
   Color fill = is_down ? theme.selected_text_color : border;
   fill.a = is_down ? 0.7f : 0.12f;
-  sys::Graphics::DrawRect(x, y, width, height, fill);
+  DrawPill(x, y, width, height, fill);
 
   if (label == nullptr) return;
   c16 expanded[48];

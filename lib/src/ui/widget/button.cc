@@ -27,6 +27,7 @@
 #include "system/native/graphics.h"
 #include "system/native/touch_screen.h"
 #include "ui/theme.h"
+#include "ui/widget/pill.h"
 
 namespace ui {
 Button::Button() : x_(0), width_(0), y_(0), state_(kIdle), height_(0) {
@@ -53,7 +54,7 @@ void Button::DrawBox(const c16* label, u32 text_y) const {
   const bool is_down = IsDown();
   Color fill = is_down ? theme.selected_text_color : theme.unselected_text_color;
   fill.a = is_down ? 0.7f : 0.15f;
-  sys::Graphics::DrawRect(x_, y_, width_, height_, fill);
+  DrawPill(x_, y_, width_, height_, fill);
   const s32 text_width = sys::Graphics::GetTextWidth(label);
   sys::Graphics::DrawText(x_ + (static_cast<s32>(width_) - text_width) / 2,
                           y_ + text_y, label, theme.unselected_text_color);

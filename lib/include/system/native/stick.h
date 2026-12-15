@@ -25,6 +25,7 @@
 #include "common.h"
 #include "system/native/device.h"
 #include "system/address.h"
+#include "core/patch/device_patch.h"
 
 namespace sys {
 
@@ -36,21 +37,22 @@ public:
    * @param x Gets the position to the right, from -1 to 1.
    * @param y Gets the position to the top, from -1 to 1.
    * @return false when the device does not exist (the position is then 0).
-   *         ORAS only: the function gives 0 in the other game.
    */
   static bool Read(f32* x, f32* y) {
     *x = 0.0f;
     *y = 0.0f;
-#ifdef GAME_ORAS
+    // The menu hides the Circle Pad from the game: this read must pass.
+    core::DevicePatch::GetInstance().is_reading_stick = true;
     void* stick = core::GameFunction<void*(Device*, u32)>::Call(
         address::kCirclePadDevice, &Device::GetInstance(), 0);
-    if (stick == nullptr) return false;
+    if (stick == nullptr) {
+      core::DevicePatch::GetInstance().is_reading_stick = false;
+      return false;
+    }
     *x = core::GameFunction<f32(void*)>::Call(address::kCirclePadReadX, stick);
     *y = core::GameFunction<f32(void*)>::Call(address::kCirclePadReadY, stick);
+    core::DevicePatch::GetInstance().is_reading_stick = false;
     return true;
-#else
-    return false;
-#endif
   }
 };
 
