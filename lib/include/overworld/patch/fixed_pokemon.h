@@ -33,8 +33,8 @@ namespace overworld {
 /// line keeps the values of the game. The first three gift Pokémon are the
 /// starters: the starter choice shows them. Only for ORAS.
 struct FixedPokemon {
-  /// Reads the files one time, at the first call. plugin::DrawFrame() calls it
-  /// for each frame.
+  /// Reads the files and writes their lines in the tables. Overworld::PatchLoad()
+  /// calls it each time that the overworld loads: the tables exist only then.
   static void Update();
 };
 } // namespace overworld

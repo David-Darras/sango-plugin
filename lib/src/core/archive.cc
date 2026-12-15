@@ -226,6 +226,11 @@ static constexpr u32 kStudioWeatherToken = 0x19000000;
 // The camera animations of the battles that Sango Studio changes (the archive
 // 3), not compressed.
 static constexpr u32 kStudioCameraToken = 0x20000000;
+// The data of Pokémon-Amie that Sango Studio changes: the decorations and the
+// backgrounds (the archive 222, two files) and the Poké Puffs (the archive 223,
+// one file), not compressed.
+static constexpr u32 kStudioAmieGoodsToken = 0x18000000;
+static constexpr u32 kStudioAmieCakeToken = 0x17000000;
 // The fake offset of the mega evolution tables that Sango Studio writes
 // (the archive 193), not compressed.
 static constexpr u32 kMegaEvolutionToken = 0x21000000;
@@ -303,6 +308,8 @@ static constexpr u32 kMaxStoryFiles = 640;
 // the sets of these archives share this list of entries.
 static OverrideEntry studio_background_entries[160];
 static OverrideEntry studio_camera_entries[256];
+static OverrideEntry studio_amie_goods_entries[4];
+static OverrideEntry studio_amie_cake_entries[4];
 static OverrideEntry studio_weather_entries[16];
 #include "core/data/layout_pool.inc"
 static OverrideEntry layout_entries[kLayoutPoolSize];
@@ -537,6 +544,14 @@ static OverrideSet override_sets[] = {
     {ArchiveId::kBattle3d, u"sdmc:/sango-studio/battle/camera/index.bin",
      u"sdmc:/sango-studio/battle/camera/%d.bin", kStudioCameraToken, true,
      studio_camera_entries, 256, 0, false},
+    // The decorations, the backgrounds and the Poké Puffs of Pokémon-Amie: the
+    // files have the bytes of the files of the archives (not compressed).
+    {ArchiveId::kPokemonAmieGoodsData, u"sdmc:/sango-studio/amie/goods/index.bin",
+     u"sdmc:/sango-studio/amie/goods/%d.bin", kStudioAmieGoodsToken, true,
+     studio_amie_goods_entries, 4, 0, false},
+    {ArchiveId::kPokemonAmieCakeData, u"sdmc:/sango-studio/amie/cake/index.bin",
+     u"sdmc:/sango-studio/amie/cake/%d.bin", kStudioAmieCakeToken, true,
+     studio_amie_cake_entries, 4, 0, false},
     // The layouts of the menus: one set for each archive that has some.
 #include "core/data/layout_sets.inc"
 };

@@ -307,7 +307,6 @@ void DrawFrame() {
   overworld::HiddenItemFiles::Update();
   overworld::BerryTreeFiles::Update();
   overworld::TrainingBagFiles::Update();
-  overworld::FixedPokemon::Update();
   core::StudioFeatures::Update();
 }
 } // namespace plugin

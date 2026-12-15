@@ -26,6 +26,7 @@
 #include "overworld/patch/fixed_pokemon.h"
 
 #include "core/line_reader.h"
+#include "core/memory.h"
 #include "overworld/native/static_encounter.h"
 #include "pokemon/native/gift_pokemon_data.h"
 #include "ui/log.h"
@@ -140,9 +141,10 @@ void ReadGifts() {
 
 void FixedPokemon::Update() {
 #ifdef GAME_ORAS
-  static bool is_done = false;
-  if (is_done) return;
-  is_done = true;
+  // The tables are in the data of the overworld: they exist, and they start
+  // again with the values of the game, each time that the overworld loads.
+  MEMORY_SCOPE(pokemon::address::kStaticEncounterTable, 0x2000);
+  MEMORY_SCOPE(pokemon::address::kGiftPokemonTable, 0x2000);
   ReadEncounters();
   ReadGifts();
 #endif

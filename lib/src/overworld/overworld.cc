@@ -31,6 +31,7 @@
 #include "overworld/address.h"
 #include "overworld/patch/field_move.h"
 #include "overworld/patch/berry_tree_files.h"
+#include "overworld/patch/fixed_pokemon.h"
 #include "overworld/patch/training_bag_files.h"
 #include "system/address.h"
 
@@ -53,6 +54,7 @@ void Overworld::PatchLoad() {
   DayCare::PatchLoad();
   BerryTreeFiles::PatchLoad();
   TrainingBagFiles::PatchLoad();
+  FixedPokemon::Update();
   FieldMove::PatchFlyCheck();
 
   if (address::kSimulateButtonPress) {
