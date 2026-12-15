@@ -23,6 +23,20 @@
 
 ---
 
+## Use of AI
+
+I did all the reverse engineering of the game myself, with IDA Pro: the addresses, the structures, the formats of the files and how the game works. I also wrote the base of this project by myself, before I used AI: most of the code, the architecture in layers and the domains.
+
+Today I use an AI coding assistant (Claude, by Anthropic) for three jobs:
+
+- to write the documentation and the Doxygen comments;
+- to make the large refactors much easier;
+- to add new features faster, on top of the code and the architecture that already exist.
+
+I read and review the changes, and I test them in the game. I can debug and reverse the game alone, and I do not need the AI for that.
+
+---
+
 ## What is Sango Plugin?
 
 Sango Plugin is a C++ library for **Pokémon Alpha Sapphire v1.4**.
