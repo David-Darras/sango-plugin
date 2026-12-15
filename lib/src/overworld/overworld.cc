@@ -30,6 +30,8 @@
 #include "system/native/sound.h"
 #include "overworld/address.h"
 #include "overworld/patch/field_move.h"
+#include "overworld/patch/berry_tree_files.h"
+#include "overworld/patch/training_bag_files.h"
 #include "system/address.h"
 
 namespace overworld {
@@ -49,6 +51,8 @@ void Overworld::PatchLoad() {
   feat.on_overworld_load.Emit();
 
   DayCare::PatchLoad();
+  BerryTreeFiles::PatchLoad();
+  TrainingBagFiles::PatchLoad();
   FieldMove::PatchFlyCheck();
 
   if (address::kSimulateButtonPress) {

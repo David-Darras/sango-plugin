@@ -114,6 +114,8 @@ constexpr uptr kPartyGetMember = GAME_ADDRESS(0, 0x006F3B30);
 constexpr uptr kBerryTreeLocationTable = GAME_ADDRESS(0, 0x007E4458);
 constexpr uptr kBerryIdTable = GAME_ADDRESS(0, 0x005A695C);
 constexpr uptr kBerryDefaultTable = GAME_ADDRESS(0, 0x0058C84C);
+/// The training bags of Super Training: 27 records of 12 bytes (the first one is empty).
+constexpr uptr kTrainingBagTable = GAME_ADDRESS(0, 0x007ED088);
 
 constexpr uptr kHiddenItemPointer = GAME_ADDRESS(0, 0x001135E0);
 constexpr uptr kRandomHiddenItemPointer = GAME_ADDRESS(0, 0x003E85E4);

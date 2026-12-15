@@ -45,6 +45,10 @@ u32 ReadNumbers(const c8* p, s32* out, u32 max) {
   return count;
 }
 
+/// The places that the file gave, written in the table of the game each time that the overworld loads.
+BerryTreeLocation places[BerryTreeFiles::kCount];
+bool has_place[BerryTreeFiles::kCount];
+
 void ReadTrees() {
   core::LineReader reader;
   if (!reader.Open(u"sdmc:/sango-studio/berry_tree/trees.csv")) return;
@@ -66,11 +70,12 @@ void ReadTrees() {
     const u32 index = static_cast<u32>(n[0] - 1);
     defaults[index].item_id = static_cast<u16>(n[1]);
     defaults[index].count = static_cast<u8>(n[2]);
-    BerryTreeLocation& place = BerryTreeLocation::GetInstance(index);
+    BerryTreeLocation& place = places[index];
     place.map_id = static_cast<MapId>(n[3]);
     place.tile_x = static_cast<u16>(n[4]);
     place.height = static_cast<s16>(n[5]);
     place.tile_z = static_cast<u16>(n[6]);
+    has_place[index] = true;
   }
 }
 } // namespace
@@ -81,6 +86,17 @@ void BerryTreeFiles::Update() {
   if (is_done) return;
   is_done = true;
   ReadTrees();
+#endif
+}
+
+void BerryTreeFiles::PatchLoad() {
+#ifdef GAME_ORAS
+  // The places are in the data of the overworld, which exists only when the overworld is loaded.
+  MEMORY_SCOPE(address::kBerryTreeLocationTable,
+               kCount * sizeof(BerryTreeLocation));
+  for (u32 i = 0; i < kCount; i++) {
+    if (has_place[i]) BerryTreeLocation::GetInstance(i) = places[i];
+  }
 #endif
 }
 

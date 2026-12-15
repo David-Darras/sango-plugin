@@ -39,5 +39,9 @@ struct BerryTreeFiles {
   /// Reads the file one time, at the first call. plugin::DrawFrame() calls it
   /// for each frame.
   static void Update();
+
+  /// Writes the places in the table of the overworld. Overworld::PatchLoad()
+  /// calls it when the overworld loads: the table does not exist before.
+  static void PatchLoad();
 };
 } // namespace overworld

@@ -60,6 +60,7 @@
 #include "overworld/patch/fixed_pokemon.h"
 #include "overworld/patch/berry_tree_files.h"
 #include "overworld/patch/hidden_item_files.h"
+#include "overworld/patch/training_bag_files.h"
 #include "pokemon/patch/machine_moves.h"
 #include "overworld/patch/camera.h"
 #include "overworld/patch/overworld.h"
@@ -305,6 +306,7 @@ void DrawFrame() {
   pokemon::MachineMoves::Update();
   overworld::HiddenItemFiles::Update();
   overworld::BerryTreeFiles::Update();
+  overworld::TrainingBagFiles::Update();
   overworld::FixedPokemon::Update();
   core::StudioFeatures::Update();
 }
