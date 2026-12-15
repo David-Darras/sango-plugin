@@ -59,14 +59,6 @@ void LoadDatabasePage(MainApplication& app, void* args) {
   }
 }
 
-void LoadSavePage(MainApplication& app, void* args) {
-  app.AsPie()
-     .Add("Save Data", LoadSaveDataPage)
-     .WithDescription("The save file: money, badges, bag, team, boxes... "
-         "Change it with care.")
-     .Add("Save Slots", LoadSaveSlotsPage);
-}
-
 void StartWalk(void*) { MainApplication::GetInstance().StartWalking(); }
 void OpenSearchPage(void*) { MainApplication::GetInstance().OpenSearch(); }
 

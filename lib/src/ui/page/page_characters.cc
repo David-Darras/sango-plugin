@@ -261,9 +261,7 @@ void LoadCharactersPage(MainApplication& app, void* args) {
   app.AddSection("Position")
      .Add("Tile X", model.map_pos.coords.x)
      .Add("Tile Z", model.map_pos.coords.z)
-     .Add("Height", model.map_pos.coords.y)
-     .WithDescription("The character moves for the game (walls, talk) and on "
-                      "the screen.");
+     .Add("Height", model.map_pos.coords.y);
 
   overworld::DrawModel* draw_model = model.GetDrawModelOrNull();
   if (draw_model != nullptr) {
@@ -284,8 +282,7 @@ void LoadCharactersPage(MainApplication& app, void* args) {
      .WithReadOnly()
      .WithDescription("The id of the character on the map. 255: the player.")
      .Add("Live Movement Code", model.move_id)
-     .WithReadOnly()
-     .WithDescription("The movement code that the character uses now.");
+     .WithReadOnly();
   overworld::CharacterPlacement* placement =
       model.id == overworld::ModelManager::kPlayerId
           ? nullptr

@@ -122,18 +122,12 @@ void LoadBattleSettingsPage(MainApplication& app, void* args) {
      .Add("Experience", ctx.exp_multiplier)
      .WithFactor(0.5f)
      .WithBounds(0, 20)
-     .WithDescription("Multiplies the experience after each battle. 1: the "
-                      "normal experience. 0: no experience.")
      .Add("Catch Rate", ctx.catch_multiplier)
      .WithFactor(0.5f)
      .WithBounds(0, 20)
-     .WithDescription("Multiplies the catch rate of the Poke Balls. The "
-                      "change applies at the next battle.")
      .Add("Money", ctx.money_multiplier)
      .WithFactor(0.5f)
      .WithBounds(0, 20)
-     .WithDescription("Multiplies the money after each battle. The change "
-                      "applies at the next battle.")
      .AddSection("Challenge Rules")
      .Add("Same Catch Rate For Every Ball", ctx.same_ratio_for_all_pokeball)
      .Add("Team Faints Together", ctx.sync_team_hp)
@@ -144,9 +138,6 @@ void LoadBattleSettingsPage(MainApplication& app, void* args) {
      .AddSection("Animations")
 #ifdef GAME_ORAS
      .Add("Short Trainer Intro", ctx.short_trainer_intro)
-     .WithDescription("A trainer battle starts without the VS screen, the "
-                      "camera movements and the empty time. The messages and "
-                      "the Poke Balls stay. Applies at the next battle.")
 #endif
      .Add("Mega Evolution Animation", ctx.mega_evolve_animation)
      .WithArray(ANIMATION_LENGTHS, SIZE(ANIMATION_LENGTHS))
@@ -160,9 +151,6 @@ void LoadBattleSettingsPage(MainApplication& app, void* args) {
      .Add("No Shiny Animation", ctx.no_shiny_animation)
 #ifdef GAME_ORAS
      .Add("Show Shiny Effect", battle::ShinyEntry::GetInstance().is_enabled)
-     .WithDescription("Big stars and a flash of all the colors when a shiny "
-                      "Pokemon comes out of its Poke Ball. Applies at the "
-                      "next battle.")
 #endif
 #ifdef GAME_ORAS
      .AddSection("Trainer Models")
@@ -185,16 +173,9 @@ void LoadBattleSettingsPage(MainApplication& app, void* args) {
      .AddSection("Game Rules")
 #ifdef GAME_ORAS
      .Add("Always Escape Wild", ctx.always_escape_wild)
-     .WithDescription("Run always works in a wild battle: no chance to fail, "
-                      "and no trapping ability or move. Applies at the next "
-                      "battle.")
      .Add("Escape From Trainers", ctx.escape_from_trainers)
-     .WithDescription("Run works in a trainer battle. Applies at the next "
-                      "battle.")
 #endif
      .Add("No Items", ctx.no_items)
-     .WithDescription("The player cannot use the items of the Bag in "
-                      "battle.")
      .Add("No Mega Evolution Limit", ctx.no_mega_restriction)
      .Add("Several Megas In A Turn", ctx.several_megas_per_turn)
      .Add("Real Pokemon Sizes", ctx.fix_pokemon_size);
@@ -309,9 +290,7 @@ void LoadTypeChartPage(MainApplication& app, void* args) {
      .WithRefresh()
      .AddSeparator()
      .Add("Multiplier", edit.multiplier)
-     .WithArray(MULTIPLIERS, SIZE(MULTIPLIERS))
-     .WithDescription("The damage of a move of the attacking type against a "
-                      "Pokemon of the defending type. It applies at once.");
+     .WithArray(MULTIPLIERS, SIZE(MULTIPLIERS));
 }
 
 #ifdef GAME_ORAS

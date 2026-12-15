@@ -124,8 +124,6 @@ void LoadSystemPage(MainApplication& app, void* args) {
           core::StudioFiles::GetInstance().show_change_message)
      .Add("Freeze The Game In The Menu",
           core::GameSpeed::GetInstance().freeze_in_menu)
-     .WithDescription("The game stops while the menu is open (not in walk "
-                      "mode). The menu then has all the time of the frame.")
      .Add("Free Keyboard", KeyboardPatch::GetInstance().is_enabled)
      .WithDescription("L and R turn the pages of all the characters in the "
                       "keyboard of the game, and it takes every word. It "

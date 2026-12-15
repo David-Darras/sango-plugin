@@ -214,8 +214,6 @@ void LoadLayoutsPage(MainApplication& app, void* args) {
   app.AddSection("Changes")
      .Add("Saved Changes", edit_count)
      .WithReadOnly()
-     .WithDescription("The changes of all the screens. They apply at each "
-                      "frame, and after a start when they are saved.")
      .Add("Save To The SD Card", SaveChanges)
      .WithDescription("Writes the changes to " SANGO_DATA_TEXT("layouts.ini") ".")
      .Add("Remove The Changes Of This Screen", RemoveScreenChanges)
@@ -286,8 +284,7 @@ void LoadPanePage(MainApplication& app, void* args) {
 
      .AddSection("Show")
      .Add("Visible", edit.is_visible)
-     .Add("Alpha", edit.alpha)
-     .WithDescription("The opacity: 0 is invisible, 255 is solid.");
+     .Add("Alpha", edit.alpha);
 
   // The text of a text box: the player can write a translation and see it.
   const u32 text_capacity = LayoutEditor::GetTextCapacity(pane);
@@ -355,8 +352,7 @@ void LoadPanePage(MainApplication& app, void* args) {
   if (parent != nullptr && LayoutEditor::IsAlive(parent)) {
     static c8 parent_label[kLabelLength];
     MakeLabel(parent, parent_label);
-    app.Add(parent_label, [parent](void*) { GoTo(parent); })
-       .WithDescription("The parent: the pane that holds this pane.");
+    app.Add(parent_label, [parent](void*) { GoTo(parent); });
   } else {
     app.Add("This is the root of the layout.");
   }
@@ -371,9 +367,7 @@ void LoadPanePage(MainApplication& app, void* args) {
       app.Add(child_labels[i], [child](void*) { GoTo(child); });
     }
     if (child_count > kListSize) {
-      app.Add("More Children", MoreChildren)
-         .WithDescription("The list has more panes: this entry shows the next "
-                          "ones.");
+      app.Add("More Children", MoreChildren);
     }
   }
 
@@ -393,9 +387,7 @@ void LoadPanePage(MainApplication& app, void* args) {
         shown++;
       }
       if (brother_count - 1 > kListSize) {
-        app.Add("More Brothers", MoreSiblings)
-           .WithDescription("The list has more panes: this entry shows the "
-                            "next ones.");
+        app.Add("More Brothers", MoreSiblings);
       }
     }
   }

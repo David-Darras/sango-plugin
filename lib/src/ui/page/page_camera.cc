@@ -34,8 +34,6 @@ const c8* kCameraStateNames[6] = {"Game", "Third Person", "Orbit",
 
 void AddCameraState(MainApplication& app, overworld::CameraState& state) {
   app.Add("Free Camera", [](void*) { FreeCameraApplication::Open(); })
-     .WithDescription("Moves the camera with the buttons. The bottom screen "
-         "shows the controls.")
      .Add("State", state)
      .WithArray(kCameraStateNames, SIZE(kCameraStateNames))
      .WithRefresh();

@@ -493,9 +493,7 @@ void MainApplication::OpenShortcut(const Shortcut& shortcut) {
 
 void MainApplication::LoadSearchPage(MainApplication& app, void* args) {
   app.is_search_page_ = 1;
-  app.Add("Search", app.search_query_, kQueryLength)
-     .WithDescription("Type a part of a name: the results show while you "
-                      "type. Press {A} on a result to go to it.");
+  app.Add("Search", app.search_query_, kQueryLength);
 
   app.AddSection("Results");
   if (app.search_query_[0] == 0) {

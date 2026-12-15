@@ -178,8 +178,6 @@ void LoadBonePage(MainApplication& app, void* args) {
      .WithFactor(1.0f)
      .Add("Translate Z", change.translate[2])
      .WithFactor(1.0f)
-     .WithDescription("Moves the bone in its own space, in the units of the "
-                      "model.")
      .AddSection("Turn")
      .Add("Rotate X", change.rotate[0])
      .WithFactor(2.0f)
@@ -187,7 +185,6 @@ void LoadBonePage(MainApplication& app, void* args) {
      .WithFactor(2.0f)
      .Add("Rotate Z", change.rotate[2])
      .WithFactor(2.0f)
-     .WithDescription("In degrees. The bones under it turn too.")
      .AddSection("Scale")
      .Add("Uniform Scale", uniform_scale)
      .WithFactor(0.05f)

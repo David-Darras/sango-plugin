@@ -141,8 +141,8 @@ void Keyboard::Draw() const {
   const Button& bar = buttons_[kButtonInput];
   Color bar_color = theme.selected_text_color;
   bar_color.a = 0.2f;
-  sys::Graphics::DrawRect(bar.GetX(), bar.GetY(), bar.GetWidth(),
-                          bar.GetHeight(), bar_color);
+  DrawPill(bar.GetX(), bar.GetY(), bar.GetWidth(), bar.GetHeight(),
+           bar_color);
   // One rectangle behind all the characters.
   Color grid = theme.unselected_text_color;
   grid.a = 0.08f;
@@ -150,7 +150,7 @@ void Keyboard::Draw() const {
   sys::Graphics::DrawRect(first.GetX(), first.GetY(), kColNum * kKeyWidth,
                           kRowNum * kKeyHeight, grid);
   sys::Graphics::SetTextScale(0.6f, 0.6f);
-  DrawMenuText(bar.GetX() + 6, bar.GetY() + 3, input_,
+  DrawMenuText(bar.GetX() + 10, bar.GetY() + 3, input_,
                theme.selected_text_color);
   c16 info[48];
   core::Utils::Format(info, u"%s U+%04X  %d/%d", kGroups[FindGroup(first_char_)].name,

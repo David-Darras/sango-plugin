@@ -110,10 +110,7 @@ void LoadWeatherPage(MainApplication& app, void* args) {
   app.AddSection("Options")
      .Add("Keep Weather Indoors", ctx.keep_weather_indoors)
      .Add("Ignore Zone Weather", ctx.ignore_zone_weather)
-     .Add("Changing Weather", overworld::WeatherStates::GetInstance().is_enabled)
-     .WithDescription("The weather changes by itself: after some time, it goes "
-                      "to a next weather (sun, clouds, rain, storm...). The "
-                      "maps then do not change the weather.");
+     .Add("Changing Weather", overworld::WeatherStates::GetInstance().is_enabled);
 }
 
 static void SetTimeOfDay(u8 hour) {
@@ -128,8 +125,6 @@ void LoadTimeOfDayPage(MainApplication& app, void* args) {
 
   app.AddSection("Time")
      .Add("Override Time", ctx.is_enabled)
-     .WithDescription("On: the game uses this time, not the time of the "
-         "console.")
      .Add("Hour", ctx.hour)
      .WithBounds(0, 23)
      .Add("Minute", ctx.minute)
@@ -377,11 +372,7 @@ static void LoadWorldOverlayPage(MainApplication& app, void* args) {
      .Add("Decoration Spots", overlay.show_decoration_spots)
      .WithDescription("Purple: a decoration can stand on the tile.")
      .Add("Plain Tiles", overlay.show_plain_tiles)
-     .WithDescription(
-         "A pale tint on the tiles that the player can walk on, so that the whole ground is visible. It needs more drawings.")
      .Add("Fill In Perspective", overlay.fill_tiles)
-     .WithDescription("On: each tile is filled like the ground. Off: a small "
-         "square on each tile (fewer drawings).")
      .Add("Radius (tiles)", overlay.radius)
      .WithBounds(1, overworld::WorldOverlay::kMaxRadius)
      .Add("Opacity (%)", overlay.opacity)
@@ -397,8 +388,6 @@ static void LoadWorldOverlayPage(MainApplication& app, void* args) {
      .Add("Hide Hidden Items", overlay.hide_hidden_items)
      .WithDescription("A yellow mark on each hidden item of the map.")
      .Add("Script Numbers", overlay.show_script_numbers)
-     .WithDescription("Writes the number of the script over the zones and "
-         "the characters (20 at most).")
      .AddSection("Characters")
      .Add("Hide Characters", overlay.hide_characters)
      .WithDescription("A square on each character. Orange: a trainer. Blue: "
@@ -436,9 +425,7 @@ static void LoadWorldOverlayPage(MainApplication& app, void* args) {
      .WithReadOnly()
      .AddSection("Advanced")
      .Add("Screen Pivot", overlay.pivot)
-     .WithArray(PIVOTS, SIZE(PIVOTS))
-     .WithDescription("How the camera turns the image for the screen of the "
-         "3DS.");
+     .WithArray(PIVOTS, SIZE(PIVOTS));
 }
 #endif
 
@@ -540,30 +527,26 @@ const c8* kEncounterModeNames[] = {"Normal", "Never", "Always"};
 void LoadOverworldPage(MainApplication& app, void* args) {
   if (app.CheckProcess(overworld::address::kVtable)) return;
 
+  // The first circle follows the drawing of the screens: the top, then
+  // clockwise. The next circle (L / R) has the other pages.
   app.AsPie()
-     .AddSection("Actions")
-     .Add("Applications", LoadAppPage)
-     .Add("Field Moves", LoadOverworldFieldMovePage)
      .Add("Location", LoadLocationPage)
-     .AddSection("Environment")
      .Add("Weather", LoadWeatherPage)
-     .Add("Time of Day", LoadTimeOfDayPage)
-     .AddSection("Wild Pokemon")
-     .Add("Wild Encounters", overworld::WildEncounter::GetInstance().mode)
-     .WithArray(kEncounterModeNames, SIZE(kEncounterModeNames))
-     .Add("Encounter Counters", LoadOverworldEncounterPage)
-     .AddSection("Scene")
+     .Add("Field Moves", LoadOverworldFieldMovePage)
      .Add("Characters", LoadCharactersPage)
      .Add("Camera", LoadOverworldCameraPage)
+     .Add("Encounters", LoadOverworldEncounterPage)
+     .Add("Applications", LoadAppPage)
+     .Add("Time of Day", LoadTimeOfDayPage)
+     .Add("Wild Encounters", overworld::WildEncounter::GetInstance().mode)
+     .WithArray(kEncounterModeNames, SIZE(kEncounterModeNames))
      .Add("Decorations", LoadDecorationPage)
      .Add("Props", LoadPropModelPage)
-     .AddSection("Map")
      .Add("Hidden Items", LoadHiddenItemPage)
      .Add("Random Hidden Items", LoadRandomHiddenItemPage)
 #ifdef GAME_ORAS
-      .Add("World Overlay", LoadWorldOverlayPage)
+     .Add("World Overlay", LoadWorldOverlayPage)
 #endif
-      .Add("World Layout", LoadWorldLayoutPage)
-      ;
+     .Add("World Layout", LoadWorldLayoutPage);
 }
 } // namespace ui

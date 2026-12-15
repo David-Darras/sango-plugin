@@ -63,27 +63,18 @@ void LoadCheatsPage(MainApplication& app, void* args) {
 #ifdef GAME_ORAS
      .Add("Walk Frames Per Tile", swarm.walk_frames)
      .WithArray(kStepFrames, SIZE(kStepFrames))
-     .WithDescription("The frames that the player needs to walk one tile. "
-                      "Fewer frames is faster. The game uses 7.")
      .Add("Run Frames Per Tile", swarm.run_frames)
      .WithArray(kStepFrames, SIZE(kStepFrames))
-     .WithDescription("The same, when the player runs. The game uses 4.")
 #endif
 #ifdef GAME_ORAS
      .Add("Fly Anywhere", overworld::FieldMove::GetInstance().fly_anywhere)
-     .WithDescription("Fly works inside and in the caves too. It applies at "
-                      "the next map.")
 #endif
      .Add("Auto Surf", overworld::AutoSurf::GetInstance().is_enabled)
 #ifdef GAME_ORAS
      .Add("Fishing: Instant Bite", overworld::FishingHelp::GetInstance().instant_bite)
-     .WithDescription("The fish bites at once after the cast. The game still "
-                      "decides if a Pokémon comes.")
      .Add("Fishing: Fish Never Escapes", overworld::FishingHelp::GetInstance().never_escapes)
 #endif
      .Add("Run Animation", overworld::RunAnimation::GetInstance().enabled)
-     .WithDescription("The characters that have no run animation of their "
-                      "own use a faster walk animation when they run.")
 #ifdef GAME_ORAS
      .Add("Tall Grass Everywhere",
           overworld::TallGrass::GetInstance().is_enabled)
@@ -102,8 +93,6 @@ void LoadCheatsPage(MainApplication& app, void* args) {
                       "the team.")
      .Add("Healer Character", overworld::HealerFollower::GetInstance().model)
      .WithArray(kModelNames, SIZE(kModelNames))
-     .WithDescription("The character that follows. A change shows at the "
-                      "next map.")
      .Add("Following Pokemon", FollowingPokemonSwitch())
      .WithCallback(ApplyFollowingPokemon)
 #endif
@@ -136,16 +125,12 @@ void LoadCheatsPage(MainApplication& app, void* args) {
      .WithFactor(0.05f)
      .Add("Ride Speed", overworld::PokemonFlight::GetInstance().ride_speed)
      .WithFactor(0.25f)
-     .WithDescription("How fast the player goes on the mount: 1 is the speed "
-                      "of the game, 2 is two times faster.")
      .Add("Ride Height", overworld::PokemonFlight::GetInstance().ride_height)
      .WithFactor(2.0f)
      .Add("Ride Leg Spread", overworld::PokemonFlight::GetInstance().ride_spread)
      .WithFactor(0.1f)
      .Add("Ride Back", overworld::PokemonFlight::GetInstance().ride_back)
      .WithFactor(2.0f)
-     .WithDescription("The seat goes back along the Pokemon: more is closer "
-                      "to the tail.")
 #endif
      .AddSection("Scripts")
      .Add("Skip Key Presses", core::ScriptSkips::GetInstance().no_key_press)

@@ -140,10 +140,10 @@ void Numpad::Draw() const {
   const Button& bar = buttons_[kButtonInput];
   Color bar_color = theme.selected_text_color;
   bar_color.a = 0.2f;
-  sys::Graphics::DrawRect(bar.GetX(), bar.GetY(), bar.GetWidth(),
-                          bar.GetHeight(), bar_color);
+  DrawPill(bar.GetX(), bar.GetY(), bar.GetWidth(), bar.GetHeight(),
+           bar_color);
   sys::Graphics::SetTextScale(0.6f, 0.6f);
-  DrawMenuText(bar.GetX() + 6, bar.GetY() + 3, input_,
+  DrawMenuText(bar.GetX() + 10, bar.GetY() + 3, input_,
                is_edited_ ? theme.selected_text_color
                           : theme.unselected_text_color);
 

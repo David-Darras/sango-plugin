@@ -283,9 +283,7 @@ void LoadTechnicalMachinePage(MainApplication& app, void* args) {
   app.Add("TM / HM", tm_index)
      .WithArray(GetTechnicalMachineNames(), kTechnicalMachineCount)
      .WithRefresh()
-     .AddMove("Move", table[tm_index])
-     .WithDescription("The move that the TM or the HM teaches. Species Data shows "
-                      "which species can learn it.");
+     .AddMove("Move", table[tm_index]);
 }
 
 namespace {
@@ -363,8 +361,6 @@ void LoadItemDataPage(MainApplication& app, void* args) {
   app.OnChange(KeepItemChanges);
   app.AddSection("Item")
      .Add("Price", data.price)
-     .WithDescription("The price in a Poke Mart. The shop sells it for this "
-                      "price; the player sells it for half.")
      .Add("Sort Number", data.sort_number)
      .ITEM_BITS("Overworld Pocket", 8, 7, 4)
      .ITEM_BITS("Battle Pocket", 8, 11, 5)
@@ -447,13 +443,11 @@ void LoadItemDataPage(MainApplication& app, void* args) {
 #undef ITEM_BITS
 
 void LoadGameDataPage(MainApplication& app, void* args) {
-  app.AddSection("Pokemon")
-     .Add("Species Data", LoadSpeciesDataPage)
-     .Add("Move Data", LoadMoveDataPage)
-     .Add("TMs and HMs", LoadTechnicalMachinePage)
-     .AddSection("Items")
-     .Add("Item Data", LoadItemDataPage)
-     .AddSection("Battle")
-     .Add("Type Chart", LoadTypeChartPage);
+  // The order follows the circle: the top, then clockwise.
+  app.Add("Species", LoadSpeciesDataPage)
+     .Add("TMs & HMs", LoadTechnicalMachinePage)
+     .Add("Move", LoadMoveDataPage)
+     .Add("Item", LoadItemDataPage)
+     .Add("Type", LoadTypeChartPage);
 }
 } // namespace ui

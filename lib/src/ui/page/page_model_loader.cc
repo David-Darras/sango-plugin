@@ -161,7 +161,6 @@ void LoadModelLoaderPage(MainApplication& app, void* args) {
      .Add("Shiny", settings.is_shiny)
      .AddSection("Place")
      .Add("Clear Models", ClearModels)
-     .WithDescription("Removes the models of this page.")
      .Add("Scale", settings.scale)
      .WithFactor(0.1f)
      .Add("Distance", settings.distance)

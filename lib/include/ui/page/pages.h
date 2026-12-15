@@ -94,7 +94,6 @@ void LoadTechnicalMachinePage(MainApplication& app, void* args);
 void LoadItemDataPage(MainApplication& app, void* args);
 
 // The save data, one page for each part.
-void LoadSaveDataPage(MainApplication& app, void* args);
 void LoadSaveSlotsPage(MainApplication& app, void* args);
 /// The save file and the slots.
 void LoadSavePage(MainApplication& app, void* args);
@@ -106,6 +105,9 @@ void LoadSettingsPage(MainApplication& app, void* args);
 // The graphics (lighting, filters, layouts and the model loader), the
 // scripts, the title screen and the system.
 void LoadGraphicsPage(MainApplication& app, void* args);
+void LoadOutlinesPage(MainApplication& app, void* args);
+void LoadAmbientLightPage(MainApplication& app, void* args);
+void LoadDiffuseLightPage(MainApplication& app, void* args);
 // The panes of the 2D layouts of the game (ORAS): the layouts of the screen,
 // then one pane with its tree.
 void LoadLayoutsPage(MainApplication& app, void* args);

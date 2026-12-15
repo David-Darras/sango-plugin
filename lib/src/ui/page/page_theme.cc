@@ -52,9 +52,7 @@ void LoadThemePage(MainApplication& app, void* args) {
       })
       .Add("High Contrast", [](void*) {
         Theme::GetInstance().ApplyPreset(Theme::Preset::kHighContrast);
-      })
-      .WithDescription("Black, white and yellow: the texts are easy to "
-                       "read. Turn off the background image too.");
+      });
 
   app.AddSection("Effects")
       .Add("Text Shadow", theme.text_shadow)

@@ -25,6 +25,7 @@
 #include "ui/main_application.h"
 #include "ui/page/page_common.h"
 #include "ui/page/pages.h"
+#include "ui/performance_overlay.h"
 #include "ui/free_camera_application.h"
 #include "ui/screenshot_mode.h"
 
@@ -58,25 +59,28 @@ const char* FILTERS[] = {
 };
 } // namespace
 
-void LoadLightPage(MainApplication& app, void* args) {
+void LoadOutlinesPage(MainApplication& app, void* args) {
   auto& ctx = renderer::Lighting::GetInstance();
-
-  app.AddSection("Outlines")
-     .Add("No Outlines", ctx.no_outline)
+  app.Add("No Outlines", ctx.no_outline)
      .Add("Outline Scale", ctx.outline_scale)
      .WithFactor(0.1f)
      .WithDescription("The width of the outlines in battle. 0: the width "
                       "of the game. The overworld keeps its width.")
      .Add("Use Outline Color", ctx.use_outline_color)
-     .Add("Outline Color", LoadColorPage, &ctx.outline_color)
-     .AddSection("Ambient Light")
-     .Add("Use Ambient Light", ctx.use_ambient_light)
-     .Add("Ambient Light Color", LoadColorPage, &ctx.ambient_color)
-     .AddSection("Diffuse Light")
-     .Add("Use Diffuse Light", ctx.use_diffuse_light)
-     .Add("Diffuse Light Color", LoadColorPage, &ctx.diffuse_color);
+     .Add("Outline Color", LoadColorPage, &ctx.outline_color);
 }
 
+void LoadAmbientLightPage(MainApplication& app, void* args) {
+  auto& ctx = renderer::Lighting::GetInstance();
+  app.Add("Use Ambient Light", ctx.use_ambient_light)
+     .Add("Ambient Light Color", LoadColorPage, &ctx.ambient_color);
+}
+
+void LoadDiffuseLightPage(MainApplication& app, void* args) {
+  auto& ctx = renderer::Lighting::GetInstance();
+  app.Add("Use Diffuse Light", ctx.use_diffuse_light)
+     .Add("Diffuse Light Color", LoadColorPage, &ctx.diffuse_color);
+}
 void LoadScreenshotPage(MainApplication& app, void* args) {
   auto& mode = ScreenshotMode::GetInstance();
 
@@ -84,8 +88,6 @@ void LoadScreenshotPage(MainApplication& app, void* args) {
      .Add("Hide The Game Menus", mode.hide_game_ui)
      .Add("Hide The Overlays", mode.hide_overlays)
      .Add("Freeze The Game", mode.freeze_game)
-     .WithDescription("Stops the game. Some effects of the free camera "
-                      "need the game to run: turn it off then.")
      .AddSection("Start")
      .Add("Start The Screenshot Mode", [](void*) { ScreenshotMode::Start(); })
      .WithDescription("Closes the menu. Use the free camera or walk mode "
@@ -101,15 +103,18 @@ void LoadScreenshotPage(MainApplication& app, void* args) {
 }
 
 void LoadGraphicsPage(MainApplication& app, void* args) {
+  // The first circle follows the drawing of the screens: the top, then
+  // clockwise. The next circle (L / R) has the other pages.
   app.AsPie()
-     .AddSection("3D Models")
-     .Add("Lighting", LoadLightPage)
+     .Add("FPS", PerformanceOverlay::GetInstance().is_enabled)
+     .Add("Screenshot", LoadScreenshotPage)
+     .Add("Ambient Light", LoadAmbientLightPage)
+     .Add("Layouts", LoadLayoutsPage)
+     .Add("Outlines", LoadOutlinesPage)
+     .Add("Scene", LoadModelViewerPage)
+     .Add("Diffuse Light", LoadDiffuseLightPage)
      .Add("Pokemon Filter", renderer::ModelFilter::GetInstance().filter)
      .WithArray(FILTERS, SIZE(FILTERS))
-     .Add("Model Viewer", LoadModelViewerPage)
-     .Add("Model Loader", LoadModelLoaderPage)
-     .Add("Screenshot Mode", LoadScreenshotPage)
-     .AddSection("2D Layouts")
-     .Add("Layouts", LoadLayoutsPage);
+     .Add("Model Loader", LoadModelLoaderPage);
 }
 } // namespace ui

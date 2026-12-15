@@ -202,8 +202,6 @@ void LoadTeamRuntimePage(MainApplication& app, void* args) {
      .Add("Slot (0 = first)", slot)
      .WithBounds(0, last)
      .WithCallback([](void*) { ReadSlot(nullptr); })
-     .WithDescription("The Pokemon of the team that the entries below "
-                      "change. The values update when you change the slot.")
      .Add("Read Slot", ReadSlot)
      .Add("Apply To Slot", ApplyToSlot)
      .WithDescription("Writes the values below in the slot. A refresh "

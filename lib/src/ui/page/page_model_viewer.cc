@@ -171,17 +171,13 @@ void LoadModelPage(MainApplication& app, void* args) {
     for (u32 i = 0; i < part_count; i++) {
       const c8* name = ModelViewer::GetPartName(model, i);
       snprintf(part_labels[i], kLabelLength, "%s", name[0] != '\0' ? name : "?");
-      app.Add(part_labels[i], part_visible[i])
-         .WithDescription("A part of the model: a mesh that the game can "
-                          "show or hide.");
+      app.Add(part_labels[i], part_visible[i]);
     }
   }
 
   if (renderer::SkeletonEditor::GetBoneCount(model) != 0) {
     app.AddSection("Skeleton")
-       .Add("Bones", LoadSkeletonPage, model)
-       .WithDescription("Moves, turns and scales the bones of the model, "
-                        "for example to make the head bigger.");
+       .Add("Bones", LoadSkeletonPage, model);
   }
 
   u32 material_count = ModelViewer::GetMaterialCount(model);
@@ -234,16 +230,12 @@ void LoadMaterialPage(MainApplication& app, void* args) {
                                      ? selected_material
                                      : 0])
      .Add("Ambient Color", LoadColorPage, &material.ambient)
-     .WithDescription("The color of the surface in the shade.")
      .Add("Diffuse Color", LoadColorPage, &material.diffuse)
-     .WithDescription("The color of the surface in the light.")
      .Add("Culling", material.culling)
      .WithArray(kCullingNames, SIZE(kCullingNames))
      .WithDescription("Which side of a triangle the GPU hides. Try 1 and 2: "
                       "one of them shows the inside of a model.")
-     .Add("Alpha Test", material.has_alpha_test)
-     .WithDescription("On: the GPU drops the pixels that are almost "
-                      "transparent.");
+     .Add("Alpha Test", material.has_alpha_test);
 
   // The texture coordinates of each unit that has a texture: scale, turn and
   // move the texture on the surface (for example, to move the eyes).

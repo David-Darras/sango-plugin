@@ -567,6 +567,9 @@ private:
     kTouchHex, ///< The numpad: the hexadecimal keys.
     kTouchColorKeys, ///< The color picker: switch to the numpad.
     kTouchPageBack, ///< The small back button of a list or a circle.
+    kTouchNoteClose, ///< The cross that closes a note.
+    kTouchMinimize, ///< "-": the menu becomes a small icon.
+    kTouchCloseMenu, ///< "X": the menu closes.
     kTouchMax,
   };
 
@@ -858,6 +861,17 @@ private:
   void DrawPie(u32 selected) const;
   /// The small back button, on the pages that have a page before them.
   void DrawPageBack() const;
+  /// The note of the selected entry on the whole bottom screen (Y). A cross
+  /// closes it.
+  /// Closes the menu, or makes it a small icon that the player can move.
+  /// A touch on the icon (or the keys of the menu) opens the menu again.
+  void CloseMenu(bool is_minimizing);
+  /// Reads the stylus on the icon. Returns true after a tap.
+  bool UpdateIcon();
+  void DrawIcon() const;
+  void OpenNote();
+  void UpdateNote(sys::Controller& controller);
+  void DrawNote() const;
   /// The title in the middle of the top and the credit in the middle of the
   /// bottom, on a list or a circle.
   void DrawScreenFrame(const c16* title = nullptr) const;
@@ -1055,6 +1069,14 @@ private:
   u8 stick_hold_ = 0; ///< Frames that the Circle Pad has pointed the same way.
   s8 stick_direction_ = -1; ///< 0 up, 1 right, 2 down, 3 left, -1 none.
   u8 pie_page_ = 0; ///< The page of eight buttons that a circle shows.
+  bool is_minimized_ = false; ///< The menu is a small icon on the screen.
+  bool is_icon_touch_ = false; ///< The stylus holds the icon.
+  bool is_icon_moved_ = false; ///< The stylus dragged the icon.
+  s16 icon_x_ = 286; ///< The place of the icon on the bottom screen.
+  s16 icon_y_ = 206;
+  s16 icon_grab_x_ = 0;
+  s16 icon_grab_y_ = 0;
+  bool is_note_open_ = false; ///< The note of the entry fills the screen.
   bool is_picked_ = false; ///< A line or a button of the page is selected.
   s8 pie_candidate_ = -1; ///< The button that the arrows point at now.
   u8 pie_frames_ = 0; ///< How long the arrows pointed at it.

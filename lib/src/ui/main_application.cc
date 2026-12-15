@@ -253,6 +253,9 @@ void MainApplication::InitializeTouch() {
   touch_[kTouchPageNext].Initialize(270, kPickerBarY, 40, kPickerBarHeight);
   touch_[kTouchReset].Initialize(216, 3, 48, 17);
   touch_[kTouchPageBack].Initialize(4, 3, 34, 17);
+  touch_[kTouchNoteClose].Initialize(282, 3, 34, 17);
+  touch_[kTouchMinimize].Initialize(286, 3, 17, 17);
+  touch_[kTouchCloseMenu].Initialize(303, 3, 17, 17);
   // Min, Max and Hex: on the right of the bar of the numpad.
   const s32 tool_x = 10 + Numpad::kKeysWidth + 6;
   const s32 tool_width = (300 - Numpad::kKeysWidth - 6 - 4) / 3;
@@ -274,13 +277,8 @@ void MainApplication::PrepareEditor(const PageItem& entry) {
       // The hexadecimal mode stays for the next entries, but only for the
       // whole numbers. It shows the bytes of the value.
       if (!entry.IsInteger()) numpad_.SetHex(false);
-      c16 text[32];
-      if (numpad_.IsHex()) {
-        core::Utils::Format(text, u"0x%lX", (u32)entry.ReadValue());
-      } else {
-        entry.GetNumberText(text);
-      }
-      numpad_.SetInput(text, entry.IsSigned(), entry.IsDecimal());
+      // The field starts empty: the player types the new number.
+      numpad_.SetInput(u"", entry.IsSigned(), entry.IsDecimal());
       is_sliding_ = false;
       break;
     }
@@ -424,6 +422,7 @@ void MainApplication::DrawTouch(TouchId id, const c16* label, bool is_active,
 
 void MainApplication::DrawBottom(sys::Graphics& graphics) {
   DrawBottomPage(graphics);
+  if (!IsOpened() && is_minimized_ && sys::Graphics::CanDraw()) DrawIcon();
   // The message is over everything, even when the page has no entry.
   if (IsOpened() && !IsWalking() && painter_->ShowBottom() &&
       toast_frames_ != 0) {
@@ -476,6 +475,10 @@ void MainApplication::DrawBottomPage(sys::Graphics& graphics) {
     DrawFilterKeyboard(entry);
     return;
   }
+  if (is_note_open_) {
+    DrawNote();
+    return;
+  }
   if (is_help_open_) {
     DrawHelp(editor);
     return;
@@ -489,6 +492,8 @@ void MainApplication::DrawBottomPage(sys::Graphics& graphics) {
       DrawList(is_picked_ ? index : 0xFFFF);
     }
     DrawPageBack();
+    DrawTouch(kTouchMinimize, u"-", false);
+    DrawTouch(kTouchCloseMenu, u"X", false);
     DrawScreenFrame();
     return;
   }
@@ -762,7 +767,13 @@ void MainApplication::ReadTouch(const PageItem& entry, Input& input) {
     touch_[kTouchPageBack].Update();
     if (touch_[kTouchPageBack].IsReleased()) input.back = true;
   }
-  if (UsesList()) return;
+  if (UsesList()) {
+    touch_[kTouchMinimize].Update();
+    touch_[kTouchCloseMenu].Update();
+    if (touch_[kTouchMinimize].IsReleased()) CloseMenu(true);
+    if (touch_[kTouchCloseMenu].IsReleased()) CloseMenu(false);
+    return;
+  }
   if (undo_count_ != 0) {
     touch_[kTouchUndo].Update();
     if (touch_[kTouchUndo].IsReleased()) input.undo = true;
@@ -921,10 +932,14 @@ bool MainApplication::UpdateOpenState(sys::Controller& controller) {
     return true;
   }
 
-  if (AreKeysReleased(controller)) {
+  bool wants_toggle = AreKeysReleased(controller);
+  // A tap on the icon opens the menu again.
+  if (!IsOpened() && is_minimized_ && UpdateIcon()) wants_toggle = true;
+  if (wants_toggle) {
     theme_.Play(IsOpened() ? theme_.close_sound : theme_.open_sound);
     if (IsOpened()) SaveSettings();
     is_opened_ ^= 1;
+    is_minimized_ = false;
     is_walking_ = 0;
     is_radial_open_ = 0;
     // The map can change while the menu is closed: the entries of the page
@@ -964,6 +979,99 @@ bool MainApplication::UpdateOpenState(sys::Controller& controller) {
 }
 
 // The help of the controls: B, A or a touch closes it.
+void MainApplication::CloseMenu(bool is_minimizing) {
+  theme_.Play(theme_.close_sound);
+  SaveSettings();
+  is_opened_ = 0;
+  is_walking_ = 0;
+  is_radial_open_ = 0;
+  is_minimized_ = is_minimizing;
+  is_icon_touch_ = false;
+  core::DevicePatch::GetInstance().use_redirection = false;
+}
+
+bool MainApplication::UpdateIcon() {
+  constexpr s32 kIconSize = 28;
+  sys::TouchScreen& touch = sys::TouchScreen::GetInstance();
+  const bool is_down = touch.IsDown();
+  const s32 x = touch.GetX();
+  const s32 y = touch.GetY();
+  if (is_down && !is_icon_touch_) {
+    if (x >= icon_x_ && x < icon_x_ + kIconSize && y >= icon_y_ &&
+        y < icon_y_ + kIconSize) {
+      is_icon_touch_ = true;
+      is_icon_moved_ = false;
+      icon_grab_x_ = static_cast<s16>(x - icon_x_);
+      icon_grab_y_ = static_cast<s16>(y - icon_y_);
+    }
+    return false;
+  }
+  if (is_down && is_icon_touch_) {
+    s32 new_x = x - icon_grab_x_;
+    s32 new_y = y - icon_grab_y_;
+    if (new_x < 0) new_x = 0;
+    if (new_y < 0) new_y = 0;
+    if (new_x > 320 - kIconSize) new_x = 320 - kIconSize;
+    if (new_y > 240 - kIconSize) new_y = 240 - kIconSize;
+    const s32 dx = new_x - icon_x_;
+    const s32 dy = new_y - icon_y_;
+    if (dx > 3 || dx < -3 || dy > 3 || dy < -3) is_icon_moved_ = true;
+    if (is_icon_moved_) {
+      icon_x_ = static_cast<s16>(new_x);
+      icon_y_ = static_cast<s16>(new_y);
+    }
+    return false;
+  }
+  if (!is_down && is_icon_touch_) {
+    is_icon_touch_ = false;
+    return !is_icon_moved_;
+  }
+  return false;
+}
+
+void MainApplication::DrawIcon() const {
+  DrawLogo(icon_x_, icon_y_, 28, is_icon_touch_ ? 1.0f : 0.85f);
+}
+
+void MainApplication::OpenNote() {
+  const PageItem& entry = GetSelectedEntry();
+  if (!is_picked_ || entry.GetDescription() == nullptr) return;
+  theme_.Play(theme_.confirm_sound);
+  is_note_open_ = true;
+  for (u32 i = 0; i < kTouchMax; i++) touch_[i].Reset();
+}
+
+void MainApplication::UpdateNote(sys::Controller& controller) {
+  touch_[kTouchNoteClose].Update();
+  if (touch_[kTouchNoteClose].IsReleased() ||
+      controller.IsKeyReleased(Key::kB) || controller.IsKeyReleased(Key::kA) ||
+      controller.IsKeyReleased(Key::kY) || controller.IsKeyReleased(Key::kX)) {
+    theme_.Play(theme_.close_sound);
+    is_note_open_ = false;
+    for (u32 i = 0; i < kTouchMax; i++) touch_[i].Reset();
+  }
+}
+
+void MainApplication::DrawNote() const {
+  const MenuContext& ctx = contexts_[contexts_count_ - 1];
+  const PageItem& entry = entries_[ctx.cursor + ctx.offset];
+  const c8* text = entry.GetDescription();
+  Color ink = theme_.unselected_text_color;
+  s32 y = 50;
+  while (text != nullptr && *text != '\0' && y < 196) {
+    sys::Graphics::SetTextScale(0.55f, 0.55f);
+    const u32 length = DrawPart(14, y, text, 292, ink);
+    if (length == 0) break;
+    text += length;
+    while (*text == ' ') text++;
+    y += 16;
+  }
+  DrawTouch(kTouchNoteClose, u"X", false);
+  c16 title[96];
+  core::Utils::Format(title, u"%s", entry.GetName());
+  DrawScreenFrame(title);
+}
+
 void MainApplication::UpdateHelp(sys::Controller& controller) {
   sys::TouchScreen& touch_screen = sys::TouchScreen::GetInstance();
   static bool was_down = false;
@@ -1099,18 +1207,6 @@ bool MainApplication::ReadInput(sys::Controller& controller,
       (editor == Editor::kText && keyboard_.IsButtonOkReleased())) {
     input.apply = true;
   }
-  // X opens the radial menu of the pins, except in the numpad and the
-  // keyboard (X applies the value there). The radial menu needs the bottom
-  // screen of the painter.
-  if (!is_typing && painter_->ShowBottom() &&
-      controller.IsKeyPressed(Key::kX)) {
-    is_radial_open_ = 1;
-    is_radial_held_ = 1;
-    radial_direction_ = -1;
-    for (u32 i = 0; i < 8; i++) touch_[kTouchRadial0 + i].Reset();
-    theme_.Play(theme_.next_sound);
-    return true;
-  }
   ReadTouch(entry, input);
 
   return false;
@@ -1189,9 +1285,13 @@ bool MainApplication::RunAction(Input& input, PageItem& entry,
     return true;
   }
   if (input.filter) {
-    // Y: the filter of a grid of values. Nothing on another entry: the pin is
-    // a touch button (Pin).
-    if (editor == Editor::kPicker) OpenFilter(selected);
+    // Y: the note of the entry in a list or a circle, the filter in the
+    // editor of a grid of values.
+    if (UsesList()) {
+      OpenNote();
+    } else if (editor == Editor::kPicker) {
+      OpenFilter(selected);
+    }
     return true;
   }
   if (input.undo) {
@@ -1288,8 +1388,12 @@ bool MainApplication::ChangeEntry(const Input& input, PageItem& entry,
     theme_.Play(theme_.confirm_sound);
     if (type == kTypeUnicode) {
       entry.Edit(keyboard_.GetInput());
-    } else {
+    } else if (numpad_.GetInput()[0] != 0) {
       entry.EditNumber(numpad_.GetInput());
+    } else {
+      // Nothing typed: the value stays and the player is back in the list.
+      is_list_view_ = true;
+      return false;
     }
     is_changed = true;
   }
@@ -1622,7 +1726,7 @@ void MainApplication::DrawPie(u32 selected) const {
                         (total + 7) / 8);
     Color dim = theme_.unselected_text_color;
     dim.a *= 0.7f;
-    DrawLabel(240, 13, name, dim);
+    DrawLabel(206, 13, name, dim);
   }
 }
 
@@ -1721,6 +1825,10 @@ void MainApplication::Update(sys::Controller& controller) {
   }
   if (is_filtering_) {
     UpdateFilter(controller);
+    return;
+  }
+  if (is_note_open_) {
+    UpdateNote(controller);
     return;
   }
   if (is_help_open_) {
@@ -2032,6 +2140,7 @@ void MainApplication::Open(menu_callback_t load_menu, void* args,
   contexts_count_++;
   is_context_open_ = false;
   is_help_open_ = false;
+  is_note_open_ = false;
   is_list_view_ = true;
   list_offset_ = 0;
   list_scroll_ = 0;
@@ -2066,6 +2175,7 @@ void MainApplication::Close() {
   contexts_count_--;
   is_context_open_ = false;
   is_help_open_ = false;
+  is_note_open_ = false;
 
   MenuContext& ctx = GetContext();
   is_list_view_ = true;

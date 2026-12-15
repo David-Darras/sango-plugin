@@ -561,8 +561,6 @@ void LoadSaveDataBagItemsPage(MainApplication& app, void* args) {
      .Add("Slot", slot_idx)
      .WithBounds(0, max_slots - 1)
      .WithRefresh()
-     .WithDescription("The place of the item in the pocket. 0 is the first "
-                      "item.")
      .AddSection("Item")
      .AddItem("Item", target_pocket[slot_idx].id)
      .Add("Quantity", target_pocket[slot_idx].count)
@@ -929,8 +927,6 @@ void LoadSaveDataSettingsPage(MainApplication& app, void* args) {
      .WithArray(kLanguageNames, SIZE(kLanguageNames))
      .WithIcons(IconKind::kLanguage)
      .WithCallback(OnUpdateLanguage)
-     .WithDescription("Select the language, then press {A} to use it. The "
-                      "next texts use the new language.")
      .Add("Button Mode", &settings.core, 13, 2)
      .WithArray(BUTTON_MODE, SIZE(BUTTON_MODE))
      .AddSection("Battle")
@@ -1134,40 +1130,47 @@ void LoadSaveDataBerryTreePage(MainApplication& app, void* args) {
 }
 
 // The top page of the save data: all the parts, in four sections.
-void LoadSaveDataPage(MainApplication& app, void* args) {
-  auto& sv = savedata::SaveData::GetInstance();
+namespace {
+// The Pokemon of the save: the team, the PC and the other places.
+void LoadSavePokemonPage(MainApplication& app, void* args) {
   auto& fusion = savedata::Fusion::GetInstance();
-
-  app.AddSection("Trainer")
-     .Add("Trainer Card", LoadSaveDataTrainerPage)
-     .Add("Game Options", LoadSaveDataSettingsPage)
-     .Add("Overworld Menu", LoadSaveDataOverworldMenuPage)
-
-     .AddSection("Pokemon")
-     .Add("Team", LoadSaveDataTeamPage)
+  app.Add("Team", LoadSaveDataTeamPage)
      .Add("PC Boxes", LoadSaveDataPokemonBoxPage)
-     .Add("Pokedex", LoadSaveDataPokedexPage)
      .Add("Battle Box", LoadSaveDataBattleBoxPage)
      .Add("Day Care", LoadSaveDataDayCarePage)
      .Add("Box Names And Wallpapers", LoadSaveDataBoxesMetadataPage)
      .Add("Hall of Fame", LoadSaveDataHallOfFamePage)
      .Add("Fusion", LoadSaveDataPokemonPage, &fusion.pokemon)
      .WithDescription("The Pokemon inside a fused Kyurem (Reshiram or "
-                      "Zekrom).")
+                      "Zekrom).");
+}
 
-     .AddSection("Bag")
-     .Add("Bag Items", LoadSaveDataBagItemsPage)
+// The bag.
+void LoadSaveBagPage(MainApplication& app, void* args) {
+  app.Add("Bag Items", LoadSaveDataBagItemsPage)
      .Add("Bag Order And Shortcuts", LoadSaveDataBagMetadataPage)
      .Add("Repel", LoadSaveDataRepelPage)
-     .Add("Berry Trees", LoadSaveDataBerryTreePage)
+     .Add("Berry Trees", LoadSaveDataBerryTreePage);
+}
+} // namespace
 
-     .AddSection("Progress")
+void LoadSavePage(MainApplication& app, void* args) {
+  auto& sv = savedata::SaveData::GetInstance();
+
+  // The first circle follows the drawing of the screens: the top, then
+  // clockwise. The next circle (L / R) has the other pages.
+  app.AsPie()
+     .Add("Pokemon", LoadSavePokemonPage)
      .Add("Records", LoadSaveDataRecordsPage)
-     .Add("O-Power", LoadSaveDataOPowerPage)
+     .Add("Bag", LoadSaveBagPage)
+     .Add("Pokedex", LoadSaveDataPokedexPage)
+     .Add("Slots", LoadSaveSlotsPage)
      .Add("Pokemon-Amie", LoadSaveDataPokemonAmiePage)
-     .Add("Minigames", LoadSaveDataMinigamePage)
-
-     .AddSection("Online")
+     .Add("Trainer Card", LoadSaveDataTrainerPage)
+     .Add("Super Training", LoadSaveDataMinigamePage)
+     .Add("Game Options", LoadSaveDataSettingsPage)
+     .Add("Overworld Menu", LoadSaveDataOverworldMenuPage)
+     .Add("O-Power", LoadSaveDataOPowerPage)
      .Add("PSS Profile And Console", LoadSaveDataOnlinePage)
      .Add("PSS Favorites", LoadSaveDataPssGroupPage,
           &sv.GetPssFavouriteGroup())
