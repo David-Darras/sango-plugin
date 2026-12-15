@@ -247,6 +247,23 @@ static constexpr u32 kSuperMaisonSetToken = 0x34000000;
 static constexpr u32 kSuperMaisonTrainerToken = 0x35000000;
 static constexpr u32 kInverseSetToken = 0x36000000;
 static constexpr u32 kMaxMaisonFiles = 1024;
+// The Training Battles that Sango Studio changes: ten archives of records
+// (stages, bosses, minions, their moves and AI, missiles, fire patterns,
+// bullets and the prize tables). The files have the bytes of the files of the archives, not
+// compressed, and the same size.
+static constexpr u32 kTrainingBattleStageToken = 0x41000000;
+static constexpr u32 kTrainingBattleBossToken = 0x42000000;
+static constexpr u32 kTrainingBattleMinionToken = 0x43000000;
+static constexpr u32 kTrainingBattleBossMoveToken = 0x44000000;
+static constexpr u32 kTrainingBattleMinionMoveToken = 0x45000000;
+static constexpr u32 kTrainingBattleBossAiToken = 0x46000000;
+static constexpr u32 kTrainingBattleMinionAiToken = 0x47000000;
+static constexpr u32 kTrainingBattleMissileToken = 0x48000000;
+static constexpr u32 kTrainingBattleFireToken = 0x49000000;
+static constexpr u32 kTrainingBattleBulletToken = 0x4A000000;
+static constexpr u32 kTrainingBattleGoodsPrizeToken = 0x4B000000;
+static constexpr u32 kTrainingBattleItemPrizeToken = 0x4C000000;
+static constexpr u32 kMaxTrainingBattleFiles = 1024;
 // The fake offset of the mega evolution tables that Sango Studio writes
 // (the archive 193), not compressed.
 static constexpr u32 kMegaEvolutionToken = 0x21000000;
@@ -593,6 +610,43 @@ static OverrideSet override_sets[] = {
     {ArchiveId::kInverseBattleMovesets, u"sdmc:/sango-studio/maison/set_inverse/index.bin",
      u"sdmc:/sango-studio/maison/set_inverse/%d.bin", kInverseSetToken, true,
      nullptr, kMaxMaisonFiles, 0, false},
+    // The Training Battles: one set for each kind of record.
+    {ArchiveId::kSuperTrainingStageData, u"sdmc:/sango-studio/training_battle/stage/index.bin",
+     u"sdmc:/sango-studio/training_battle/stage/%d.bin", kTrainingBattleStageToken, true,
+     nullptr, kMaxTrainingBattleFiles, 0, false},
+    {ArchiveId::kSuperTrainingBossData, u"sdmc:/sango-studio/training_battle/boss/index.bin",
+     u"sdmc:/sango-studio/training_battle/boss/%d.bin", kTrainingBattleBossToken, true,
+     nullptr, kMaxTrainingBattleFiles, 0, false},
+    {ArchiveId::kSuperTrainingMookData, u"sdmc:/sango-studio/training_battle/minion/index.bin",
+     u"sdmc:/sango-studio/training_battle/minion/%d.bin", kTrainingBattleMinionToken, true,
+     nullptr, kMaxTrainingBattleFiles, 0, false},
+    {ArchiveId::kSuperTrainingBossAction, u"sdmc:/sango-studio/training_battle/boss_move/index.bin",
+     u"sdmc:/sango-studio/training_battle/boss_move/%d.bin", kTrainingBattleBossMoveToken, true,
+     nullptr, kMaxTrainingBattleFiles, 0, false},
+    {ArchiveId::kSuperTrainingMookAction, u"sdmc:/sango-studio/training_battle/minion_move/index.bin",
+     u"sdmc:/sango-studio/training_battle/minion_move/%d.bin", kTrainingBattleMinionMoveToken, true,
+     nullptr, kMaxTrainingBattleFiles, 0, false},
+    {ArchiveId::kSuperTrainingBossAi, u"sdmc:/sango-studio/training_battle/boss_ai/index.bin",
+     u"sdmc:/sango-studio/training_battle/boss_ai/%d.bin", kTrainingBattleBossAiToken, true,
+     nullptr, kMaxTrainingBattleFiles, 0, false},
+    {ArchiveId::kSuperTrainingMookAi, u"sdmc:/sango-studio/training_battle/minion_ai/index.bin",
+     u"sdmc:/sango-studio/training_battle/minion_ai/%d.bin", kTrainingBattleMinionAiToken, true,
+     nullptr, kMaxTrainingBattleFiles, 0, false},
+    {ArchiveId::kSuperTrainingMissileData, u"sdmc:/sango-studio/training_battle/missile/index.bin",
+     u"sdmc:/sango-studio/training_battle/missile/%d.bin", kTrainingBattleMissileToken, true,
+     nullptr, kMaxTrainingBattleFiles, 0, false},
+    {ArchiveId::kSuperTrainingFireData, u"sdmc:/sango-studio/training_battle/fire/index.bin",
+     u"sdmc:/sango-studio/training_battle/fire/%d.bin", kTrainingBattleFireToken, true,
+     nullptr, kMaxTrainingBattleFiles, 0, false},
+    {ArchiveId::kSuperTrainingBulletData, u"sdmc:/sango-studio/training_battle/bullet/index.bin",
+     u"sdmc:/sango-studio/training_battle/bullet/%d.bin", kTrainingBattleBulletToken, true,
+     nullptr, kMaxTrainingBattleFiles, 0, false},
+    {ArchiveId::kSuperTrainingGoodsData, u"sdmc:/sango-studio/training_battle/goods_prize/index.bin",
+     u"sdmc:/sango-studio/training_battle/goods_prize/%d.bin", kTrainingBattleGoodsPrizeToken, true,
+     nullptr, kMaxTrainingBattleFiles, 0, false},
+    {ArchiveId::kSuperTrainingItemData, u"sdmc:/sango-studio/training_battle/item_prize/index.bin",
+     u"sdmc:/sango-studio/training_battle/item_prize/%d.bin", kTrainingBattleItemPrizeToken, true,
+     nullptr, kMaxTrainingBattleFiles, 0, false},
     // The layouts of the menus: one set for each archive that has some.
 #include "core/data/layout_sets.inc"
 };
