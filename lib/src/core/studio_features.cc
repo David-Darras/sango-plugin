@@ -62,6 +62,7 @@
 #include "core/crash_report.h"
 #include "core/frame_trace.h"
 #include "system/native/file.h"
+#include <3ds.h>
 #include <cstdio>
 #include <cstring>
 #include <strings.h>
@@ -636,6 +637,66 @@ void StudioFeatures::Update() {
   }
   sys::File::CreateDirectory(u"sdmc:/sango-studio");
   output.Save(kPath);
+}
+
+s32 StudioFeatures::ResetAll() {
+  // The service of the file system, as libctru gives it.
+  srvInit();
+  if (R_FAILED(fsInit())) return -1;
+  FS_Archive card;
+  if (R_FAILED(FSUSER_OpenArchive(&card, ARCHIVE_SDMC,
+                                  fsMakePath(PATH_EMPTY, "")))) {
+    fsExit();
+    return -1;
+  }
+  static const char16_t kRoot[] = u"/sango-studio";
+  Handle folder;
+  s32 removed = 0;
+  if (R_SUCCEEDED(FSUSER_OpenDirectory(
+          &folder, card, fsMakePath(PATH_UTF16, kRoot)))) {
+    // The names first: a folder that changes while it is read can skip lines.
+    struct Item {
+      char16_t path[0x120];
+      bool is_directory;
+    };
+    static Item items[96];
+    u32 count = 0;
+    FS_DirectoryEntry entry;
+    u32 read = 0;
+    while (count < 96 && R_SUCCEEDED(FSDIR_Read(folder, &read, 1, &entry)) &&
+           read == 1) {
+      static const char16_t kPlugin[] = u"plugin";
+      u32 length = 0;
+      while (entry.name[length] != 0) length++;
+      bool is_plugin = length == 6;
+      for (u32 i = 0; is_plugin && i < 6; i++) {
+        is_plugin = entry.name[i] == kPlugin[i];
+      }
+      // The files of the plugin (settings, logs) stay.
+      if (is_plugin || length > 0x100) continue;
+      u32 at = 0;
+      for (const char16_t* c = kRoot; *c != 0; c++) items[count].path[at++] = *c;
+      items[count].path[at++] = u'/';
+      for (u32 i = 0; i < length; i++) items[count].path[at++] = entry.name[i];
+      items[count].path[at] = 0;
+      items[count].is_directory = (entry.attributes & FS_ATTRIBUTE_DIRECTORY) != 0;
+      count++;
+    }
+    FSDIR_Close(folder);
+    for (u32 i = 0; i < count; i++) {
+      const FS_Path path = fsMakePath(PATH_UTF16, items[i].path);
+      const Result result = items[i].is_directory
+                                ? FSUSER_DeleteDirectoryRecursively(card, path)
+                                : FSUSER_DeleteFile(card, path);
+      if (R_SUCCEEDED(result)) removed++;
+    }
+  }
+  FSUSER_CloseArchive(card);
+  fsExit();
+
+  // Without the file, every setting takes back the value of the game.
+  Apply();
+  return removed;
 }
 
 void StudioFeatures::Apply() {

@@ -23,6 +23,7 @@
 #include "battle/patch/game_extension.h"
 #include "core/native/event_manager.h"
 #include "core/patch/game_speed.h"
+#include "core/patch/studio_features.h"
 #include "core/problems.h"
 #include "savedata/native/pokemon_team.h"
 #include "savedata/native/savedata.h"
@@ -71,6 +72,15 @@ void LoadFpsPage(MainApplication& app, void* args) {
      .WithBounds(1, 6);
 }
 
+void ResetEverything(void*) {
+  const s32 removed = core::StudioFeatures::ResetAll();
+  if (removed < 0) {
+    MainApplication::GetInstance().ShowToast("The SD card does not answer.");
+  } else {
+    MainApplication::GetInstance().ShowToast("Reset done. Restart the game.");
+  }
+}
+
 void StartWalk(void*) { MainApplication::GetInstance().StartWalking(); }
 void OpenSearchPage(void*) { MainApplication::GetInstance().OpenSearch(); }
 
@@ -89,6 +99,11 @@ void LoadSettingsPage(MainApplication& app, void* args) {
   if (core::Problems::GetCount() != 0) {
     app.Add("Problems", LoadProblemsPage);
   }
-  app.Add("System", LoadSystemPage);
+  app.Add("System", LoadSystemPage)
+     .AddSection("Reset")
+     .Add("Reset Everything", ResetEverything)
+     .WithConfirm()
+     .WithDescription("Removes every file of Sango Studio on the SD card "
+         "and takes every feature back to the game. The folder plugin stays.");
 }
 } // namespace ui

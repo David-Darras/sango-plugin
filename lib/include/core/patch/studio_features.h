@@ -60,5 +60,12 @@ public:
   /// looks at the settings twice each second and writes at most every five
   /// seconds.
   static void Update();
+
+  /// Starts from zero, as the same button of Sango Studio: removes every file
+  /// and folder in `sdmc:/sango-studio` except the folder `plugin`, then takes
+  /// the settings back to the values of the game. The data that the game
+  /// already loaded stays until the next start. Returns how many files and
+  /// folders it removed, or -1 when the SD card does not answer.
+  static s32 ResetAll();
 };
 } // namespace core
