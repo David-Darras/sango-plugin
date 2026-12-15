@@ -237,6 +237,16 @@ static constexpr u32 kStudioAmiePuffToken = 0x16000000;
 // The pictures of the Pokémon-Amie backgrounds (the archive 145, 241 files),
 // compressed as in the archive.
 static constexpr u32 kStudioAmieBackgroundToken = 0x15000000;
+// The Battle Maison that Sango Studio changes: the Pokémon sets of the Normal
+// Maison (182), of the Super Maison (184) and of the Inverse Battles (186), and
+// the Trainers of the Normal Maison (183) and of the Super Maison (185). The
+// files have the bytes of the files of the archives, not compressed.
+static constexpr u32 kMaisonSetToken = 0x32000000;
+static constexpr u32 kMaisonTrainerToken = 0x33000000;
+static constexpr u32 kSuperMaisonSetToken = 0x34000000;
+static constexpr u32 kSuperMaisonTrainerToken = 0x35000000;
+static constexpr u32 kInverseSetToken = 0x36000000;
+static constexpr u32 kMaxMaisonFiles = 1024;
 // The fake offset of the mega evolution tables that Sango Studio writes
 // (the archive 193), not compressed.
 static constexpr u32 kMegaEvolutionToken = 0x21000000;
@@ -567,6 +577,22 @@ static OverrideSet override_sets[] = {
      u"sdmc:/sango-studio/amie/background/index.bin",
      u"sdmc:/sango-studio/amie/background/%d.bin", kStudioAmieBackgroundToken,
      true, studio_amie_background_entries, 256, 0, false},
+    // The Battle Maison: the sets and the Trainers of each rank.
+    {ArchiveId::kBattleMaisonMovesets, u"sdmc:/sango-studio/maison/set_normal/index.bin",
+     u"sdmc:/sango-studio/maison/set_normal/%d.bin", kMaisonSetToken, true,
+     nullptr, kMaxMaisonFiles, 0, false},
+    {ArchiveId::kBattleMaisonTrainerData, u"sdmc:/sango-studio/maison/trainer_normal/index.bin",
+     u"sdmc:/sango-studio/maison/trainer_normal/%d.bin", kMaisonTrainerToken, true,
+     nullptr, kMaxMaisonFiles, 0, false},
+    {ArchiveId::kSuperMaisonMovesets, u"sdmc:/sango-studio/maison/set_super/index.bin",
+     u"sdmc:/sango-studio/maison/set_super/%d.bin", kSuperMaisonSetToken, true,
+     nullptr, kMaxMaisonFiles, 0, false},
+    {ArchiveId::kSuperMaisonTrainerData, u"sdmc:/sango-studio/maison/trainer_super/index.bin",
+     u"sdmc:/sango-studio/maison/trainer_super/%d.bin", kSuperMaisonTrainerToken, true,
+     nullptr, kMaxMaisonFiles, 0, false},
+    {ArchiveId::kInverseBattleMovesets, u"sdmc:/sango-studio/maison/set_inverse/index.bin",
+     u"sdmc:/sango-studio/maison/set_inverse/%d.bin", kInverseSetToken, true,
+     nullptr, kMaxMaisonFiles, 0, false},
     // The layouts of the menus: one set for each archive that has some.
 #include "core/data/layout_sets.inc"
 };
