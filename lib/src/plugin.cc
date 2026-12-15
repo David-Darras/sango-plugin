@@ -58,6 +58,7 @@
 #include "overworld/patch/auto_surf.h"
 #include "overworld/patch/fishing_help.h"
 #include "overworld/patch/fixed_pokemon.h"
+#include "overworld/patch/berry_tree_files.h"
 #include "overworld/patch/hidden_item_files.h"
 #include "pokemon/patch/machine_moves.h"
 #include "overworld/patch/camera.h"
@@ -303,6 +304,7 @@ void DrawFrame() {
   overworld::WeatherStates::Update();
   pokemon::MachineMoves::Update();
   overworld::HiddenItemFiles::Update();
+  overworld::BerryTreeFiles::Update();
   overworld::FixedPokemon::Update();
   core::StudioFeatures::Update();
 }
