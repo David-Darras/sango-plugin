@@ -297,8 +297,6 @@ void LoadCharactersPage(MainApplication& app, void* args) {
                         "character. 3000 and more: a trainer.")
        .Add("Movement Code", placement->movement_id)
        .WithReadOnly()
-       .WithDescription("How the character moves: still, walks around, "
-                        "turns...")
        .Add("Move Parameter 1", placement->param0)
        .WithReadOnly()
        .Add("Move Parameter 2", placement->param1)
@@ -319,9 +317,7 @@ void LoadCharactersPage(MainApplication& app, void* args) {
        .Add("Sight Width", placement->trigger_width)
        .WithReadOnly()
        .Add("Sight Depth", placement->trigger_depth)
-       .WithReadOnly()
-       .WithDescription("The size of the area where a trainer sees the "
-                        "player.");
+       .WithReadOnly();
   } else if (model.id != overworld::ModelManager::kPlayerId) {
     app.Add("No Placement Found");
   }

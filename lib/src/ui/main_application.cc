@@ -1520,19 +1520,26 @@ void MainApplication::UpdatePie(sys::Controller& controller) {
     pie_frames_++;
   }
   if (direction >= 0) {
-    // A key pair needs a few frames to be complete: the button lights up
-    // only when the direction stays the same.
-    if (pie_frames_ >= kPieStableFrames && direction < (s32)count &&
-        pie_armed_ != direction) {
-      theme_.Play(theme_.next_sound);
-      pie_armed_ = static_cast<s8>(direction);
-      is_picked_ = true;
-      Select(PieEntry(first + direction));
+    // The button lights up at once. A diagonal is two keys that never go
+    // down (or up) on the same frame: the button that opens is the one that
+    // the arrows held for a few frames.
+    if (direction < (s32)count) {
+      if (pie_frames_ >= kPieStableFrames) {
+        pie_stable_ = static_cast<s8>(direction);
+      }
+      if (pie_armed_ != direction) {
+        theme_.Play(theme_.next_sound);
+        pie_armed_ = static_cast<s8>(direction);
+        is_picked_ = true;
+        Select(PieEntry(first + direction));
+      }
     }
   } else if (pie_armed_ >= 0) {
-    // Let go: the button that was lit opens.
-    Select(PieEntry(first + pie_armed_));
+    // Let go: the button that was held opens.
+    const s32 target = pie_stable_ >= 0 ? pie_stable_ : pie_armed_;
+    Select(PieEntry(first + target));
     pie_armed_ = -1;
+    pie_stable_ = -1;
     input.run = true;
   }
   if (input.section != 0) {
@@ -1542,6 +1549,7 @@ void MainApplication::UpdatePie(sys::Controller& controller) {
       pie_page_ = static_cast<u8>((pie_page_ + pages + input.section) % pages);
       is_picked_ = false;
       pie_armed_ = -1;
+      pie_stable_ = -1;
     } else {
       s32 slot = 0;
       for (u32 i = 0; i < count; i++) {

@@ -90,9 +90,7 @@ static void LoadPlayerPicturePage(MainApplication& app, void*) {
   if (!picture_classes.IsLoaded()) picture_classes.Load("trainerclass");
   if (picture_classes.IsLoaded()) {
     app.Add("Class", extension.player_picture_class)
-       .WithArray(picture_classes.GetNames(), picture_classes.GetCount())
-       .WithDescription("The class that gives the picture. The classes of "
-                        "Pokemon X and Y have their pictures too.");
+       .WithArray(picture_classes.GetNames(), picture_classes.GetCount());
   } else {
     app.Add("The names are missing: copy the folder sango-studio/plugin/names.");
   }
@@ -138,19 +136,11 @@ void LoadBattleSettingsPage(MainApplication& app, void* args) {
                       "applies at the next battle.")
      .AddSection("Challenge Rules")
      .Add("Same Catch Rate For Every Ball", ctx.same_ratio_for_all_pokeball)
-     .WithDescription("All the Poke Balls have the same catch rate, the "
-                      "Master Ball too.")
      .Add("Team Faints Together", ctx.sync_team_hp)
-     .WithDescription("A hard rule: when one Pokemon of your team faints in "
-                      "battle, your whole team faints.")
      .AddSection("Display")
      .Add("Type Helper", ctx.show_type_helper)
-     .WithDescription("Shows the effectiveness of each move against the "
-                      "opponent.")
      .Add("HP Bar Gradient", ctx.hp_gradient)
-     .WithDescription("Colors the HP bar with a gradient, from magenta when the HP is low to cyan when it is full.")
      .Add("No Shader", ctx.no_shader)
-     .WithDescription("Turns off the shaders of the battle.")
      .AddSection("Animations")
 #ifdef GAME_ORAS
      .Add("Short Trainer Intro", ctx.short_trainer_intro)
@@ -163,7 +153,6 @@ void LoadBattleSettingsPage(MainApplication& app, void* args) {
      .Add("Encounter Animation Length", ctx.encounter_animation)
      .WithArray(ANIMATION_LENGTHS, SIZE(ANIMATION_LENGTHS))
      .Add("Fixed Camera", ctx.fixed_camera)
-     .WithDescription("No split view and no camera animation in battle.")
      .Add("Show Enemy POV", ctx.show_enemy_pov)
      .Add("No Trainer Animation", ctx.no_trainer_animation)
      .Add("No Poke Ball Animation", ctx.no_pokeball_animation)
@@ -190,8 +179,6 @@ void LoadBattleSettingsPage(MainApplication& app, void* args) {
                       "sango-studio/trainer/xy_model. Applies at the next "
                       "battle.")
      .Add("Player Picture", LoadPlayerPicturePage)
-     .WithDescription("A 2D picture of a class in place of the 3D model of "
-                      "the player.")
 #endif
      // The options that are already on in the game: the player rarely
      // changes them, so they come last.
@@ -209,17 +196,8 @@ void LoadBattleSettingsPage(MainApplication& app, void* args) {
      .WithDescription("The player cannot use the items of the Bag in "
                       "battle.")
      .Add("No Mega Evolution Limit", ctx.no_mega_restriction)
-     .WithDescription("You and the trainers can Mega Evolve several "
-                      "Pokemon. The rule of the game is one for each side "
-                      "in a battle.")
      .Add("Several Megas In A Turn", ctx.several_megas_per_turn)
-     .WithDescription("With No Mega Evolution Limit: in a Double or a "
-                      "Triple Battle, the Pokemon of a side can all Mega "
-                      "Evolve in the same turn.")
-     .Add("Real Pokemon Sizes", ctx.fix_pokemon_size)
-     .WithDescription("Shows the Pokemon with their real sizes. A Pokemon "
-                      "that flies comes down to the ground. In the menus, a "
-                      "small Pokemon is smaller in its frame.");
+     .Add("Real Pokemon Sizes", ctx.fix_pokemon_size);
 }
 
 void LoadBattleSetupPage(MainApplication& app, void* args) {
@@ -259,13 +237,10 @@ void LoadBattleSetupPage(MainApplication& app, void* args) {
      .Add("Is Deoxys Event", &ctx.flags, 19, 1)
      .Add("Is Sky Battle", ctx.is_sky_battle)
      .Add("Is Inverse Battle", ctx.is_inverse_battle)
-     .WithDescription("The type chart is inverted: super effective moves "
-                      "become not very effective.")
      .Add("Is Capture Forced", ctx.is_capture_forced)
      .Add("No Money", ctx.no_money)
      .Add("Money Rate", ctx.money_rate)
-     .WithFactor(0.1f)
-     .WithDescription("Multiplies the money that the player wins.");
+     .WithFactor(0.1f);
 }
 
 namespace {
@@ -608,8 +583,7 @@ void LoadBattleLivePage(MainApplication& app, void* args) {
   // The id of the Pokemon in the battle comes first.
   if (pkm_server != nullptr) {
     app.Add("Battle ID", pkm_server->uid)
-       .WithReadOnly()
-       .WithDescription("The id of this Pokemon in the battle.");
+       .WithReadOnly();
   }
   app.Add("Team", team_idx)
      .WithArray(SIDES, SIZE(SIDES))
@@ -622,11 +596,7 @@ void LoadBattleLivePage(MainApplication& app, void* args) {
     app.AddSpecies("Selected", pkm_server->species)
        .WithReadOnly()
        .Add("Pokemon Data", LoadBattlePokemonDataPage)
-       .WithDescription("Species, stats, stat stages and moves. The changes "
-                        "apply at once.")
-       .Add("Pokemon Model", LoadBattlePokemonModelPage)
-       .WithDescription("The position, the rotation and the size of the "
-                        "model.");
+       .Add("Pokemon Model", LoadBattlePokemonModelPage);
   } else {
     app.Add("There is no Pokemon in this slot.");
   }
@@ -663,8 +633,6 @@ void LoadTrainerBattlePage(MainApplication& app, void* args) {
   app.AddSection("Trainer")
      .Add("Trainer", trainer_battle_id)
      .WithArray(TRAINER_NAMES, SIZE(TRAINER_NAMES))
-     .WithDescription("The trainer to battle, with its team in the data of "
-                      "the game.")
      .Add("Format", trainer_battle_rule)
      .WithArray(kTrainerBattleRules, SIZE(kTrainerBattleRules))
      .AddSection("Start")
@@ -678,23 +646,14 @@ void LoadBattlePage(MainApplication& app, void* args) {
   app.AsPie()
      .AddSection("Options")
      .Add("Settings", LoadBattleSettingsPage)
-     .WithDescription("The multipliers, the rules, the display and the "
-                      "animations of all the battles.")
 
      .AddSection("Start a Battle")
      .Add("Wild Battle Setup", LoadBattleSetupPage)
-     .WithDescription("The Pokemon, the battlefield and the rules of the "
-                      "next wild battles.")
 #ifdef GAME_ORAS
      .Add("Trainer Battle", LoadTrainerBattlePage)
-     .WithDescription("Starts a battle against any trainer of the game.")
      .Add("Static Encounters", LoadStaticEncounterPage)
-     .WithDescription("The legendary Pokemon and the other fixed "
-                      "encounters. You can start their battles.")
 #endif
      .AddSection("Current Battle")
-     .Add("Live Battle", LoadBattleLivePage)
-     .WithDescription("The Pokemon, the models and the camera of the "
-                      "current battle.");
+     .Add("Live Battle", LoadBattleLivePage);
 }
 } // namespace ui

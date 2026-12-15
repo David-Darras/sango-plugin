@@ -68,13 +68,10 @@ void LoadThemePage(MainApplication& app, void* args) {
       .WithBounds(0, 1)
       .WithDescription("0: no image. 1: the full image. The background color "
                        "covers the image too: lower its alpha.")
-      .Add("Animations", theme.animations)
-      .WithDescription("The selection bar and the pages move smoothly. Off: "
-                       "they move at once.");
+      .Add("Animations", theme.animations);
 
   app.AddSection("Controls")
       .Add("Menu Sounds", theme.sounds)
-      .WithDescription("Off: the menu plays no sound.")
       .Add("Walk Mode Opacity", theme.walk_opacity)
       .WithFactor(0.1f)
       .WithBounds(0, 1)

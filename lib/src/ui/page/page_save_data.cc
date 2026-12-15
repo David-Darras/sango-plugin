@@ -220,8 +220,6 @@ static void HealTeam(void*) {
 static void AddWholeTeam(MainApplication& app) {
   app.AddSection("Whole Team")
      .Add("Heal The Team", HealTeam)
-     .WithDescription("Restores the HP and the PP, and removes the status "
-                      "conditions of all the team.")
      .Add("All To Level 100",
           [](void*) { ChangeTeam(BatchChange::kLevel100); })
      .WithConfirm()
@@ -356,8 +354,7 @@ void LoadSaveDataPokemonPage(MainApplication& app, void* args) {
      .WithRefresh();
 
   if ((pkm->iv_flags >> 30) & 1) {
-    app.Add("Egg Steps", pkm->remaining_steps_before_hatch)
-       .WithDescription("The number of step cycles before the Egg hatches.");
+    app.Add("Egg Steps", pkm->remaining_steps_before_hatch);
   }
 
   app.AddSection("Moves")
@@ -657,7 +654,6 @@ void LoadSaveDataTrainerPage(MainApplication& app, void* args) {
      .Add("Gender", status.gender)
      .WithArray(GENDERS, SIZE(GENDERS))
      .Add("Trainer ID (TID)", status.trainer_id)
-     .WithDescription("The Trainer ID that the Trainer Card shows.")
      .Add("Secret ID (SID)", status.secret_id)
      .WithDescription("The hidden part of the Trainer ID. It changes the "
                       "shiny Pokemon.")
@@ -869,8 +865,7 @@ void LoadSaveDataPokedexPage(MainApplication& app, void* args) {
   }
 
   app.AddSection("All The Pokedex")
-     .Add("Spinda Pattern", data.spinda_pattern)
-     .WithDescription("The spots of the Spinda that the Pokedex shows.");
+     .Add("Spinda Pattern", data.spinda_pattern);
 }
 
 #include "savedata/data/opower.inc"
@@ -1145,19 +1140,12 @@ void LoadSaveDataPage(MainApplication& app, void* args) {
 
   app.AddSection("Trainer")
      .Add("Trainer Card", LoadSaveDataTrainerPage)
-     .WithDescription("Name, IDs, money, badges, play time and Mega Ring.")
      .Add("Game Options", LoadSaveDataSettingsPage)
-     .WithDescription("Text speed, language, battle style, Exp. Share and "
-                      "the tutorials that the player saw.")
      .Add("Overworld Menu", LoadSaveDataOverworldMenuPage)
-     .WithDescription("The icons of the X menu: visible or not, and their "
-                      "positions.")
 
      .AddSection("Pokemon")
      .Add("Team", LoadSaveDataTeamPage)
-     .WithDescription("The Pokemon of the team. The changes apply at once.")
      .Add("PC Boxes", LoadSaveDataPokemonBoxPage)
-     .WithDescription("The Pokemon of the PC. The changes apply at once.")
      .Add("Pokedex", LoadSaveDataPokedexPage)
      .Add("Battle Box", LoadSaveDataBattleBoxPage)
      .Add("Day Care", LoadSaveDataDayCarePage)
@@ -1181,8 +1169,6 @@ void LoadSaveDataPage(MainApplication& app, void* args) {
 
      .AddSection("Online")
      .Add("PSS Profile And Console", LoadSaveDataOnlinePage)
-     .WithDescription("The messages and the requests of the PSS, and the "
-                      "IDs of the console.")
      .Add("PSS Favorites", LoadSaveDataPssGroupPage,
           &sv.GetPssFavouriteGroup())
      .Add("PSS Friends", LoadSaveDataPssGroupPage, &sv.GetPssFriendGroup())

@@ -126,10 +126,7 @@ void LoadModelViewerPage(MainApplication& app, void* args) {
              ModelViewer::GetKindName(models[i]), (unsigned long)(i + 1),
              (unsigned long)ModelViewer::GetPartCount(models[i]),
              (double)position[0], (double)position[1], (double)position[2]);
-    app.Add(model_labels[i], LoadModelPage, models[i])
-       .WithDescription("The parts and the materials of this model. The "
-                        "numbers are its position. Turn Visible off on its "
-                        "page to see which model it is.");
+    app.Add(model_labels[i], LoadModelPage, models[i]);
   }
   opened_material = nullptr;
 #else
@@ -160,7 +157,6 @@ void LoadModelPage(MainApplication& app, void* args) {
   app.OnChange(ApplyModel);
   app.AddSection(ModelViewer::GetKindName(model))
      .Add("Visible", is_model_visible)
-     .WithDescription("Off: the game does not draw this model.")
      .Add("Position X", model_position[0])
      .WithReadOnly()
      .Add("Position Y", model_position[1])
@@ -200,9 +196,7 @@ void LoadModelPage(MainApplication& app, void* args) {
                (unsigned long)i);
     }
     app.Add(material_labels[i], LoadMaterialPage,
-            reinterpret_cast<void*>(i + 1))
-       .WithDescription("The colors, the culling and the alpha test of this "
-                        "material.");
+            reinterpret_cast<void*>(i + 1));
   }
 }
 
@@ -266,7 +260,6 @@ void LoadMaterialPage(MainApplication& app, void* args) {
                         "the texture repeat and smaller.")
        .Add("Rotate", uv[unit].rotate)
        .WithFactor(5.0f)
-       .WithDescription("In degrees.")
        .Add("Move U", uv[unit].translate[0])
        .WithFactor(0.01f)
        .Add("Move V", uv[unit].translate[1])

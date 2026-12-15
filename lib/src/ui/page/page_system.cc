@@ -73,7 +73,6 @@ void LoadLogPage(MainApplication& app, void* args) {
        MainApplication::GetInstance().Refresh();
      })
      .Add("Read Again", [](void*) { MainApplication::GetInstance().Refresh(); })
-     .WithDescription("Shows the new messages of the log.")
      .AddSection("Messages (the newest last)");
   u32 count = 0;
   for (u32 i = 0; i < Log::GetLineCount(); i++) {
@@ -98,9 +97,7 @@ void LoadProblemsPage(MainApplication& app, void* args) {
     app.Add(problem_lines[i]).WithDescription(problem_lines[i]);
   }
   if (count > shown) {
-    app.Add("More problems: see the log.")
-       .WithDescription("The list keeps the first problems. The log of the "
-                        "plugin has all of them.");
+    app.Add("More problems: see the log.");
   }
   if (count == 0) app.Add("No problem.");
 }
@@ -109,8 +106,6 @@ void LoadSystemPage(MainApplication& app, void* args) {
   app.AddSection("Developer")
      .Add("Performance Overlay",
           PerformanceOverlay::GetInstance().is_enabled)
-     .WithDescription("Shows the frames per second and the free memory at "
-                      "the bottom of the top screen, when the menu is closed.")
      .Add("Flag Watcher", FlagWatcher::GetInstance().is_enabled)
      .WithDescription("Shows at the top-left of the top screen the event "
                       "flags and the script variables that change, for "
@@ -127,8 +122,6 @@ void LoadSystemPage(MainApplication& app, void* args) {
                       "player. Use it to work on the maps.")
      .Add("Studio Change Message",
           core::StudioFiles::GetInstance().show_change_message)
-     .WithDescription("After a change in Sango Studio, the top screen shows "
-                      "what the plugin read again.")
      .Add("Freeze The Game In The Menu",
           core::GameSpeed::GetInstance().freeze_in_menu)
      .WithDescription("The game stops while the menu is open (not in walk "

@@ -128,7 +128,6 @@ void LoadNewGamePage(MainApplication& app, void* args) {
 
   app.AddSection("Introduction")
      .Add("Skip Intro", new_game.skip_intro)
-     .WithDescription("The new game starts without the introduction.")
      .Add("Player Gender", new_game.player_gender)
      .WithArray(GENDERS, SIZE(GENDERS))
      .AddSection("Start Place")
@@ -153,8 +152,6 @@ void LoadTitleScreenPage(MainApplication& app, void* args) {
      .WithDescription("The game loads the save without the title screen. "
                       "Restart the game to apply it.")
      .Add("Skip Title Menu", title_screen.skip_menu)
-     .WithDescription("With a save, the game goes to the map at once, as "
-                      "if you chose Continue.")
      .AddSection("Title Screen")
      .Add("No Delay", title_screen.no_delay)
      .WithDescription("The title screen of the game is the one with the "
@@ -173,8 +170,6 @@ void LoadTitleScreenPage(MainApplication& app, void* args) {
      .WithFactor(0.1f)
      .WithBounds(0, 1)
      .AddSection("New Game")
-     .Add("New Game", LoadNewGamePage)
-     .WithDescription("Skips the introduction and changes the start place "
-                      "of a new game.");
+     .Add("New Game", LoadNewGamePage);
 }
 } // namespace ui

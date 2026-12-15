@@ -1058,6 +1058,7 @@ private:
   bool is_picked_ = false; ///< A line or a button of the page is selected.
   s8 pie_candidate_ = -1; ///< The button that the arrows point at now.
   u8 pie_frames_ = 0; ///< How long the arrows pointed at it.
+  s8 pie_stable_ = -1; ///< The button that the arrows held for a few frames.
   s8 pie_armed_ = -1; ///< The button that opens when the arrows are released.
   u16 list_seen_ = 0xFFFF; ///< The selected entry the last time.
   u16 suggestions_[kMaxSuggestions];

@@ -112,9 +112,7 @@ MainApplication& MainApplication::AddQuickAccess() {
 
   AddSection("Pinned");
   if (pin_count_ == 0) {
-    Add("Touch Pin on an entry to pin it here")
-        .WithDescription("The pinned entries stay here. X shows them in a "
-                         "circle from any page. Pin on a pin removes it.");
+    Add("Touch Pin on an entry to pin it here");
   } else {
     first_pin_ = entries_count_;
     AddShortcuts(pins_, pin_count_);
@@ -135,8 +133,7 @@ void MainApplication::AddShortcuts(Shortcut* list, u32 count) {
     PageItem& entry = entries_[entries_count_++];
     if (!shortcut.is_available) {
       entry.Initialize(shortcut.name, nullptr, kTypeIdle);
-      entry.WithDescription("Not available here. Go to the part of the game "
-                            "that this entry needs (for example a battle).");
+      entry;
       continue;
     }
     entry = shortcut.item;

@@ -180,11 +180,7 @@ void LoadMoveDataPage(MainApplication& app, void* args) {
      .Add("Flinch Chance (%)", data.flinch_rate)
      .WithBounds(0, 100)
      .Add("Recoil (%)", data.recoil)
-     .WithDescription("The damage to the user, in percent of the damage. "
-                      "The value is negative.")
-     .Add("Drain (%)", data.drain)
-     .WithDescription("The HP that the user gets back, in percent of the "
-                      "damage.");
+     .Add("Drain (%)", data.drain);
 
   app.AddSection("Stat Changes")
      .Add("Stat 1", data.stat_id[0])
@@ -210,8 +206,7 @@ void LoadMoveDataPage(MainApplication& app, void* args) {
      .WithBounds(0, 100);
 
   app.AddSection("Other")
-     .Add("Flags", data.flags)
-     .WithDescription("One bit for each flag: contact, sound, punch...");
+     .Add("Flags", data.flags);
 }
 
 void LoadSpeciesDataPage(MainApplication& app, void* args) {
@@ -372,19 +367,15 @@ void LoadItemDataPage(MainApplication& app, void* args) {
                       "price; the player sells it for half.")
      .Add("Sort Number", data.sort_number)
      .ITEM_BITS("Overworld Pocket", 8, 7, 4)
-     .WithDescription("The pocket of the Bag outside of a battle.")
      .ITEM_BITS("Battle Pocket", 8, 11, 5)
      .ITEM_BITS("Key Item", 8, 5, 1)
      .ITEM_BITS("Can Be Registered", 8, 6, 1)
      .Add("Reset This Item", ResetItem)
-     .WithDescription("Gives the original data of the item back.")
 
      .AddSection("Use")
      .Add("Use On A Pokemon", data.use_on_pokemon)
      .Add("Overworld Function", data.overworld_function)
-     .WithDescription("The effect outside of a battle.")
      .Add("Battle Function", data.battle_function)
-     .WithDescription("The effect in a battle.")
      .Add("Item Type", data.item_type)
      .ITEM_BITS("Consumed On Use", 14, 4, 4)
      .WithDescription("0: the item is consumed. Another value: it stays.")
@@ -458,17 +449,11 @@ void LoadItemDataPage(MainApplication& app, void* args) {
 void LoadGameDataPage(MainApplication& app, void* args) {
   app.AddSection("Pokemon")
      .Add("Species Data", LoadSpeciesDataPage)
-     .WithDescription("Base stats, types, abilities and TMs of each species.")
      .Add("Move Data", LoadMoveDataPage)
-     .WithDescription("Type, power, accuracy and effects of each move.")
      .Add("TMs and HMs", LoadTechnicalMachinePage)
-     .WithDescription("The move of each TM and HM.")
      .AddSection("Items")
      .Add("Item Data", LoadItemDataPage)
-     .WithDescription("Price, pocket, effects and boosts of each item.")
      .AddSection("Battle")
-     .Add("Type Chart", LoadTypeChartPage)
-     .WithDescription("Changes the effectiveness of one type against "
-                      "another type.");
+     .Add("Type Chart", LoadTypeChartPage);
 }
 } // namespace ui

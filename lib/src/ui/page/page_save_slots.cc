@@ -68,10 +68,7 @@ void LoadSlotPage(MainApplication& app, void* args) {
   app.Add("Save", SaveInSlot)
       .WithDescription("Writes the game that you play now in this slot. "
                        "It replaces what the slot holds.")
-      .Add("Load", LoadFromSlot)
-      .WithDescription("Loads this slot in the game that you play now. The "
-                       "progress that you did not save is lost. Close the "
-                       "menu and walk in the world.");
+      .Add("Load", LoadFromSlot);
 }
 } // namespace
 

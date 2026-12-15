@@ -63,7 +63,6 @@ void LoadLightPage(MainApplication& app, void* args) {
 
   app.AddSection("Outlines")
      .Add("No Outlines", ctx.no_outline)
-     .WithDescription("The 3D models have no outlines.")
      .Add("Outline Scale", ctx.outline_scale)
      .WithFactor(0.1f)
      .WithDescription("The width of the outlines in battle. 0: the width "
@@ -83,11 +82,7 @@ void LoadScreenshotPage(MainApplication& app, void* args) {
 
   app.AddSection("Options")
      .Add("Hide The Game Menus", mode.hide_game_ui)
-     .WithDescription("Hides the 2D menus of the game: the HUD, the text "
-                      "boxes and the buttons.")
      .Add("Hide The Overlays", mode.hide_overlays)
-     .WithDescription("Hides the overlays of the plugin: performance, "
-                      "world, type helper.")
      .Add("Freeze The Game", mode.freeze_game)
      .WithDescription("Stops the game. Some effects of the free camera "
                       "need the game to run: turn it off then.")
@@ -109,25 +104,12 @@ void LoadGraphicsPage(MainApplication& app, void* args) {
   app.AsPie()
      .AddSection("3D Models")
      .Add("Lighting", LoadLightPage)
-     .WithDescription("The outlines, the ambient light and the diffuse "
-                      "light of the 3D models.")
      .Add("Pokemon Filter", renderer::ModelFilter::GetInstance().filter)
      .WithArray(FILTERS, SIZE(FILTERS))
-     .WithDescription("A color filter on all the 3D Pokemon: in battle, and in "
-                      "the party, the PC, the Pokedex and the other menus.")
      .Add("Model Viewer", LoadModelViewerPage)
-     .WithDescription("Lists the 3D models of the screen. Hide their parts "
-                      "and change the colors of their materials.")
      .Add("Model Loader", LoadModelLoaderPage)
-     .WithDescription("Shows a Pokemon, a character or the first Pokemon of "
-                      "the team as a 3D model in the overworld.")
      .Add("Screenshot Mode", LoadScreenshotPage)
-     .WithDescription("Hides the menu, the overlays and the menus of the "
-                      "game, to take a clean screenshot.")
      .AddSection("2D Layouts")
-     .Add("Layouts", LoadLayoutsPage)
-     .WithDescription("The panes of the menus of the game, as a tree: move, "
-                      "hide, resize and color them. The changes can be "
-                      "saved.");
+     .Add("Layouts", LoadLayoutsPage);
 }
 } // namespace ui

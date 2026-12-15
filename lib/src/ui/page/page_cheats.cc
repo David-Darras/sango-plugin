@@ -59,9 +59,6 @@ void LoadCheatsPage(MainApplication& app, void* args) {
                       "up.")
 #ifdef GAME_ORAS
      .Add("No Collision", swarm.no_collision)
-     .WithDescription("The player walks through the walls, the objects and "
-                      "the steps of the ground, with the normal walk. The "
-                      "map is not changed.")
 #endif
 #ifdef GAME_ORAS
      .Add("Walk Frames Per Tile", swarm.walk_frames)
@@ -78,14 +75,11 @@ void LoadCheatsPage(MainApplication& app, void* args) {
                       "the next map.")
 #endif
      .Add("Auto Surf", overworld::AutoSurf::GetInstance().is_enabled)
-     .WithDescription("The player surfs at once when walking into water.")
 #ifdef GAME_ORAS
      .Add("Fishing: Instant Bite", overworld::FishingHelp::GetInstance().instant_bite)
      .WithDescription("The fish bites at once after the cast. The game still "
                       "decides if a Pokémon comes.")
      .Add("Fishing: Fish Never Escapes", overworld::FishingHelp::GetInstance().never_escapes)
-     .WithDescription("The player has all the time to pull the rod when the "
-                      "fish bites.")
 #endif
      .Add("Run Animation", overworld::RunAnimation::GetInstance().enabled)
      .WithDescription("The characters that have no run animation of their "
@@ -100,7 +94,6 @@ void LoadCheatsPage(MainApplication& app, void* args) {
 #endif
      .AddSection("Followers")
      .Add("Swarm Mod", CheatCodeId::kSwarmMod)
-     .WithDescription("The people of the map follow the player in a circle.")
      .Add("Swarm Radius", swarm.radius)
      .Add("Swarm Rotation Speed", swarm.theta_speed)
 #ifdef GAME_ORAS
@@ -113,10 +106,6 @@ void LoadCheatsPage(MainApplication& app, void* args) {
                       "next map.")
      .Add("Following Pokemon", FollowingPokemonSwitch())
      .WithCallback(ApplyFollowingPokemon)
-     .WithDescription("The first Pokemon of the team walks near the player. "
-                      "L plays a battle animation and R a Pokemon-Amie "
-                      "animation, with its cry. It leaves during the "
-                      "menus, the scripts and the battles.")
 #endif
 #ifdef GAME_ORAS
      .AddSection("Flight")
@@ -151,10 +140,8 @@ void LoadCheatsPage(MainApplication& app, void* args) {
                       "of the game, 2 is two times faster.")
      .Add("Ride Height", overworld::PokemonFlight::GetInstance().ride_height)
      .WithFactor(2.0f)
-     .WithDescription("The height of the seat on the back of the Pokemon.")
      .Add("Ride Leg Spread", overworld::PokemonFlight::GetInstance().ride_spread)
      .WithFactor(0.1f)
-     .WithDescription("How far the legs of the player go to the sides.")
      .Add("Ride Back", overworld::PokemonFlight::GetInstance().ride_back)
      .WithFactor(2.0f)
      .WithDescription("The seat goes back along the Pokemon: more is closer "
@@ -162,16 +149,12 @@ void LoadCheatsPage(MainApplication& app, void* args) {
 #endif
      .AddSection("Scripts")
      .Add("Skip Key Presses", core::ScriptSkips::GetInstance().no_key_press)
-     .WithDescription("The messages continue without a key press.")
      .Add("Skip Cutscenes", core::ScriptSkips::GetInstance().no_cutscene)
      .AddSection("Day Care")
      .Add("Instant Egg Hatch", day_care.instant_egg_hatch)
      .WithCallback(overworld::DayCare::ApplyEggHatch)
-     .WithDescription("Press {A} to switch it. The Eggs hatch at once.")
      .Add("Instant Max Exp", day_care.instant_max_exp)
      .WithCallback(overworld::DayCare::ApplyMaxExp)
-     .WithDescription("Press {A} to switch it. The Pokemon of the Day Care get "
-                      "the maximum experience.")
      ;
 }
 } // namespace ui

@@ -208,8 +208,7 @@ void LoadLayoutsPage(MainApplication& app, void* args) {
   for (u32 i = 0; i < count; i++) {
     snprintf(root_labels[i], kLabelLength, "%s  (%lu panes)", roots[i]->id,
              (unsigned long)LayoutEditor::CountPanes(roots[i]));
-    app.Add(root_labels[i], LoadPanePage, roots[i])
-       .WithDescription("The panes of this layout, as a tree.");
+    app.Add(root_labels[i], LoadPanePage, roots[i]);
   }
 
   app.AddSection("Changes")
@@ -309,7 +308,6 @@ void LoadPanePage(MainApplication& app, void* args) {
      .Add("Rotate X", edit.rotate[0])
      .Add("Rotate Y", edit.rotate[1])
      .Add("Rotate Z", edit.rotate[2])
-     .WithDescription("In degrees. Z turns the pane on the screen.")
      .Add("Scale X", edit.scale[0])
      .WithFactor(0.05f)
      .Add("Scale Y", edit.scale[1])
@@ -348,7 +346,6 @@ void LoadPanePage(MainApplication& app, void* args) {
 
   app.AddSection("This Pane")
      .Add("Reset This Pane", ResetPane)
-     .WithDescription("Removes the change of this pane.")
      .Add("Save All The Changes", SaveChanges)
      .WithDescription("Writes the changes to " SANGO_DATA_TEXT("layouts.ini") ".");
 

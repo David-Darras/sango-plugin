@@ -205,7 +205,6 @@ void LoadTeamRuntimePage(MainApplication& app, void* args) {
      .WithDescription("The Pokemon of the team that the entries below "
                       "change. The values update when you change the slot.")
      .Add("Read Slot", ReadSlot)
-     .WithDescription("Reads the values of the slot again.")
      .Add("Apply To Slot", ApplyToSlot)
      .WithDescription("Writes the values below in the slot. A refresh "
                       "calculates the stats again and replaces them.")
@@ -231,7 +230,6 @@ void LoadTeamRuntimePage(MainApplication& app, void* args) {
      .WithDescription("Calculates the level, the stats and the maximum HP "
                       "again from the saved data. The HP stay the same.")
      .Add("Heal Slot", HealSlot)
-     .WithDescription("Full HP and no status condition (not the PP).")
      .Add("Set 1 HP", [](void*) { SetSlotHp(1); })
      .WithDescription("The slot has 1 HP: to test a move that knocks out.")
      .Add("Faint Slot", [](void*) { SetSlotHp(0); })
@@ -239,10 +237,7 @@ void LoadTeamRuntimePage(MainApplication& app, void* args) {
      .WithDescription("The slot has 0 HP. Hold {A}.")
      .AddSection("Whole Team")
      .Add("Refresh Team", RefreshTeam)
-     .WithDescription("Calculates the stats of all the team again.")
      .Add("Heal Team", HealTeam)
-     .WithDescription("Restores the HP and the PP, and removes the status "
-                      "conditions of all the team.")
      .Add("Cure All Status Conditions", CureStatusOfTeam)
      .Add("Set All To 1 HP", SetAllToOneHp)
      .WithConfirm()

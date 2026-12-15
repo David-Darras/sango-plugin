@@ -147,7 +147,6 @@ void LoadModelLoaderPage(MainApplication& app, void* args) {
 
   app.AddSection("Following Pokemon")
      .Add("Spawn 1st Pokemon", Spawn1stPokemon)
-     .WithDescription("The first Pokemon of the team follows the player.")
      .AddSection("Character")
      .Add("Spawn Model", SpawnOverworldModel)
      .Add("Model", settings.model_id)

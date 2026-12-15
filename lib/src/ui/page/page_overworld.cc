@@ -99,8 +99,7 @@ void LoadWeatherPage(MainApplication& app, void* args) {
     app.Add("Weather", forced_weather)
        .WithArray(WEATHERS, SIZE(WEATHERS))
        .WithBounds(0, SIZE(WEATHERS) - 1)
-       .WithCallback(ApplyForcedWeather)
-       .WithDescription("Select a weather, then press {A} to show it.");
+       .WithCallback(ApplyForcedWeather);
 #else
     app.Add("Current Weather", manager.GetRequestedWeather())
        .WithArray(WEATHERS, SIZE(WEATHERS))
@@ -110,9 +109,7 @@ void LoadWeatherPage(MainApplication& app, void* args) {
 
   app.AddSection("Options")
      .Add("Keep Weather Indoors", ctx.keep_weather_indoors)
-     .WithDescription("The weather continues in the buildings.")
      .Add("Ignore Zone Weather", ctx.ignore_zone_weather)
-     .WithDescription("The maps do not change the weather.")
      .Add("Changing Weather", overworld::WeatherStates::GetInstance().is_enabled)
      .WithDescription("The weather changes by itself: after some time, it goes "
                       "to a next weather (sun, clouds, rain, storm...). The "
@@ -414,7 +411,6 @@ static void LoadWorldOverlayPage(MainApplication& app, void* args) {
      .WithDescription("A white mark on the player. If it is not on the "
          "player, change Screen Pivot.")
      .Add("Legend", overlay.show_legend)
-     .WithDescription("The list of the colors, at the bottom left.")
      .AddSection("State")
      .Add("Frames With A Camera", overlay.camera_frames)
      .WithReadOnly()
@@ -438,8 +434,6 @@ static void LoadWorldOverlayPage(MainApplication& app, void* args) {
          "draws: the overlay refuses all the cameras.")
      .Add("Cameras Refused", overlay.cameras_refused)
      .WithReadOnly()
-     .WithDescription("The cameras that do not have the shape of the top "
-         "screen (the bottom screen, the effects).")
      .AddSection("Advanced")
      .Add("Screen Pivot", overlay.pivot)
      .WithArray(PIVOTS, SIZE(PIVOTS))
@@ -508,11 +502,9 @@ void LoadLocationPage(MainApplication& app, void* args) {
 
   app.AddSection("Current Place")
      .Add("Reload Map", RefreshMap)
-     .WithDescription("Closes the menu and loads the current map again.")
      .Add("Map", map_manager.GetMapId())
      .WithArray(kMapNames, GetMapNameCount())
      .WithReadOnly()
-     .WithDescription("The map where the player is now.")
      .Add("Map ID", map_manager.GetMapId())
      .WithReadOnly()
      .Add("Tile X", player.map_pos.coords.x)
@@ -538,9 +530,7 @@ void LoadLocationPage(MainApplication& app, void* args) {
      .Add("Tile X", target_tile.x)
      .Add("Tile Z", target_tile.z)
      .Add("Height", target_tile.y)
-     .Add("Use My Place", UseCurrentPlace)
-     .WithDescription("The destination becomes the map and the place of the "
-         "player now.");
+     .Add("Use My Place", UseCurrentPlace);
 }
 
 namespace {
@@ -553,47 +543,27 @@ void LoadOverworldPage(MainApplication& app, void* args) {
   app.AsPie()
      .AddSection("Actions")
      .Add("Applications", LoadAppPage)
-     .WithDescription("Opens the PC, the Move Reminder or the Move Deleter "
-         "from anywhere.")
      .Add("Field Moves", LoadOverworldFieldMovePage)
-     .WithDescription("Uses Surf, Cut, Fly... without a Pokemon that knows "
-         "the move.")
      .Add("Location", LoadLocationPage)
-     .WithDescription("The map and the place of the player, and the "
-         "teleport to any map.")
      .AddSection("Environment")
      .Add("Weather", LoadWeatherPage)
      .Add("Time of Day", LoadTimeOfDayPage)
-     .WithDescription("Sets a fixed time: morning, day, evening or night.")
      .AddSection("Wild Pokemon")
      .Add("Wild Encounters", overworld::WildEncounter::GetInstance().mode)
      .WithArray(kEncounterModeNames, SIZE(kEncounterModeNames))
-     .WithDescription("Normal: the rule of the game. Never: no wild Pokemon "
-         "appear (better than a Repel). Always: a battle at "
-         "each step in the grass.")
      .Add("Encounter Counters", LoadOverworldEncounterPage)
-     .WithDescription("The walk counter, the encounter rate and the "
-         "Pokemon that move on the map.")
      .AddSection("Scene")
      .Add("Characters", LoadCharactersPage)
-     .WithDescription("The player and the people of the map: model, "
-         "animation, position and size.")
      .Add("Camera", LoadOverworldCameraPage)
      .Add("Decorations", LoadDecorationPage)
-     .WithDescription("Places Secret Base decorations in the overworld.")
      .Add("Props", LoadPropModelPage)
-     .WithDescription("The doors and the other objects of the map: size, "
-         "rotation, position.")
      .AddSection("Map")
      .Add("Hidden Items", LoadHiddenItemPage)
      .Add("Random Hidden Items", LoadRandomHiddenItemPage)
 #ifdef GAME_ORAS
       .Add("World Overlay", LoadWorldOverlayPage)
-      .WithDescription("Shows the walls, the water, the grass and the hidden "
-          "items on the map (experimental).")
 #endif
       .Add("World Layout", LoadWorldLayoutPage)
-      .WithDescription("Joins maps together (grafts) and edits the tiles.")
       ;
 }
 } // namespace ui

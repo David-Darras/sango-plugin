@@ -230,27 +230,18 @@ static void LoadZaMegaPage(MainApplication& app, void* args) {
 void LoadPokemonPage(MainApplication& app, void* args) {
   app.AddSection("Shiny");
   LoadShinyPage(app, args);
-  app.WithDescription("The chance that a new Pokemon is shiny. Off: the "
-                      "normal rate of the game.")
+  app
      .AddSection("Randomizers")
      .Add("Randomize Gift Pokemon",
           overworld::GiftPokemon::GetInstance().randomize_species)
-     .WithDescription("The Pokemon that characters give are random.")
      .Add("Randomize Static Encounters",
           overworld::StaticRandomizer::GetInstance().randomize_species)
-     .WithDescription("The legendary Pokemon and the other fixed encounters "
-                      "are random.")
      .Add("Randomize Trades",
           overworld::Trade::GetInstance().randomize_species)
-     .WithDescription("The Pokemon of the in-game trades are random.")
      .Add("Show Real Starters",
           ui::StarterChoice::GetInstance().show_real_pokemon)
-     .WithDescription("On: the starter choice screen shows the Pokemon that "
-                      "the game gives (shiny, form, gender, random choices).")
      .AddSection("Rules")
      .Add("No EV Limit", pokemon::ItemCustomizer::GetInstance().remove_limit)
-     .WithDescription("The items that raise the EVs (vitamins, wings) work "
-                      "up to 255 for each stat.")
      .Add("Summary Editor", AppStatus::GetInstance().is_enabled)
      .WithCallback(AppStatus::Apply)
      .WithDescription("On: the summary screen of the party has the Pokemon "
@@ -261,13 +252,9 @@ void LoadPokemonPage(MainApplication& app, void* args) {
                       "ability, the form, the IVs, the EVs and the contest "
                       "values. Off: it changes all the values.")
      .Add("Pokemon Shop", CheatCodeId::kPokemonShop)
-     .WithDescription("The normal Poke Marts sell Pokemon.")
      .AddSection("Tools")
      .Add("Team Runtime Data", LoadTeamRuntimePage)
-     .WithDescription("Changes the HP, the stats and the status condition "
-                      "of the team, refreshes the Pokemon and heals them.")
      .Add("Z-A Mega Evolutions", LoadZaMegaPage)
-     .WithDescription("Gives the Mega Evolutions of Pokemon Legends: Z-A.")
 #ifdef GAME_ORAS
      .Add("Fill Boxes With All New (Lv. 100)", FillBoxesWithAll)
      .WithConfirm()

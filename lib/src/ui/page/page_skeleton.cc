@@ -135,8 +135,7 @@ void LoadSkeletonPage(MainApplication& app, void* args) {
                         "under it. A star: this bone has a change.");
   }
   if (count > kListSize) {
-    app.Add("More Bones", NextBones)
-       .WithDescription("Shows the next bones of the list.");
+    app.Add("More Bones", NextBones);
   }
 
   snprintf(changes_note, sizeof(changes_note), "%lu changes in all the skeletons",
@@ -192,7 +191,6 @@ void LoadBonePage(MainApplication& app, void* args) {
      .AddSection("Scale")
      .Add("Uniform Scale", uniform_scale)
      .WithFactor(0.05f)
-     .WithDescription("Scales the three axes together.")
      .Add("Scale X", change.scale[0])
      .WithFactor(0.05f)
      .Add("Scale Y", change.scale[1])
@@ -200,8 +198,7 @@ void LoadBonePage(MainApplication& app, void* args) {
      .Add("Scale Z", change.scale[2])
      .WithFactor(0.05f)
      .AddSection("This Bone")
-     .Add("Reset This Bone", ResetBone)
-     .WithDescription("Removes the change of this bone.");
+     .Add("Reset This Bone", ResetBone);
 }
 
 } // namespace ui

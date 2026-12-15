@@ -39,27 +39,13 @@ const c8* kFrameRateNames[] = {"Default", "30 FPS", "60 FPS"};
 void LoadTopPage(MainApplication& app, void* args) {
   app.AsPie()
      .Add("Overworld", LoadOverworldPage)
-     .WithDescription("Applications, field moves, location, weather, wild "
-         "Pokemon, characters, camera and objects of the map.")
      .Add("Graphics", LoadGraphicsPage)
-     .WithDescription("Lighting, outlines, color filters, layouts and the "
-         "model loader.")
      .Add("Battle", LoadBattlePage)
-     .WithDescription("Battle options, new battles, and the Pokemon of the "
-         "current battle.")
      .Add("Database", LoadDatabasePage)
-     .WithDescription("The tables of the game (species, moves, items, types) "
-         "and the rules for the Pokemon.")
      .Add("Save", LoadSavePage)
-     .WithDescription("The save file and the eight slots on the SD card.")
      .Add("Settings", LoadSettingsPage)
-     .WithDescription("Speed, title screen, colors of the menu, log and "
-         "system.")
      .Add("Cheats", LoadCheatsPage)
-     .WithDescription("Noclip, Auto Surf, Swarm, Day Care and other fun "
-         "features.")
-     .Add("Sound", LoadSoundPage)
-     .WithDescription("Plays the music, the sound effects and the cries.");
+     .Add("Sound", LoadSoundPage);
 }
 
 // The tables of the game and the rules for the Pokemon.
@@ -67,9 +53,7 @@ void LoadDatabasePage(MainApplication& app, void* args) {
   app.AsPie();
   LoadGameDataPage(app, args);
   app.AddSection("Pokemon")
-     .Add("Rules And Randomizers", LoadPokemonPage)
-     .WithDescription("Shiny Pokemon, randomizers and rules for the "
-         "Pokemon.");
+     .Add("Rules And Randomizers", LoadPokemonPage);
   if (PageExtensions::GetInstance().data_section != nullptr) {
     PageExtensions::GetInstance().data_section(app);
   }
@@ -80,9 +64,7 @@ void LoadSavePage(MainApplication& app, void* args) {
      .Add("Save Data", LoadSaveDataPage)
      .WithDescription("The save file: money, badges, bag, team, boxes... "
          "Change it with care.")
-     .Add("Save Slots", LoadSaveSlotsPage)
-     .WithDescription("Eight slots on the SD card: save in a slot or load "
-         "one.");
+     .Add("Save Slots", LoadSaveSlotsPage);
 }
 
 void StartWalk(void*) { MainApplication::GetInstance().StartWalking(); }
@@ -91,7 +73,6 @@ void OpenSearchPage(void*) { MainApplication::GetInstance().OpenSearch(); }
 void LoadSettingsPage(MainApplication& app, void* args) {
   app.AddSection("Tools")
      .Add("Search", OpenSearchPage)
-     .WithDescription("Finds a page or an entry by its name.")
      .Add("Walk Mode", StartWalk)
      .WithDescription("The game gets the buttons while the menu stays "
          "open. L + R go back to the menu.")
@@ -104,22 +85,13 @@ void LoadSettingsPage(MainApplication& app, void* args) {
      .WithDescription("Game: the engine chooses (30 frames in the field). "
          "60 FPS is smoother, but some animations and scripts run too fast.")
      .Add("Title Screen", LoadTitleScreenPage)
-     .WithDescription("The videos, the cry and the timing of the title "
-         "screen, and the start of a new game.")
      .AddSection("Plugin")
      .Add("Plugin Theme", LoadThemePage)
-     .WithDescription("The colors, the sounds and the button of the "
-         "menu.")
-     .Add("Log", LoadLogPage)
-     .WithDescription("The last messages of the plugin.");
+     .Add("Log", LoadLogPage);
   // The page shows only when there is something to read in it.
   if (core::Problems::GetCount() != 0) {
-    app.Add("Problems", LoadProblemsPage)
-       .WithDescription("The problems that the plugin found: the ids, the "
-           "lists that are full, the mistakes of the files.");
+    app.Add("Problems", LoadProblemsPage);
   }
-  app.Add("System", LoadSystemPage)
-     .WithDescription("The performance overlay and the clock of the "
-         "game.");
+  app.Add("System", LoadSystemPage);
 }
 } // namespace ui
