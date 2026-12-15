@@ -283,7 +283,6 @@ void DrawFrame() {
       ui::TileInfo::DrawTop();
       core::StudioFiles::DrawTop();
       ui::Splash::DrawTop();
-      core::Problems::DrawTop();
     }
     core::FrameTrace::OnScreenDrawn(true);
     sys::Graphics::DisableScissor();
@@ -294,6 +293,7 @@ void DrawFrame() {
     sys::Graphics::EnableScissor(0, 0, 320, 240);
     sys::Graphics::BeginRender(bottom_buffer);
     application->DrawBottom(graphics);
+    core::Problems::DrawBottom();
     core::FrameTrace::OnScreenDrawn(false);
     sys::Graphics::DisableScissor();
   }

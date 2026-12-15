@@ -105,6 +105,8 @@ void LoadSettingsPage(MainApplication& app, void* args);
 // The graphics (lighting, filters, layouts and the model loader), the
 // scripts, the title screen and the system.
 void LoadGraphicsPage(MainApplication& app, void* args);
+/// The FPS on the screen, the frame rate and the speed of the game.
+void LoadFpsPage(MainApplication& app, void* args);
 void LoadOutlinesPage(MainApplication& app, void* args);
 void LoadAmbientLightPage(MainApplication& app, void* args);
 void LoadDiffuseLightPage(MainApplication& app, void* args);

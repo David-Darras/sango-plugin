@@ -88,6 +88,9 @@ u32 GetLastMoveId();
  */
 class MainApplication : public Application {
 public:
+  /// The frames of the animation of a page and of the opening and closing
+  /// of the menu (the title, the buttons and the circle come in).
+  static constexpr u8 kPieAnimFrames = 9;
   friend class Painter;
   friend class MainAppPainter;
 
@@ -126,6 +129,11 @@ public:
    * @param args A value that the page function receives.
    * @param title The name of the page. The bottom screen shows it.
    */
+  /// True when the open menu draws over the top screen (the old top list, or
+  /// the results of a filter). A page on the bottom screen leaves the game.
+  bool CoversTopScreen() const {
+    return IsOpened() && !(painter_->ShowBottom() && !is_filtering_);
+  }
   /// Walk mode: the game gets the buttons. L + R go back to the menu.
   void StartWalking() { SetWalking(true); }
   /// Opens the search page.
@@ -861,11 +869,34 @@ private:
   void DrawPie(u32 selected) const;
   /// The small back button, on the pages that have a page before them.
   void DrawPageBack() const;
+  /// The close button of the title bar: a blue pill with a white X.
+  void DrawCloseCross(TouchId id) const;
   /// The note of the selected entry on the whole bottom screen (Y). A cross
   /// closes it.
   /// Closes the menu, or makes it a small icon that the player can move.
   /// A touch on the icon (or the keys of the menu) opens the menu again.
   void CloseMenu(bool is_minimizing);
+  /// Starts the animation of a page: the title, the credit, the buttons and
+  /// the circle come in. `fades`: the whole screen fades in (the menu opens).
+  void StartAnim(bool fades) {
+    anim_ = 0;
+    anim_dir_ = 1;
+    anim_fades_ = fades;
+  }
+  /// The progress of the animation, from 0 to 1 (1 without animations).
+  f32 AnimProgress() const {
+    return theme_.animations ? (f32)anim_ / kPieAnimFrames : 1.0f;
+  }
+  /// The same, with a soft stop.
+  f32 AnimEase() const {
+    const f32 p = AnimProgress();
+    return 1.0f - (1.0f - p) * (1.0f - p);
+  }
+  /// The menu closes at the end of its animation (or at once).
+  void RequestClose(bool is_minimizing);
+  void FinishClose(bool is_minimizing);
+  /// The distance that a button of the title bar still has to slide.
+  s16 SlideOffset(TouchId id) const;
   /// Reads the stylus on the icon. Returns true after a tap.
   bool UpdateIcon();
   void DrawIcon() const;
@@ -1069,6 +1100,16 @@ private:
   u8 stick_hold_ = 0; ///< Frames that the Circle Pad has pointed the same way.
   s8 stick_direction_ = -1; ///< 0 up, 1 right, 2 down, 3 left, -1 none.
   u8 pie_page_ = 0; ///< The page of eight buttons that a circle shows.
+  // The animation of a page and of the menu opening and closing: the frames
+  // of progress, from 0 (out of the screen, transparent) to kPieAnimFrames.
+  u8 anim_ = kPieAnimFrames;
+  s8 anim_dir_ = 0; ///< 1: coming in, -1: going out, 0: still.
+  bool anim_fades_ = false; ///< The whole screen fades (opening, closing).
+  bool is_closing_ = false; ///< The menu plays its closing animation.
+  bool close_minimizing_ = false; ///< The closing ends in the icon.
+  mutable f32 fade_ = 1.0f; ///< The opacity of the screen now.
+  mutable s16 draw_dx_ = 0; ///< DrawTouch() moves the button by this much.
+  mutable s16 draw_dy_ = 0;
   bool is_minimized_ = false; ///< The menu is a small icon on the screen.
   bool is_icon_touch_ = false; ///< The stylus holds the icon.
   bool is_icon_moved_ = false; ///< The stylus dragged the icon.

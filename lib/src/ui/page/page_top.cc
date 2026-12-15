@@ -28,6 +28,7 @@
 #include "savedata/native/savedata.h"
 #include "ui/main_application.h"
 #include "ui/page/pages.h"
+#include "ui/performance_overlay.h"
 
 namespace ui {
 namespace {
@@ -59,6 +60,17 @@ void LoadDatabasePage(MainApplication& app, void* args) {
   }
 }
 
+// The speed of the game: the FPS on the screen, the frame rate and the speed.
+void LoadFpsPage(MainApplication& app, void* args) {
+  app.Add("Show FPS", PerformanceOverlay::GetInstance().is_enabled)
+     .Add("Frame Rate", core::GameSpeed::GetInstance().frame_rate)
+     .WithArray(kFrameRateNames, SIZE(kFrameRateNames))
+     .WithDescription("Game: the engine chooses (30 frames in the field). "
+         "60 FPS is smoother, but some animations and scripts run too fast.")
+     .Add("Game Speed", core::GameSpeed::GetInstance().game_speed)
+     .WithBounds(1, 6);
+}
+
 void StartWalk(void*) { MainApplication::GetInstance().StartWalking(); }
 void OpenSearchPage(void*) { MainApplication::GetInstance().OpenSearch(); }
 
@@ -69,13 +81,6 @@ void LoadSettingsPage(MainApplication& app, void* args) {
      .WithDescription("The game gets the buttons while the menu stays "
          "open. L + R go back to the menu.")
      .AddSection("Game")
-     .Add("Game Speed", core::GameSpeed::GetInstance().game_speed)
-     .WithBounds(1, 6)
-     .WithDescription("1 is the normal speed. 2 to 6 make the game faster.")
-     .Add("Frame Rate", core::GameSpeed::GetInstance().frame_rate)
-     .WithArray(kFrameRateNames, SIZE(kFrameRateNames))
-     .WithDescription("Game: the engine chooses (30 frames in the field). "
-         "60 FPS is smoother, but some animations and scripts run too fast.")
      .Add("Title Screen", LoadTitleScreenPage)
      .AddSection("Plugin")
      .Add("Plugin Theme", LoadThemePage)

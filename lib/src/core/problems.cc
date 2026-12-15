@@ -38,6 +38,8 @@
 #include "ui/log.h"
 #include "ui/splash.h"
 #include "ui/theme.h"
+#include "ui/widget/pill.h"
+#include "system/native/touch_screen.h"
 
 namespace core {
 namespace {
@@ -166,7 +168,7 @@ void Problems::CheckHack() {
   CheckItemIcons();
 }
 
-void Problems::DrawTop() {
+void Problems::DrawBottom() {
   auto& self = GetInstance();
   if (self.count_ == 0 || self.is_closed_) return;
   if (self.frame_ < kFirstFrame) {
@@ -174,35 +176,56 @@ void Problems::DrawTop() {
     return;
   }
 
+  // A, B or a touch of the stylus closes the page.
   auto& controller = sys::Controller::GetInstance();
-  if (controller.IsKeyPressed(Key::kA) || controller.IsKeyPressed(Key::kB)) {
+  static bool was_touching = false;
+  const bool is_touching = sys::TouchScreen::GetInstance().IsDown();
+  const bool is_tap = was_touching && !is_touching;
+  was_touching = is_touching;
+  if (controller.IsKeyPressed(Key::kA) || controller.IsKeyPressed(Key::kB) ||
+      is_tap) {
     self.is_closed_ = true;
     return;
   }
 
+  // The look of the menu and of Sango Studio: a light page, a title bar with
+  // the color of the selection.
   const ui::Theme& theme = ui::Theme::GetInstance();
-  sys::Graphics::FillScreen(Color(0, 0, 0, 0.8f));
-
-  // The texts of the top screen use a space of 512 x 256.
+  sys::Graphics::FillScreen(theme.background_color);
+  sys::Graphics::DrawRect(0, 0, 320, 36, theme.selected_text_color);
   c16 line[96];
-  sys::Graphics::SetTextScale(0.7f, 0.7f);
+  sys::Graphics::SetTextScale(0.56f, 0.56f);
   core::Utils::Format(line, u"The ROM hack has %u problem(s)", self.count_);
-  sys::Graphics::DrawTextWithShadow(24, 20, line, Color(1, 0.4f, 0.4f, 1));
+  sys::Graphics::DrawText(
+      (320 - sys::Graphics::GetTextWidth(line)) / 2, 11, line,
+      Color(1, 1, 1, 1));
 
-  sys::Graphics::SetTextScale(0.5f, 0.5f);
   const u32 shown = self.count_ < kShownProblems ? self.count_ : kShownProblems;
   for (u32 i = 0; i < shown; i++) {
-    sys::Graphics::DrawTextWithShadow(24, 60 + 22 * i, self.texts_[i],
-                                      theme.unselected_text_color);
+    // A long text gets smaller to stay on the screen.
+    sys::Graphics::SetTextScale(0.47f, 0.47f);
+    const s32 width = sys::Graphics::GetTextWidth(self.texts_[i]);
+    if (width > 300) {
+      const f32 scale = 0.47f * 300.0f / width;
+      sys::Graphics::SetTextScale(scale, scale);
+    }
+    sys::Graphics::DrawText(10, 46 + 18 * i, self.texts_[i],
+                            theme.unselected_text_color);
   }
   if (self.count_ > shown) {
+    sys::Graphics::SetTextScale(0.47f, 0.47f);
     core::Utils::Format(line, u"... and %u more: see Settings > Log",
                         self.count_ - shown);
-    sys::Graphics::DrawTextWithShadow(24, 60 + 22 * shown, line,
-                                      theme.unselected_text_color);
+    sys::Graphics::DrawText(10, 46 + 18 * shown, line,
+                            theme.unselected_text_color);
   }
-  sys::Graphics::DrawTextWithShadow(24, 225, u"Press A or B to close",
-                                    theme.selected_text_color);
+
+  // The button, in the bottom-center.
+  ui::DrawPill(110, 196, 100, 28, theme.selected_text_color);
+  sys::Graphics::SetTextScale(0.5f, 0.5f);
+  sys::Graphics::DrawText(
+      160 - sys::Graphics::GetTextWidth(u"Close") / 2, 203, u"Close",
+      Color(1, 1, 1, 1));
 }
 
 } // namespace core

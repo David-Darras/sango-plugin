@@ -39,8 +39,8 @@ Make sure that the size of each member is correct. Read [Game structures](../con
 ### The screen "The ROM hack has N problem(s)"
 
 The library checks your ROM hack when the game starts. A few seconds after the
-start, the top screen shows the problems that it found. Press **A** or **B** to
-close the list. The log of the plugin (**Settings > Log**) also shows them.
+start, the bottom screen shows the problems that it found. Press **A** or **B**,
+or touch the screen, to close the list. The log of the plugin (**Settings > Log**) also shows them.
 **Settings > Problems** shows the list again.
 
 | Problem | Cause | Solution |

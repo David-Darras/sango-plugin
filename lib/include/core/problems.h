@@ -66,10 +66,10 @@ public:
   /// scripts of the characters, the icon files... plugin::Start() calls it.
   static void CheckHack();
 
-  /// Draws the list of the problems on the top screen, after the splash
-  /// screen. The player closes it with A or B. Call it one time for each
-  /// frame.
-  static void DrawTop();
+  /// Draws the list of the problems on the bottom screen, after the splash
+  /// screen. The player closes it with A, B or a touch. Call it one time for
+  /// each frame.
+  static void DrawBottom();
 
 private:
   c16 texts_[kMaxProblems][kMaxLength] = {};

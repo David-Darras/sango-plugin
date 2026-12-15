@@ -25,7 +25,6 @@
 #include "ui/main_application.h"
 #include "ui/page/page_common.h"
 #include "ui/page/pages.h"
-#include "ui/performance_overlay.h"
 #include "ui/free_camera_application.h"
 #include "ui/screenshot_mode.h"
 
@@ -106,7 +105,7 @@ void LoadGraphicsPage(MainApplication& app, void* args) {
   // The first circle follows the drawing of the screens: the top, then
   // clockwise. The next circle (L / R) has the other pages.
   app.AsPie()
-     .Add("FPS", PerformanceOverlay::GetInstance().is_enabled)
+     .Add("FPS", LoadFpsPage)
      .Add("Screenshot", LoadScreenshotPage)
      .Add("Ambient Light", LoadAmbientLightPage)
      .Add("Layouts", LoadLayoutsPage)

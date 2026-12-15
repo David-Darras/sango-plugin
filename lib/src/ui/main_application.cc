@@ -208,7 +208,7 @@ void MainApplication::InitializeTouch() {
   // The buttons stay on the first line: the name of the entry is under them.
   touch_[kTouchHelp].Initialize(294, 1, 22, 13);
   touch_[kTouchWalk].Initialize(240, 1, 50, 13);
-  touch_[kTouchUndo].Initialize(268, 3, 48, 17);
+  touch_[kTouchUndo].Initialize(268, 0, 52, 22);
   touch_[kTouchOff].Initialize(10, kEditorY + 10, 145, 50);
   touch_[kTouchOn].Initialize(165, kEditorY + 10, 145, 50);
   touch_[kTouchRun].Initialize(10, kEditorY + 10, 300, 50);
@@ -251,11 +251,12 @@ void MainApplication::InitializeTouch() {
   touch_[kTouchPickerFilter].Initialize(186, kPickerBarY, 80,
                                         kPickerBarHeight);
   touch_[kTouchPageNext].Initialize(270, kPickerBarY, 40, kPickerBarHeight);
-  touch_[kTouchReset].Initialize(216, 3, 48, 17);
-  touch_[kTouchPageBack].Initialize(4, 3, 34, 17);
-  touch_[kTouchNoteClose].Initialize(282, 3, 34, 17);
-  touch_[kTouchMinimize].Initialize(286, 3, 17, 17);
-  touch_[kTouchCloseMenu].Initialize(303, 3, 17, 17);
+  touch_[kTouchReset].Initialize(212, 0, 52, 22);
+  // The buttons of the title bar touch the corners of the screen: easy to hit.
+  touch_[kTouchPageBack].Initialize(0, 0, 40, 22);
+  touch_[kTouchNoteClose].Initialize(280, 0, 40, 22);
+  touch_[kTouchMinimize].Initialize(276, 0, 22, 22);
+  touch_[kTouchCloseMenu].Initialize(298, 0, 22, 22);
   // Min, Max and Hex: on the right of the bar of the numpad.
   const s32 tool_x = 10 + Numpad::kKeysWidth + 6;
   const s32 tool_width = (300 - Numpad::kKeysWidth - 6 - 4) / 3;
@@ -385,14 +386,15 @@ MainApplication::Editor MainApplication::GetEditor(
 
 void MainApplication::DrawLabel(s32 x, s32 y, const c16* text,
                                 Color color) const {
+  color.a *= fade_;
   DrawMenuText(x, y, text, color);
 }
 
 void MainApplication::DrawTouch(TouchId id, const c16* label, bool is_active,
                                 bool is_enabled) const {
   const Button& button = touch_[id];
-  const s32 x = button.GetX();
-  const s32 y = button.GetY();
+  const s32 x = button.GetX() + draw_dx_;
+  const s32 y = button.GetY() + draw_dy_;
   const s32 width = button.GetWidth();
   const s32 height = button.GetHeight();
   const bool is_down = is_enabled && button.IsDown();
@@ -400,7 +402,7 @@ void MainApplication::DrawTouch(TouchId id, const c16* label, bool is_active,
   // One rectangle for each button. A pressed button sinks by one pixel.
   Color fill = is_active || is_down ? theme_.selected_text_color
                                     : theme_.unselected_text_color;
-  fill.a = is_down ? 0.7f : (is_active ? 0.4f : 0.12f);
+  fill.a = (is_down ? 0.7f : (is_active ? 0.4f : 0.12f)) * fade_;
   const s32 inset = is_down ? 1 : 0;
   DrawPill(x + inset, y + inset, width - 2 * inset, height - 2 * inset, fill);
   // The label is in the center of the button.
@@ -417,7 +419,8 @@ void MainApplication::DrawTouch(TouchId id, const c16* label, bool is_active,
   if (label_x < x + 2) label_x = x + 2;
   Color text = theme_.unselected_text_color;
   if (!is_enabled) text.a *= 0.35f;
-  DrawLabel(label_x, y + (height - 12) / 2, label, text);
+  // The glyphs sit low in their box: lift the text to center it.
+  DrawLabel(label_x, y + (height - 12) / 2 - 2, label, text);
 }
 
 void MainApplication::DrawBottom(sys::Graphics& graphics) {
@@ -436,11 +439,12 @@ void MainApplication::DrawToast() const {
   const f32 fade = toast_frames_ < 30 ? toast_frames_ / 30.0f : 1.0f;
   Color box = theme_.selected_text_color;
   box.a = 0.92f * fade;
-  sys::Graphics::DrawRect(8, 88, 304, 40, box);
+  // At the very bottom of the screen.
+  sys::Graphics::DrawRect(8, 196, 304, 40, box);
   Color text = Color(1, 1, 1, fade);
   sys::Graphics::SetTextScale(0.55f, 0.55f);
   const s32 x = 160 - sys::Graphics::GetTextWidth(toast_) / 2;
-  DrawLabel(x < 14 ? 14 : x, 100, toast_, text);
+  DrawLabel(x < 14 ? 14 : x, 208, toast_, text);
 }
 
 void MainApplication::DrawBottomPage(sys::Graphics& graphics) {
@@ -456,12 +460,17 @@ void MainApplication::DrawBottomPage(sys::Graphics& graphics) {
   }
   if (!IsOpened() || !painter_->ShowBottom()) return;
 
+  // The opening and the closing fade the screen: 100 % transparent at the
+  // first frame.
+  fade_ = (anim_fades_ && theme_.animations) ? AnimProgress() : 1.0f;
   // The image of the theme, then the color of the theme over it.
   if (theme_.background_image) {
     GetBottomImage().DrawCentered(
-        320, 240, Color(1, 1, 1, theme_.background_image_opacity));
+        320, 240, Color(1, 1, 1, theme_.background_image_opacity * fade_));
   }
-  sys::Graphics::FillScreen(theme_.background_color);
+  Color background = theme_.background_color;
+  background.a *= fade_;
+  sys::Graphics::FillScreen(background);
   if (is_radial_open_) {
     DrawRadial();
     return;
@@ -492,8 +501,10 @@ void MainApplication::DrawBottomPage(sys::Graphics& graphics) {
       DrawList(is_picked_ ? index : 0xFFFF);
     }
     DrawPageBack();
+    draw_dx_ = SlideOffset(kTouchMinimize);
     DrawTouch(kTouchMinimize, u"-", false);
-    DrawTouch(kTouchCloseMenu, u"X", false);
+    draw_dx_ = 0;
+    DrawCloseCross(kTouchCloseMenu);
     DrawScreenFrame();
     return;
   }
@@ -925,6 +936,8 @@ bool MainApplication::UpdateOpenState(sys::Controller& controller) {
       is_opened_ = 0;
       is_walking_ = 0;
       is_radial_open_ = 0;
+      is_closing_ = false;
+      anim_dir_ = 0;
       core::DevicePatch::GetInstance().use_redirection = false;
     } else if (AreKeysReleased(controller)) {
       theme_.Play(theme_.error_sound);
@@ -936,15 +949,19 @@ bool MainApplication::UpdateOpenState(sys::Controller& controller) {
   // A tap on the icon opens the menu again.
   if (!IsOpened() && is_minimized_ && UpdateIcon()) wants_toggle = true;
   if (wants_toggle) {
-    theme_.Play(IsOpened() ? theme_.close_sound : theme_.open_sound);
-    if (IsOpened()) SaveSettings();
-    is_opened_ ^= 1;
+    if (IsOpened()) {
+      RequestClose(false);
+      return true;
+    }
+    theme_.Play(theme_.open_sound);
+    is_opened_ = 1;
     is_minimized_ = false;
+    StartAnim(true);
     is_walking_ = 0;
     is_radial_open_ = 0;
     // The map can change while the menu is closed: the entries of the page
     // point to data that is gone. Build the page again.
-    if (IsOpened() && contexts_count_ > 0) {
+    if (contexts_count_ > 0) {
       place_key_ = 0xFFFFFFFF;
       RefreshIfPlaceChanged();
     }
@@ -954,6 +971,25 @@ bool MainApplication::UpdateOpenState(sys::Controller& controller) {
 
   if (!IsOpened()) return true;
   StepAnimations();
+  // The animation of the page, of the opening and of the closing.
+  if (anim_dir_ > 0) {
+    if (++anim_ >= kPieAnimFrames) {
+      anim_ = kPieAnimFrames;
+      anim_dir_ = 0;
+      anim_fades_ = false;
+    }
+  } else if (anim_dir_ < 0) {
+    if (anim_ > 0) anim_--;
+    if (anim_ == 0) {
+      if (is_closing_) {
+        FinishClose(close_minimizing_);
+        return true;
+      }
+      anim_dir_ = 0;
+    }
+  }
+  // The menu does not read the keys while it closes.
+  if (is_closing_) return true;
   ItemCategories::Step();
 
   // L + R together: walk mode. The menu stays on the screen and the game
@@ -980,14 +1016,41 @@ bool MainApplication::UpdateOpenState(sys::Controller& controller) {
 
 // The help of the controls: B, A or a touch closes it.
 void MainApplication::CloseMenu(bool is_minimizing) {
+  RequestClose(is_minimizing);
+}
+
+void MainApplication::RequestClose(bool is_minimizing) {
+  if (is_closing_) return;
   theme_.Play(theme_.close_sound);
+  if (!theme_.animations) {
+    FinishClose(is_minimizing);
+    return;
+  }
+  // The same animation as the opening, backwards.
+  is_closing_ = true;
+  close_minimizing_ = is_minimizing;
+  anim_dir_ = -1;
+  anim_fades_ = true;
+}
+
+void MainApplication::FinishClose(bool is_minimizing) {
   SaveSettings();
   is_opened_ = 0;
   is_walking_ = 0;
   is_radial_open_ = 0;
+  is_closing_ = false;
+  anim_ = kPieAnimFrames;
+  anim_dir_ = 0;
+  anim_fades_ = false;
   is_minimized_ = is_minimizing;
   is_icon_touch_ = false;
   core::DevicePatch::GetInstance().use_redirection = false;
+}
+
+s16 MainApplication::SlideOffset(TouchId id) const {
+  const Button& button = touch_[id];
+  return static_cast<s16>(-(1.0f - AnimEase()) *
+                          (button.GetX() + button.GetWidth()));
 }
 
 bool MainApplication::UpdateIcon() {
@@ -1066,7 +1129,7 @@ void MainApplication::DrawNote() const {
     while (*text == ' ') text++;
     y += 16;
   }
-  DrawTouch(kTouchNoteClose, u"X", false);
+  DrawCloseCross(kTouchNoteClose);
   c16 title[96];
   core::Utils::Format(title, u"%s", entry.GetName());
   DrawScreenFrame(title);
@@ -1151,7 +1214,10 @@ bool MainApplication::ReadInput(sys::Controller& controller,
                     editor == Editor::kNumber)
                      ? 10
                      : 1;
-  const bool is_typing = editor == Editor::kNumber || editor == Editor::kText;
+  // The numpad and the keyboard exist only in the editor view: in a list or a
+  // circle, X and OK must not write their old text into the entry.
+  const bool is_typing =
+      !UsesList() && (editor == Editor::kNumber || editor == Editor::kText);
   if (controller.IsKeyRepeated(Key::kDown)) input.move = speed;
   if (controller.IsKeyRepeated(Key::kUp)) input.move = -speed;
   if (controller.IsKeyRepeated(Key::kL)) input.section = -1;
@@ -1203,8 +1269,10 @@ bool MainApplication::ReadInput(sys::Controller& controller,
     y_hold_frames_ = 0;
   }
   if ((controller.IsKeyReleased(Key::kX) && is_typing) ||
-      (editor == Editor::kNumber && numpad_.IsButtonOkReleased()) ||
-      (editor == Editor::kText && keyboard_.IsButtonOkReleased())) {
+      (is_typing && editor == Editor::kNumber &&
+       numpad_.IsButtonOkReleased()) ||
+      (is_typing && editor == Editor::kText &&
+       keyboard_.IsButtonOkReleased())) {
     input.apply = true;
   }
   ReadTouch(entry, input);
@@ -1651,6 +1719,7 @@ void MainApplication::UpdatePie(sys::Controller& controller) {
     if (pages > 1) {
       // L and R turn the circle.
       pie_page_ = static_cast<u8>((pie_page_ + pages + input.section) % pages);
+      StartAnim(false);
       is_picked_ = false;
       pie_armed_ = -1;
       pie_stable_ = -1;
@@ -1668,6 +1737,19 @@ void MainApplication::UpdatePie(sys::Controller& controller) {
   PageItem& chosen = GetSelectedEntry();
   const PageItem chosen_copy = chosen;
   const u8 chosen_index = GetSelectedIndex();
+  const Editor chosen_editor = GetEditor(chosen);
+  if (input.run && chosen_editor != Editor::kRun &&
+      chosen_editor != Editor::kSwitch && chosen_editor != Editor::kNone) {
+    // A value to choose or to type: its editor opens (the filter of a list).
+    theme_.Play(theme_.confirm_sound);
+    if (chosen_editor == Editor::kPicker) {
+      OpenFilter(chosen_copy);
+    } else {
+      is_list_view_ = false;
+      needs_prepare_ = true;
+    }
+    return;
+  }
   ApplyConfirm(controller, chosen, GetEditor(chosen), chosen_index, input);
   if (RunAction(input, chosen, chosen_copy, GetEditor(chosen), chosen_index)) {
     return;
@@ -1692,18 +1774,39 @@ void MainApplication::DrawScreenFrame(const c16* title_text) const {
   } else {
     core::Utils::Format(text, u"%s", title);
   }
+  // They slide in from the left of the screen to the middle.
+  const f32 slide = 1.0f - AnimEase();
   s32 width = sys::Graphics::GetTextWidth(text);
-  DrawLabel((320 - width) / 2, 13, text, theme_.selected_text_color);
+  DrawLabel((320 - width) / 2 - static_cast<s32>(slide * ((320 + width) / 2)),
+            13, text, theme_.selected_text_color);
   sys::Graphics::SetTextScale(kListTextScale100 / 100.0f,
                               kListTextScale100 / 100.0f);
   core::Utils::Format(text, u"%s", kCredit);
   width = sys::Graphics::GetTextWidth(text);
-  DrawLabel((320 - width) / 2, 216, text, dim);
+  DrawLabel((320 - width) / 2 - static_cast<s32>(slide * ((320 + width) / 2)),
+            216, text, dim);
+}
+
+void MainApplication::DrawCloseCross(TouchId id) const {
+  // The cross is blue (the color of the selection) with a white X.
+  const Button& button = touch_[id];
+  Color fill = theme_.selected_text_color;
+  fill.a = (button.IsDown() ? 0.75f : 1.0f) * fade_;
+  const s32 slide = SlideOffset(id);
+  DrawPill(button.GetX() + slide, button.GetY(), button.GetWidth(),
+           button.GetHeight(), fill);
+  sys::Graphics::SetTextScale(0.5f, 0.5f);
+  const s32 width = sys::Graphics::GetTextWidth(u"X");
+  DrawLabel(button.GetX() + slide + (button.GetWidth() - width) / 2,
+            button.GetY() + (button.GetHeight() - 12) / 2 - 2, u"X",
+            Color(1, 1, 1, 1));
 }
 
 void MainApplication::DrawPageBack() const {
   if (contexts_count_ <= 1) return;
+  draw_dx_ = SlideOffset(kTouchPageBack);
   DrawTouch(kTouchPageBack, u"<", false);
+  draw_dx_ = 0;
 }
 
 void MainApplication::DrawPie(u32 selected) const {
@@ -1711,13 +1814,49 @@ void MainApplication::DrawPie(u32 selected) const {
   const u32 first = (pie_page_ * 8 < total ? pie_page_ : 0) * 8;
   const u32 count = total - first < 8 ? total - first : 8;
   // The logo is first: a rectangle changes the scale of the texts.
-  DrawLogo(118, 77, 84, 1.0f);
+  // The logo grows with a small bounce and fades in while the buttons turn.
+  f32 logo_size = 84.0f;
+  f32 logo_opacity = 1.0f;
+  if (anim_ < kPieAnimFrames && theme_.animations) {
+    const f32 p = AnimProgress();
+    const f32 bounce = std::sin(p * 3.14159f) * 0.12f;
+    logo_size = 84.0f * (0.35f + 0.65f * p + bounce);
+    logo_opacity = 0.3f + 0.7f * p;
+  }
+  DrawLogo(160 - static_cast<s32>(logo_size / 2),
+           119 - static_cast<s32>(logo_size / 2), static_cast<s32>(logo_size),
+           logo_opacity * fade_);
   c16 name[64];
   for (u32 i = 0; i < count; i++) {
     const s32 entry = PieEntry(first + i);
     if (entry < 0) break;
     entries_[entry].GetNameText(name);
+    // An entry with a value shows it after the name (On, Off, a filter).
+    if (entries_[entry].GetType() != kTypeMenu &&
+        entries_[entry].HasValue()) {
+      c16 value[64];
+      entries_[entry].GetValueText(value);
+      if (value[0] != 0) {
+        core::Utils::Format(name, u"%ls: %ls", name, value);
+      }
+    }
+    // The buttons turn around the logo and come to their places.
+    if (anim_ < kPieAnimFrames && theme_.animations) {
+      const f32 p = AnimProgress();
+      const f32 e = 1.0f - (1.0f - p) * (1.0f - p);
+      const f32 angle = (1.0f - e) * -2.4f;
+      const f32 scale = 0.2f + 0.8f * e;
+      const Button& button = touch_[kTouchRadial0 + i];
+      const f32 rx = button.GetX() + button.GetWidth() / 2 - 160.0f;
+      const f32 ry = button.GetY() + button.GetHeight() / 2 - 119.0f;
+      const f32 c = std::cos(angle);
+      const f32 s = std::sin(angle);
+      draw_dx_ = static_cast<s16>((rx * c - ry * s) * scale - rx);
+      draw_dy_ = static_cast<s16>((rx * s + ry * c) * scale - ry);
+    }
     DrawTouch((TouchId)(kTouchRadial0 + i), name, (u32)entry == selected);
+    draw_dx_ = 0;
+    draw_dy_ = 0;
   }
   if (total > 8) {
     // The number of the circle, at the top right.
@@ -1726,7 +1865,8 @@ void MainApplication::DrawPie(u32 selected) const {
                         (total + 7) / 8);
     Color dim = theme_.unselected_text_color;
     dim.a *= 0.7f;
-    DrawLabel(206, 13, name, dim);
+    // In the bottom-right corner, apart from the credit.
+    DrawLabel(316 - sys::Graphics::GetTextWidth(name), 226, name, dim);
   }
 }
 
@@ -1763,9 +1903,9 @@ void MainApplication::DrawList(u32 selected) const {
             static_cast<s32>(row);
     if (is_pressed || is_selected) {
       Color box = theme_.selected_text_color;
-      box.a = is_pressed ? 0.55f : 0.22f;
+      box.a = (is_pressed ? 0.55f : 0.22f) * fade_;
       // The glyphs sit low in their box: the bar goes down to center on them.
-      DrawPill(left, y + 5, right - left, kListRowHeight - 2, box);
+      DrawPill(left, y + 3, right - left, kListRowHeight - 2, box);
     }
     Color color = is_selected ? theme_.selected_text_color
                               : theme_.unselected_text_color;
@@ -2141,6 +2281,7 @@ void MainApplication::Open(menu_callback_t load_menu, void* args,
   is_context_open_ = false;
   is_help_open_ = false;
   is_note_open_ = false;
+  StartAnim(false);
   is_list_view_ = true;
   list_offset_ = 0;
   list_scroll_ = 0;
@@ -2176,6 +2317,7 @@ void MainApplication::Close() {
   is_context_open_ = false;
   is_help_open_ = false;
   is_note_open_ = false;
+  StartAnim(false);
 
   MenuContext& ctx = GetContext();
   is_list_view_ = true;

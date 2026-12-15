@@ -56,7 +56,8 @@ void PerformanceOverlay::DrawTop() {
     }
   }
   overlay.last_tick_ = tick;
-  if (!overlay.is_enabled || MainApplication::GetInstance().IsOpened()) {
+  if (!overlay.is_enabled ||
+      MainApplication::GetInstance().CoversTopScreen()) {
     return;
   }
 
