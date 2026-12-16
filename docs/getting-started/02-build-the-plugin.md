@@ -45,7 +45,6 @@ When the build is complete, the project folder contains these files:
 | File | Product | What it is |
 |---|---|---|
 | `sango_plugin-release.3gx` | overlay | All the pages of the library in one menu. Use it to explore the game. |
-| `sango_kaizo-release.3gx` | kaizo | The ROM hack Pokémon Sango Kaizo. |
 
 The `.elf` files are the same programs before `3gxtool`. You do not need them.
 
@@ -53,7 +52,7 @@ The `.elf` files are the same programs before `3gxtool`. You do not need them.
 
 | Command | What it does |
 |---|---|
-| `make overlay` | Builds only the overlay. Also `make kaizo`. |
+| `make overlay` | Builds only the overlay. |
 | `make GAME=XY` | Builds for Pokémon X v1.5 (experimental, overlay only). |
 | `make clean` | Removes all the build output. Use it when a build has a strange error. |
 | `make run-overlay` | Builds the overlay, copies it to the SD card of the emulator and starts the game. See below. |
@@ -88,7 +87,7 @@ You do not need to know this to use the project. Read it when you add a product.
 
 - The `Makefile` builds one plugin for each product.
 - Each product uses the sources of `lib/` and the sources of its own folder.
-- Each product has its own build folder: `release-overlay/`, `release-kaizo/`...
+- Each product has its own build folder: `release-overlay/`, `release-myhack/`...
 - The game of the build is a define: `-DGAME_ORAS` or `-DGAME_XY`.
   The macro `GAME_ADDRESS(xy, oras)` uses it to select the addresses.
 - The language is C++11 (`-std=gnu++11`) without exceptions and without RTTI.

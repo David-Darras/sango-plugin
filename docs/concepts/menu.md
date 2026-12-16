@@ -368,8 +368,7 @@ plays an error sound and returns `true`.
 ## The look of the menu
 
 A **painter** (`ui::Painter`) draws the menu. The overlay uses
-`ui::MainAppPainter`. The kaizo product has its own painter
-(`kaizo::Painter`) with a different look.
+`ui::MainAppPainter`. A product can have its own painter with a different look.
 
 To change the look, make a class that inherits `ui::Painter`.
 

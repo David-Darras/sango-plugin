@@ -114,6 +114,10 @@ struct WildEncounter {
   enum class Mode : u8 { kNormal, kNever, kAlways };
   Mode mode = Mode::kNormal;
 
+  /// The level of the wild Pokémon follows the team: the average level of the
+  /// party, plus or minus the spread of the levels (at least 1).
+  bool scale_levels = false;
+
   static void Initialize();
 
   /// Returns the places of a method in the table of a map, and their number

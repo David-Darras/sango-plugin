@@ -150,6 +150,6 @@ The project folder now contains `myhack-release.3gx`.
 
 ## Next steps
 
-- Look at `kaizo/src/`: a complete ROM hack. It writes its own `Initialize()`
+- A product that must control the start writes its own `Initialize()`
   function: see [Architecture](../concepts/architecture.md#your-own-initialize).
 - [Tutorial 2: Add a menu page](02-add-a-menu-page.md)

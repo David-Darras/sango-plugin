@@ -66,6 +66,9 @@ struct BattleSettings {
   bool short_trainer_intro = false; ///< A trainer battle starts without the VS screen and the camera (ShortTrainerIntro). ORAS only.
   bool always_escape_wild = false; ///< A wild battle always lets the player run away: no odds, no trapping ability or move. The battles of the story that forbid it still forbid it. ORAS only.
   bool escape_from_trainers = false; ///< The player can run away from a trainer battle. ORAS only.
+  bool level_caps = false; ///< The Pokémon of the player gain no experience above a level that depends on the badges (17, 19, 28, 38, 42, 50, 62, 67, 80 for 0 to 8 badges), until the game is finished.
+  bool one_catch_per_zone = false; ///< Nuzlocke rule: the player can catch one Pokémon on each map. The maps are remembered in the save data (the photo bits of the PSS profile).
+  bool permadeath = false; ///< Nuzlocke rule: a Pokémon that fainted leaves the party when the player is back in the overworld.
   bool dynamax = false; ///< The move choice has a Dynamax button (the Mega Evolution button moves left): the first Pokémon of the player grows for three turns (Dynamax). ORAS only.
 };
 static_assert(std::is_standard_layout<BattleSettings>::value,
@@ -96,6 +99,12 @@ public:
   }
 
   static void Initialize();
+  /// Remembers the map of the overworld: it is the map of the next battle
+  /// (one_catch_per_zone). Call it at each frame.
+  static void UpdateZone();
+  /// Removes the fainted Pokémon of the party (permadeath). The overworld
+  /// calls it when it loads.
+  static void ApplyPermadeath();
   /// Called at each frame of a battle.
   static void PatchUpdate();
   /// Called when a battle starts. Patches the code of the battle CRO.

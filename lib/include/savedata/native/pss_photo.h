@@ -24,7 +24,7 @@
 #include "savedata/native/savedata.h"
 
 namespace savedata {
-/// The photo of the PSS profile. The kaizo product also stores its own flags in it.
+/// The photo of the PSS profile. The rule "one catch for each map" stores its flags in the photo bits.
 struct PssPhoto {
   SINGLETON(PssPhoto)
   STATIC_INLINE PssPhoto& GetInstance() {

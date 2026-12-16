@@ -200,7 +200,6 @@ The plugin is vanilla by default: every feature is off until you turn it on in S
 |                                                        | Product | Description |
 |--------------------------------------------------------|---|---|
 | <img src="assets/readme/menu.png" width="200"> | **The overlay** (`overlay/`) | Every page of the library in one menu. Explore and test the game. |
-| <img src="assets/kaizo/battle-triple.jpg" width="200"> | **[Pokémon Sango Kaizo](kaizo.md)** (`kaizo/`) | A difficult version of Alpha Sapphire: Nuzlocke rules, level caps, competitive trainers, custom moves and abilities, quality-of-life features. |
 
 Your ROM hack is the next line of this table. **[Start here.](docs/tutorials/01-create-your-rom-hack.md)**
 
@@ -244,7 +243,6 @@ lib/          the library: all the features and the game structures
   include/    the headers, one folder for each domain (battle, overworld, pokemon...)
   src/        the sources
 overlay/      the overlay: all the pages in one menu
-kaizo/        Pokémon Sango Kaizo
 docs/         the documentation and the tutorials
 tools/        helper scripts
 ```

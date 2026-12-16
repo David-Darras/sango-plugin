@@ -10,7 +10,7 @@ flowchart LR
     Game["Pokémon Alpha Sapphire<br/>(code and data in memory)"]
     Loader["Plugin loader<br/>(Luma3DS or Azahar)"]
     subgraph Plugin [".3gx plugin"]
-        Product["Product<br/>(overlay, kaizo, your ROM hack)"]
+        Product["Product<br/>(overlay, your ROM hack)"]
         Library["Library (lib/)"]
     end
     Loader -- "loads" --> Plugin
@@ -33,7 +33,6 @@ lib/              the library: all the features and all the game structures
   include/        the headers, one folder for each domain
   src/            the sources, one folder for each domain
 overlay/          the overlay product: all the pages in one menu
-kaizo/            the kaizo product: the ROM hack Pokémon Sango Kaizo
 tests/            the tests on a computer (see Tests in the reference)
 docs/             this documentation
 assets/           images and data files
@@ -42,7 +41,7 @@ Makefile          the build file
 Doxyfile          the settings of the API reference
 ```
 
-Your ROM hack is a new product folder next to `kaizo/`.
+Your ROM hack is a new product folder next to `overlay/`.
 See [Create your ROM hack](../tutorials/01-create-your-rom-hack.md).
 
 ## The domains
@@ -136,8 +135,7 @@ the pages of the library.
 ### Your own Initialize()
 
 A product that must control the start writes its own `Initialize()` function.
-The library then ignores the functions of `hack.h`. The overlay and Pokémon Sango
-Kaizo do this:
+The library then ignores the functions of `hack.h`. The overlay does this:
 
 ```cpp
 void Initialize() {

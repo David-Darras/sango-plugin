@@ -23,6 +23,7 @@
  */
 
 #include "overworld/patch/overworld.h"
+#include "battle/patch/battle.h"
 #include "core/hook.h"
 #include "core/patch/music_files.h"
 #include "core/patch/music_lock.h"
@@ -50,6 +51,7 @@ void Overworld::PatchLoad() {
   MEMORY_SCOPE(sys::address::kMemoryRegionCro, 0xF1000);
   auto& feat = GetInstance();
   feat.on_overworld_load.Emit();
+  battle::Battle::ApplyPermadeath();
 
   DayCare::PatchLoad();
   BerryTreeFiles::PatchLoad();

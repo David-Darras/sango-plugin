@@ -28,6 +28,7 @@
 #include "battle/native/manager.h"
 #include "battle/native/team.h"
 #include "battle/patch/battle.h"
+#include "overworld/patch/wild_encounter.h"
 #include "battle/patch/move_choreography.h"
 #include "battle/patch/setup.h"
 #include "battle/patch/shiny_entry.h"
@@ -198,6 +199,13 @@ static void LoadBattleRulesPage(MainApplication& app, void* args) {
                       "Pokemon of the player grows for three turns.")
 #endif
      .Add("No Items", ctx.no_items)
+     .AddSection("Nuzlocke")
+     .Add("Level Cap For Each Badge", ctx.level_caps)
+     .Add("One Catch For Each Map", ctx.one_catch_per_zone)
+     .Add("Fainted Pokemon Leave", ctx.permadeath)
+     .Add("Wild Levels Follow Party",
+          overworld::WildEncounter::GetInstance().scale_levels)
+     .AddSection("Mega Evolution")
      .Add("No Mega Evolution Limit", ctx.no_mega_restriction)
      .Add("Several Megas In A Turn", ctx.several_megas_per_turn);
 }

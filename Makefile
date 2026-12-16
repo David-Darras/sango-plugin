@@ -4,7 +4,7 @@
 # Usage (from the devkitPro shell):
 #   make                  builds all the products of the selected game
 #   make overlay          builds one product (the name of its folder: overlay,
-#                         kaizo, myhack...)
+#                         myhack...)
 #   make GAME=XY          builds for Pokemon X instead of Alpha Sapphire
 #   make run-overlay      builds one product, copies it to the SD card of the
 #                         emulator and starts the game (needs config.mk)
@@ -95,7 +95,7 @@ endif
 
 #---------------------------------------------------------------------------------
 # One library, several plugins built on it. `make` builds them all,
-# `make overlay` / `make kaizo` just one; each gets its own build directory.
+# `make overlay` just one; each gets its own build directory.
 #
 # To add your own ROM hack, type `python tools/new_hack.py myhack`.
 # See docs/tutorials/01-create-your-rom-hack.md.
@@ -121,7 +121,6 @@ LIB_INCLUDES	:=	lib/include \
 
 # The settings of each product:
 #   overlay/  sango_plugin.3gx: every page of the library under one menu
-#   kaizo/    sango_kaizo.3gx: the ROM hack
 # The data folder of a product on the SD card (see lib/include/core/data_folder.h):
 # sdmc:/sango-studio/plugin for the overlay, sdmc:/sango-studio/plugin/<product> for the others.
 define PRODUCT_SETTINGS

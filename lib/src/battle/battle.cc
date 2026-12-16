@@ -36,6 +36,14 @@
 #include "battle/patch/game_extension.h"
 #include "battle/patch/type_chart.h"
 #include "core/hook.h"
+#include "core/constant/event_flag.h"
+#include "core/native/process_manager.h"
+#include "overworld/native/map_manager.h"
+#include "pokemon/native/utils.h"
+#include "savedata/native/event_table.h"
+#include "savedata/native/misc.h"
+#include "savedata/native/pokemon_team.h"
+#include "savedata/native/pss_photo.h"
 #include "overworld/patch/camera.h"
 #include "overworld/patch/overworld.h"
 #include "system/native/sound.h"
@@ -80,6 +88,25 @@ constexpr u32 kCatchRateOne = 0x1000;
 // The experience of the Pokemon of the team after a battle: one LevelUpData
 // for each slot.
 constexpr u32 kLevelUpSlots = 6;
+
+// The maps where the player caught a Pokemon (Battle::one_catch_per_zone): one
+// bit for each map, in the photo bits of the PSS profile.
+u32 zone_map = 0xFFFFFFFF;
+
+u8* GetZoneBits() { return &savedata::PssPhoto::GetInstance().photo[0]; }
+
+bool IsZoneCaught() {
+  if (zone_map >= 0xC80u * 8u) return false;
+  return (GetZoneBits()[zone_map / 8] & (1U << (zone_map % 8))) != 0;
+}
+
+void SetZoneCaught() {
+  if (zone_map >= 0xC80u * 8u) return;
+  GetZoneBits()[zone_map / 8] |= (1U << (zone_map % 8));
+}
+
+// The highest level that the player can reach, for 0 to 8 badges.
+constexpr u8 kLevelCaps[] = {17, 19, 28, 38, 42, 50, 62, 67, 80};
 
 /// Battle::sync_team_hp: the Pokemon of the first team that were alive in this
 /// battle. A Pokemon that was already fainted at the start does not count.
@@ -192,6 +219,16 @@ void Battle::Initialize() {
                                address::kVtable);
 }
 
+void Battle::UpdateZone() {
+  if (!core::ProcessManager::IsOverworldActive()) return;
+  zone_map = static_cast<u32>(overworld::MapManager::GetInstance().GetMap());
+}
+
+void Battle::ApplyPermadeath() {
+  if (!GetInstance().permadeath) return;
+  savedata::PokemonTeam::GetInstance().ThrowAllDeadPokemons();
+}
+
 void Battle::PatchUpdate() {
   auto& feat = GetInstance();
   const bool metronome =
@@ -290,11 +327,13 @@ bool Battle::CheckPokemonCapturedHook(u32 p0, u32 p1, u32 p2, u32 p3, u32 p4,
   auto& feat = GetInstance();
   u8* battle_type = (u8*)(READ32(READ32(p1 + 4) + 0x10));
   const u8 original_type = *battle_type;
-  if (feat.is_capture_allowed != nullptr && !feat.is_capture_allowed()) {
+  if ((feat.is_capture_allowed != nullptr && !feat.is_capture_allowed()) ||
+      (feat.one_catch_per_zone && IsZoneCaught())) {
     *battle_type = 1;
   }
   bool result = check_pokemon_captured_hook(p0, p1, p2, p3, p4, p5);
   if (result) {
+    if (feat.one_catch_per_zone) SetZoneCaught();
     feat.on_captured.Emit();
   } else {
     *battle_type = original_type;
@@ -456,6 +495,18 @@ bool Battle::LevelUpHook(void* self, Team* team,
     for (u32 i = 0; i < kLevelUpSlots; i++) {
       const f32 exp = (f32)data[i].exp * multiplier;
       data[i].exp = exp > 4000000000.0f ? 4000000000u : (u32)exp;
+    }
+  }
+  if (GetInstance().level_caps && data != nullptr && team != nullptr &&
+      !savedata::EventTable::GetInstance().Check(EventFlag::kGameFinished)) {
+    const u32 badges = savedata::Misc::GetInstance().GetBadgesCount();
+    const u32 max_level = kLevelCaps[badges > 8 ? 8 : badges];
+    for (u32 i = 0; i < team->count && i < kLevelUpSlots; i++) {
+      const Pokemon* pokemon = team->pokemon[i];
+      if (pokemon == nullptr) continue;
+      const u8 new_level = pokemon::Utils::GetLevelFromExperience(
+          pokemon->species, pokemon->form, pokemon->experience + data[i].exp);
+      if (new_level >= max_level) data[i].exp = 0;
     }
   }
   return level_up_hook(self, team, data);

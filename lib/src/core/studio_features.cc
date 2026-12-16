@@ -45,6 +45,7 @@
 #include "core/patch/time_override.h"
 #include "overworld/patch/auto_surf.h"
 #include "overworld/patch/camera.h"
+#include "overworld/patch/wild_encounter.h"
 #include "overworld/patch/fishing_help.h"
 #include "overworld/patch/day_care.h"
 #include "overworld/patch/weather_override.h"
@@ -83,6 +84,7 @@
 #include "overworld/patch/run_animation.h"
 #include "overworld/patch/static_randomizer.h"
 #include "overworld/patch/tall_grass.h"
+#include "overworld/patch/wild_encounter.h"
 #include "overworld/patch/tile_editor.h"
 #include "overworld/patch/trade.h"
 #include "overworld/patch/world_overlay.h"
@@ -286,6 +288,12 @@ const Setting kSettings[] = {
     SANGO_FEATURE("battle.escape_from_trainers",
                   battle::Battle::GetInstance().escape_from_trainers),
     SANGO_FEATURE("battle.dynamax", battle::Battle::GetInstance().dynamax),
+    SANGO_FEATURE("battle.level_caps", battle::Battle::GetInstance().level_caps),
+    SANGO_FEATURE("battle.one_catch_per_zone",
+                  battle::Battle::GetInstance().one_catch_per_zone),
+    SANGO_FEATURE("battle.permadeath", battle::Battle::GetInstance().permadeath),
+    SANGO_FEATURE("wild.scale_levels",
+                  overworld::WildEncounter::GetInstance().scale_levels),
     SANGO_FEATURE("battle.fixed_camera",
                   battle::Battle::GetInstance().fixed_camera),
     SANGO_FEATURE("battle.encounter_animation",

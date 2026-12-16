@@ -242,6 +242,7 @@ void UpdateFrame() {
   // The features of AddFrameListener(), before the characters that they add.
   frame_listeners.Emit();
   overworld::MapCharacter::Update();
+  battle::Battle::UpdateZone();
   overworld::PlacedDecorations::Update();
 #ifdef GAME_ORAS
   overworld::TallGrass::Update();

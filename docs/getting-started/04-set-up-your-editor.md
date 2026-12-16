@@ -26,7 +26,6 @@ in the devkitPro shell.
         "${workspaceFolder}/lib/include",
         "${workspaceFolder}/lib/src",
         "${workspaceFolder}/overlay/include",
-        "${workspaceFolder}/kaizo/include",
         "C:/devkitPro/libctru/include"
       ],
       "defines": [
@@ -64,15 +63,14 @@ project(sango-plugin)
 set(CMAKE_CXX_STANDARD 11)
 
 include_directories(lib/include lib/src
-                    overlay/include kaizo/include
+                    overlay/include
                     "C:/devkitPro/libctru/include")
 
 add_definitions(-D__3DS__ -DGAME_ORAS -DUSE_SANGO_PLUGIN
                 -DPLUGIN_NAME="Sango" -DPLUGIN_VERSION="dev"
                 -DPLUGIN_CREATOR="you")
 
-file(GLOB_RECURSE SOURCES lib/*.cc lib/*.h overlay/*.cc overlay/*.h
-                          kaizo/*.cc kaizo/*.h)
+file(GLOB_RECURSE SOURCES lib/*.cc lib/*.h overlay/*.cc overlay/*.h)
 add_executable(${PROJECT_NAME} ${SOURCES})
 ```
 

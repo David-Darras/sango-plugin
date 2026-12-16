@@ -29,7 +29,7 @@ bool AddPokemonToTeam(savedata::PokemonTeam* team, savedata::PokemonParam* pokem
 
 > **How do you know the signature?** Somebody studied the code of the game
 > (reverse engineering). For the addresses of the library, look at the code
-> that already uses them. Here, `kaizo/src/kaizo_gift.cc` uses the same hook.
+> that already uses them. Here, `lib/src/overworld/gift_pokemon.cc` uses the same hook.
 
 ## Step 2: Write the hook
 

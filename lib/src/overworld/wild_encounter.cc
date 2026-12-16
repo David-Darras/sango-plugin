@@ -36,6 +36,10 @@
 #include "overworld/address.h"
 #include "pokemon/address.h"
 #include "ui/log.h"
+#include "core/utils.h"
+#include "pokemon/edit_pokemon.h"
+#include "savedata/native/pokemon_team.h"
+#include <cmath>
 
 namespace overworld {
 
@@ -210,6 +214,31 @@ u32 WildEncounter::GetEncounterChanceHook(void* work, const void* pattern) {
   }
 }
 
+// The level of a wild Pokemon: the average level of the party, plus or minus
+// the spread of the levels.
+static u8 GetScaledLevel() {
+  auto& team = savedata::PokemonTeam::GetInstance();
+  if (team.count == 0) return 1;
+  f32 sum = 0.0f;
+  f32 sum_squares = 0.0f;
+  for (u32 i = 0; i < team.count; i++) {
+    // The game encrypts the level with the data.
+    pokemon::EditPokemon pkm(*team.pokemons[i], false);
+    const f32 level = (f32)pkm.GetRuntimeData()->level;
+    sum += level;
+    sum_squares += level * level;
+  }
+  const f32 count = (f32)team.count;
+  const f32 mean = sum / count;
+  const f32 variance = sum_squares / count - mean * mean;
+  f32 spread = sqrtf(variance > 0.0f ? variance : 0.0f);
+  if (spread < 1.0f) spread = 1.0f;
+  const s32 range = (s32)spread;
+  s32 level = (s32)mean - range + (s32)core::Utils::GetRandomValue(2 * range + 1);
+  level = level < 1 ? 1 : (level > 100 ? 100 : level);
+  return (u8)level;
+}
+
 bool WildEncounter::GetEncounterPokemonHook(u32 p0, u32 p1) {
   bool result = get_encounter_pokemon_hook(p0, p1);
 
@@ -218,6 +247,10 @@ bool WildEncounter::GetEncounterPokemonHook(u32 p0, u32 p1) {
   PlacedDecorations::OnWildPokemonRolled((WildPokemon*)p0, READ32(p0 + 108));
 
   auto& feat = GetInstance();
+  if (feat.scale_levels) {
+    WildPokemon* wild = (WildPokemon*)p0;
+    for (u32 i = 0; i < READ32(p0 + 108); i++) wild[i].level = GetScaledLevel();
+  }
   if (feat.on_wild_pokemon.IsEmpty()) return result;
 
   feat.on_wild_pokemon.Emit(MapManager::GetInstance().GetMap(), (WildPokemon*)p0,
