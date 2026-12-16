@@ -30,6 +30,10 @@
 
 namespace ui {
 namespace {
+// The filters that only change the colors (RGB to Sepia): the first ones of the
+// list below. The trainers and the environment of a battle take only these.
+constexpr u32 kSimpleFilterCount = 15;
+
 // The color filters of the Pokemon in battle.
 const char* FILTERS[] = {
     "RGB",
@@ -101,6 +105,20 @@ void LoadScreenshotPage(MainApplication& app, void* args) {
                       "on.");
 }
 
+void LoadFiltersPage(MainApplication& app, void* args) {
+  auto& ctx = renderer::ModelFilter::GetInstance();
+  app.Add("Pokemon", ctx.filter)
+     .WithArray(FILTERS, SIZE(FILTERS))
+     .WithDescription("In battle and in the menus.")
+     .Add("Trainers", ctx.trainer_filter)
+     .WithArray(FILTERS, kSimpleFilterCount)
+     .WithDescription("In battle. Only the filters that change the colors.")
+     .Add("Environment", ctx.environment_filter)
+     .WithArray(FILTERS, kSimpleFilterCount)
+     .WithDescription("In battle: the ground, the sky and the platforms. Only "
+                      "the filters that change the colors.");
+}
+
 void LoadGraphicsPage(MainApplication& app, void* args) {
   // The first circle follows the drawing of the screens: the top, then
   // clockwise. The next circle (L / R) has the other pages.
@@ -112,8 +130,7 @@ void LoadGraphicsPage(MainApplication& app, void* args) {
      .Add("Outlines", LoadOutlinesPage)
      .Add("Scene", LoadModelViewerPage)
      .Add("Diffuse Light", LoadDiffuseLightPage)
-     .Add("Pokemon Filter", renderer::ModelFilter::GetInstance().filter)
-     .WithArray(FILTERS, SIZE(FILTERS))
+     .Add("Filters", LoadFiltersPage)
      .Add("Model Loader", LoadModelLoaderPage);
 }
 } // namespace ui

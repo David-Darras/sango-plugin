@@ -221,6 +221,10 @@ const Setting kSettings[] = {
                   renderer::Lighting::GetInstance().diffuse_color),
     SANGO_FEATURE("graphics.pokemon_filter",
                   renderer::ModelFilter::GetInstance().filter),
+    SANGO_FEATURE("graphics.trainer_filter",
+                  renderer::ModelFilter::GetInstance().trainer_filter),
+    SANGO_FEATURE("graphics.environment_filter",
+                  renderer::ModelFilter::GetInstance().environment_filter),
     // Title screen.
     SANGO_FEATURE("title.top_video",
                   ui::TitleScreen::GetInstance().top_video),

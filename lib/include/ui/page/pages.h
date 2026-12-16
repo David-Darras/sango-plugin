@@ -108,6 +108,7 @@ void LoadGraphicsPage(MainApplication& app, void* args);
 /// The FPS on the screen, the frame rate and the speed of the game.
 void LoadFpsPage(MainApplication& app, void* args);
 void LoadOutlinesPage(MainApplication& app, void* args);
+void LoadFiltersPage(MainApplication& app, void* args);
 void LoadAmbientLightPage(MainApplication& app, void* args);
 void LoadDiffuseLightPage(MainApplication& app, void* args);
 // The panes of the 2D layouts of the game (ORAS): the layouts of the screen,

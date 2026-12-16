@@ -142,6 +142,9 @@ constexpr uptr kLoadAnimation = GAME_ADDRESS(0x006FF9EC, 0x0074E908);
 constexpr uptr kStartSideEntry = GAME_ADDRESS(0, 0x00750BB8);
 /// Adds the 3D model of a trainer to the battle scene. ORAS only.
 constexpr uptr kAddTrainerModelToScene = GAME_ADDRESS(0, 0x0074E05C);
+/// Adds the parts of a trainer to the scene, one by one with the scene
+/// functions. ORAS only.
+constexpr uptr kTrainerPartsToScene = GAME_ADDRESS(0, 0x00456080);
 /// Loads a sequence of the battle scene and starts it (the scene, the file),
 /// and the function that returns true when the sequence is finished (the scene,
 /// true to keep the resources). ORAS only.

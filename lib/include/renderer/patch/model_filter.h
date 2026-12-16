@@ -34,7 +34,11 @@ struct H3dModel;
 
 /// The settings of renderer::ModelFilter.
 struct ModelFilterSettings {
-  TextureFilter filter = TextureFilter::kNormal; ///< The filter.
+  TextureFilter filter = TextureFilter::kNormal; ///< The Pokémon.
+  /// The trainers of a battle. Only the filters up to Sepia.
+  TextureFilter trainer_filter = TextureFilter::kNormal;
+  /// The platforms and the environment of a battle. Same limit.
+  TextureFilter environment_filter = TextureFilter::kNormal;
 };
 static_assert(std::is_standard_layout<ModelFilterSettings>::value,
               "ModelFilterSettings must have standard layout");
@@ -49,6 +53,9 @@ struct ModelFilter : public ModelFilterSettings {
   /// adds them to the scene only once, so a new filter, or a filter that moves,
   /// would not show without it.
   static void Update();
+  /// Gives the filter of a model, and returns false when the model has none:
+  /// it is not one that the filters change.
+  static bool FilterOf(const H3dModel* model, TextureFilter& filter);
   static bool IsInBattle();
   static bool IsBattlePokemonModel(const H3dModel* h3d_model);
   static bool IsBattleTrainerModel(const H3dModel* h3d_model);
