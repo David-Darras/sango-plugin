@@ -207,7 +207,8 @@ void MainApplication::InitializeTouch() {
   // reach with the stylus.
   // The buttons stay on the first line: the name of the entry is under them.
   touch_[kTouchHelp].Initialize(294, 1, 22, 13);
-  touch_[kTouchWalk].Initialize(240, 1, 50, 13);
+  // Bottom right: "Game" gives the buttons to the game, "Plugin" takes them back.
+  touch_[kTouchWalk].Initialize(258, 216, 62, 24);
   touch_[kTouchUndo].Initialize(268, 0, 52, 22);
   touch_[kTouchOff].Initialize(10, kEditorY + 10, 145, 50);
   touch_[kTouchOn].Initialize(165, kEditorY + 10, 145, 50);
@@ -459,14 +460,6 @@ void MainApplication::DrawToast() const {
 void MainApplication::DrawBottomPage(sys::Graphics& graphics) {
   painter_->DrawBottomOverlay(graphics);
 
-  if (IsWalking()) {
-    // The bottom screen belongs to the game: only a line of text.
-    sys::Graphics::DrawRect(0, 224, 320, 16, theme_.background_color);
-    sys::Graphics::SetTextScale(0.45f, 0.45f);
-    DrawLabel(6, 227, u"Walk mode.   {L} + {R}: back to the menu.",
-              theme_.selected_text_color);
-    return;
-  }
   if (!IsOpened() || !painter_->ShowBottom()) return;
 
   // The opening and the closing fade the screen: 100 % transparent at the
@@ -514,6 +507,7 @@ void MainApplication::DrawBottomPage(sys::Graphics& graphics) {
     DrawTouch(kTouchMinimize, u"-", false);
     draw_dx_ = 0;
     DrawCloseCross(kTouchCloseMenu);
+    DrawTouch(kTouchWalk, IsWalking() ? u"Plugin" : u"Game", IsWalking());
     if (HasNote()) {
       draw_dx_ = SlideOffset(kTouchNote);
       DrawTouch(kTouchNote, u"?", false);
@@ -795,6 +789,8 @@ void MainApplication::ReadTouch(const PageItem& entry, Input& input) {
   if (UsesList()) {
     touch_[kTouchMinimize].Update();
     touch_[kTouchCloseMenu].Update();
+    touch_[kTouchWalk].Update();
+    if (touch_[kTouchWalk].IsReleased()) input.walk = true;
     if (HasNote()) {
       touch_[kTouchNote].Update();
       if (touch_[kTouchNote].IsReleased()) OpenNote();
@@ -2100,6 +2096,14 @@ void MainApplication::DrawList(u32 selected) const {
 
 void MainApplication::Update(sys::Controller& controller) {
   if (UpdateOpenState(controller)) return;
+
+  // Walk mode: the game gets the buttons, the page is frozen. Only the
+  // button of the bottom right gives the buttons back to the menu.
+  if (IsWalking()) {
+    touch_[kTouchWalk].Update();
+    if (touch_[kTouchWalk].IsReleased()) SetWalking(false);
+    return;
+  }
 
   if (is_radial_open_) {
     UpdateRadial(controller);

@@ -53,7 +53,6 @@ void LoadPlayPage(MainApplication& app, void* args);
 /// The party, the boxes, the shiny rate and the tools for the team.
 void LoadTeamPage(MainApplication& app, void* args);
 /// The bag, the money and the Berry trees.
-void LoadBagPage(MainApplication& app, void* args);
 /// The plugin: the menu, the save slots, the diagnostics and the rules.
 void LoadToolsPage(MainApplication& app, void* args);
 /// The objects of the current map: decorations, props, hidden items, layout.

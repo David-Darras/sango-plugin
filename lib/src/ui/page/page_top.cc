@@ -40,32 +40,19 @@
 namespace ui {
 // The first page: a circle of eight buttons, the first one on top, then
 // clockwise. The first five are what the player uses most: the helpers, the
-// team, the bag, the places and the battles. Then the graphics, everything
+// Pokemon, the sound, the places and the battles. Then the graphics, everything
 // that the save file holds, and the plugin itself. X opens the pinned
 // entries from any page.
 void LoadTopPage(MainApplication& app, void* args) {
   app.AsPie()
      .Add("Play", LoadPlayPage)
      .Add("Pokemon", LoadTeamPage)
-     .Add("Bag", LoadBagPage)
-     .Add("World", LoadOverworldPage)
+     .Add("Sound", LoadSoundPage)
+     .Add("Overworld", LoadOverworldPage)
      .Add("Battle", LoadBattlePage)
      .Add("Graphics", LoadGraphicsPage)
      .Add("Save Data", LoadSavePage)
      .Add("Plugin", LoadToolsPage);
-}
-
-// The bag, the money and the Berry trees.
-void LoadBagPage(MainApplication& app, void* args) {
-  app.AddSection("Items")
-     .Add("Bag Items", LoadSaveDataBagItemsPage)
-     .Add("Repel", LoadSaveDataRepelPage)
-     .AddSection("Money")
-     .Add("Money And Battle Points", LoadSaveDataTrainerPage)
-     .WithDescription("The money, the Battle Points and the trainer card.")
-     .AddSection("More")
-     .Add("Bag Order And Shortcuts", LoadSaveDataBagMetadataPage)
-     .Add("Berry Trees", LoadSaveDataBerryTreePage);
 }
 
 // The tables of the game (the species, the moves, the items, the types).

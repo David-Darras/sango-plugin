@@ -160,8 +160,9 @@ void LoadPlayPage(MainApplication& app, void* args) {
      .WithDescription("1 is the normal speed.")
      .Add("Wild Encounters", overworld::WildEncounter::GetInstance().mode)
      .WithArray(kEncounterModeNames, SIZE(kEncounterModeNames))
-     .WithDescription("Normal, never, or at each step.")
-     .Add("Instant Egg Hatch",
+     .WithDescription("Normal, never, or at each step.");
+  LoadShinyPage(app, nullptr);
+  app.Add("Instant Egg Hatch",
           overworld::DayCare::GetInstance().instant_egg_hatch)
      .WithCallback(overworld::DayCare::ApplyEggHatch)
      .Add("Noclip", CheatCodeId::kNoclip)
@@ -179,6 +180,6 @@ void LoadPlayPage(MainApplication& app, void* args) {
      .Add("Flight", LoadFlightPage)
      .Add("Ride", LoadRidePage)
 #endif
-     .Add("Sound", LoadSoundPage);
+      ;
 }
 } // namespace ui

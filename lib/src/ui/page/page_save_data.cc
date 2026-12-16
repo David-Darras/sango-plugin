@@ -219,7 +219,7 @@ static void HealTeam(void*) {
 // The folder of the changes of all the Pokemon of the team.
 void LoadSaveDataWholeTeamPage(MainApplication& app, void*) {
   auto& team = savedata::PokemonTeam::GetInstance();
-  app.AddSection("Whole Team")
+  app.AddSection("Whole Party")
      .Add("Pokemon Count", team.count)
      .WithBounds(0, 6)
      .WithDescription("The number of Pokemon in the team. Change it with "
@@ -487,7 +487,7 @@ void LoadSaveDataTeamPage(MainApplication& app, void* args) {
     species[i] = i < data.count ? GetSpecies(data.pokemons[i]->core) : 0;
   }
 
-  app.AddSection("Team")
+  app.AddSection("Party")
      .Add("Slot", slot_idx)
      .WithArray(GetNumberedNames("Slot %u", 6), 6)
      .WithIcons(IconKind::kPokemon, species)
@@ -1218,7 +1218,7 @@ void LoadSaveDataBerryTreePage(MainApplication& app, void* args) {
 // The Pokemon of the save: the team, the PC and the other places.
 static void LoadSavePokemonPage(MainApplication& app, void* args) {
   auto& fusion = savedata::Fusion::GetInstance();
-  app.Add("Team", LoadSaveDataTeamPage)
+  app.Add("Party", LoadSaveDataTeamPage)
      .Add("PC Boxes", LoadSaveDataPokemonBoxPage)
      .Add("Battle Box", LoadSaveDataBattleBoxPage)
      .Add("Day Care", LoadSaveDataDayCarePage)
@@ -1233,8 +1233,7 @@ static void LoadSavePokemonPage(MainApplication& app, void* args) {
 static void LoadSaveBagPage(MainApplication& app, void* args) {
   app.Add("Bag Items", LoadSaveDataBagItemsPage)
      .Add("Bag Order And Shortcuts", LoadSaveDataBagMetadataPage)
-     .Add("Repel", LoadSaveDataRepelPage)
-     .Add("Berry Trees", LoadSaveDataBerryTreePage);
+     .Add("Repel", LoadSaveDataRepelPage);
 }
 
 // The trainer: the card, the options of the game and the menu of the map.

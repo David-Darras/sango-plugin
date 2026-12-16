@@ -54,16 +54,14 @@ void LoadShinyPage(MainApplication& app, void* args) {
 // the tools that change them.
 void LoadTeamPage(MainApplication& app, void* args) {
   app.AddSection("Party And Boxes")
-     .Add("Team", LoadSaveDataTeamPage)
+     .Add("Party", LoadSaveDataTeamPage)
      .Add("PC Boxes", LoadSaveDataPokemonBoxPage)
      .Add("Battle Box", LoadSaveDataBattleBoxPage)
      .Add("Day Care", LoadSaveDataDayCarePage)
      .AddSection("Tools")
-     .Add("Whole Team", LoadSaveDataWholeTeamPage)
+     .Add("Whole Party", LoadSaveDataWholeTeamPage)
      .WithDescription("The count, the heal, the HP and the changes of all "
                       "the team.");
-  // One entry: it stays in the page, not in a folder.
-  LoadShinyPage(app, nullptr);
 }
 
 // The rules of the game for the Pokemon, and the randomizers.

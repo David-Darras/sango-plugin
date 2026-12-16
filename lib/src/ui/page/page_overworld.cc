@@ -537,6 +537,7 @@ void LoadOverworldPage(MainApplication& app, void* args) {
      .Add("Camera", LoadOverworldCameraPage)
      .Add("Field Moves", LoadOverworldFieldMovePage)
      .Add("Encounters", LoadOverworldEncounterPage)
+     .Add("Berry Trees", LoadSaveDataBerryTreePage)
      .Add("Applications", LoadAppPage);
 }
 
