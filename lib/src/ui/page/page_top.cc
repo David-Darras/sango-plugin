@@ -17,59 +17,63 @@
 
 /**
  * @file page_top.cc
- * @brief The root page of the overlay.
+ * @brief The root page of the overlay and the pages that group the others.
+ *
+ * Rules of the tree:
+ * - a page has 9 entries or less when it can (one screen of the list);
+ * - what the player uses most is at the top of the page, not in a folder;
+ * - the rest is in a folder (a page of its own), never 3 screens of scroll;
+ * - the tree is 3 levels deep at most for the usual features.
  */
 
 #include "battle/patch/game_extension.h"
 #include "core/native/event_manager.h"
-#include "core/patch/game_speed.h"
 #include "core/patch/studio_features.h"
 #include "core/problems.h"
 #include "savedata/native/pokemon_team.h"
 #include "savedata/native/savedata.h"
 #include "ui/main_application.h"
 #include "ui/page/pages.h"
-#include "ui/performance_overlay.h"
 
 namespace ui {
-namespace {
-const c8* kFrameRateNames[] = {"Default", "30 FPS", "60 FPS"};
-} // namespace
-
 // The first page: a circle of eight buttons, the first one on top, then
-// clockwise. X opens the pinned entries from any page.
+// clockwise. The first five are what the player uses most: the helpers, the
+// team, the bag, the places and the battles. Then the graphics, everything
+// that the save file holds, and the plugin itself. X opens the pinned
+// entries from any page.
 void LoadTopPage(MainApplication& app, void* args) {
   app.AsPie()
-     .Add("Overworld", LoadOverworldPage)
-     .Add("Graphics", LoadGraphicsPage)
+     .Add("Play", LoadPlayPage)
+     .Add("Team", LoadTeamPage)
+     .Add("Bag", LoadBagPage)
+     .Add("World", LoadOverworldPage)
      .Add("Battle", LoadBattlePage)
-     .Add("Database", LoadDatabasePage)
-     .Add("Save", LoadSavePage)
-     .Add("Settings", LoadSettingsPage)
-     .Add("Cheats", LoadCheatsPage)
-     .Add("Sound", LoadSoundPage);
+     .Add("Graphics", LoadGraphicsPage)
+     .Add("Save Data", LoadSavePage)
+     .Add("Plugin", LoadToolsPage);
 }
 
-// The tables of the game and the rules for the Pokemon.
+// The bag, the money and the Berry trees.
+void LoadBagPage(MainApplication& app, void* args) {
+  app.AddSection("Items")
+     .Add("Bag Items", LoadSaveDataBagItemsPage)
+     .Add("Repel", LoadSaveDataRepelPage)
+     .AddSection("Money")
+     .Add("Money And Battle Points", LoadSaveDataTrainerPage)
+     .WithDescription("The money, the Battle Points and the trainer card.")
+     .AddSection("More")
+     .Add("Bag Order And Shortcuts", LoadSaveDataBagMetadataPage)
+     .Add("Berry Trees", LoadSaveDataBerryTreePage);
+}
+
+// The tables of the game (the species, the moves, the items, the types).
+// They are in Sango Studio: the menu does not show them.
 void LoadDatabasePage(MainApplication& app, void* args) {
   app.AsPie();
   LoadGameDataPage(app, args);
-  app.AddSection("Pokemon")
-     .Add("Rules And Randomizers", LoadPokemonPage);
   if (PageExtensions::GetInstance().data_section != nullptr) {
     PageExtensions::GetInstance().data_section(app);
   }
-}
-
-// The speed of the game: the FPS on the screen, the frame rate and the speed.
-void LoadFpsPage(MainApplication& app, void* args) {
-  app.Add("Show FPS", PerformanceOverlay::GetInstance().is_enabled)
-     .Add("Frame Rate", core::GameSpeed::GetInstance().frame_rate)
-     .WithArray(kFrameRateNames, SIZE(kFrameRateNames))
-     .WithDescription("Game: the engine chooses (30 frames in the field). "
-         "60 FPS is smoother, but some animations and scripts run too fast.")
-     .Add("Game Speed", core::GameSpeed::GetInstance().game_speed)
-     .WithBounds(1, 6);
 }
 
 void ResetEverything(void*) {
@@ -81,25 +85,24 @@ void ResetEverything(void*) {
   }
 }
 
-void StartWalk(void*) { MainApplication::GetInstance().StartWalking(); }
 void OpenSearchPage(void*) { MainApplication::GetInstance().OpenSearch(); }
 
-void LoadSettingsPage(MainApplication& app, void* args) {
-  app.AddSection("Tools")
+// The plugin itself: the menu, the save slots, the diagnostics, the rules.
+void LoadToolsPage(MainApplication& app, void* args) {
+  app.AddSection("Menu")
      .Add("Search", OpenSearchPage)
-     .Add("Walk Mode", StartWalk)
-     .WithDescription("The game gets the buttons while the menu stays "
-         "open. L + R go back to the menu.")
-     .AddSection("Game")
-     .Add("Title Screen", LoadTitleScreenPage)
-     .AddSection("Plugin")
      .Add("Plugin Theme", LoadThemePage)
+     .AddSection("Save File")
+     .Add("Slots", LoadSaveSlotsPage)
+     .AddSection("Diagnostics")
      .Add("Log", LoadLogPage);
   // The page shows only when there is something to read in it.
   if (core::Problems::GetCount() != 0) {
     app.Add("Problems", LoadProblemsPage);
   }
   app.Add("System", LoadSystemPage)
+     .AddSection("Game")
+     .Add("Rules And Randomizers", LoadPokemonPage)
      .AddSection("Reset")
      .Add("Reset Everything", ResetEverything)
      .WithConfirm()

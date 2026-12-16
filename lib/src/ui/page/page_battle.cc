@@ -107,17 +107,17 @@ static void OnBattlePageClosed(menu_callback_t page) {
 }
 #endif
 
-void LoadBattleSettingsPage(MainApplication& app, void* args) {
-#ifdef GAME_ORAS
-  MainApplication::SetPageClosedCallback(OnBattlePageClosed);
-#endif
-  auto& ctx = battle::Battle::GetInstance();
+// The change of a battle option: the short intro changes choreography files,
+// and the shiny entry reads its option again.
+static void ApplyBattleChange(void*) {
+  battle::ShinyEntry::Refresh();
+  battle::MoveChoreographies::Invalidate();
+}
 
-  app.OnChange([](void*) {
-       battle::ShinyEntry::Refresh();
-       // The short intro changes choreography files: they are built again.
-       battle::MoveChoreographies::Invalidate();
-     })
+// The folder of the rewards and of the rules that make the game harder.
+static void LoadBattleRewardsPage(MainApplication& app, void* args) {
+  auto& ctx = battle::Battle::GetInstance();
+  app.OnChange(ApplyBattleChange)
      .AddSection("Multipliers")
      .Add("Experience", ctx.exp_multiplier)
      .WithFactor(0.5f)
@@ -130,12 +130,23 @@ void LoadBattleSettingsPage(MainApplication& app, void* args) {
      .WithBounds(0, 20)
      .AddSection("Challenge Rules")
      .Add("Same Catch Rate For Every Ball", ctx.same_ratio_for_all_pokeball)
-     .Add("Team Faints Together", ctx.sync_team_hp)
-     .AddSection("Display")
+     .Add("Team Faints Together", ctx.sync_team_hp);
+}
+
+// The folder of what the battle screen shows.
+static void LoadBattleDisplayPage(MainApplication& app, void* args) {
+  auto& ctx = battle::Battle::GetInstance();
+  app.OnChange(ApplyBattleChange)
      .Add("Type Helper", ctx.show_type_helper)
      .Add("HP Bar Gradient", ctx.hp_gradient)
      .Add("No Shader", ctx.no_shader)
-     .AddSection("Animations")
+     .Add("Real Pokemon Sizes", ctx.fix_pokemon_size);
+}
+
+// The folder of the animations and of the camera.
+static void LoadBattleAnimationsPage(MainApplication& app, void* args) {
+  auto& ctx = battle::Battle::GetInstance();
+  app.OnChange(ApplyBattleChange)
 #ifdef GAME_ORAS
      .Add("Short Trainer Intro", ctx.short_trainer_intro)
 #endif
@@ -152,8 +163,14 @@ void LoadBattleSettingsPage(MainApplication& app, void* args) {
 #ifdef GAME_ORAS
      .Add("Show Shiny Effect", battle::ShinyEntry::GetInstance().is_enabled)
 #endif
+      ;
+}
+
 #ifdef GAME_ORAS
-     .AddSection("Trainer Models")
+// The folder of the 3D models of the trainers.
+static void LoadBattleTrainerModelsPage(MainApplication& app, void* args) {
+  MainApplication::SetPageClosedCallback(OnBattlePageClosed);
+  app.OnChange(ApplyBattleChange)
      .Add("XY Trainer Models",
           battle::TrainerModelExtension::GetInstance().is_enabled)
      .WithDescription("On: the trainers that have a model of Pokemon X and Y "
@@ -166,19 +183,36 @@ void LoadBattleSettingsPage(MainApplication& app, void* args) {
                       "Poke Ball. The models of X and Y need the files of "
                       "sango-studio/trainer/xy_model. Applies at the next "
                       "battle.")
-     .Add("Player Picture", LoadPlayerPicturePage)
+     .Add("Player Picture", LoadPlayerPicturePage);
+}
 #endif
-     // The options that are already on in the game: the player rarely
-     // changes them, so they come last.
-     .AddSection("Game Rules")
+
+// The folder of the options that are already on in the game: the player
+// rarely changes them.
+static void LoadBattleRulesPage(MainApplication& app, void* args) {
+  auto& ctx = battle::Battle::GetInstance();
+  app.OnChange(ApplyBattleChange)
 #ifdef GAME_ORAS
      .Add("Always Escape Wild", ctx.always_escape_wild)
      .Add("Escape From Trainers", ctx.escape_from_trainers)
 #endif
      .Add("No Items", ctx.no_items)
      .Add("No Mega Evolution Limit", ctx.no_mega_restriction)
-     .Add("Several Megas In A Turn", ctx.several_megas_per_turn)
-     .Add("Real Pokemon Sizes", ctx.fix_pokemon_size);
+     .Add("Several Megas In A Turn", ctx.several_megas_per_turn);
+}
+
+void LoadBattleSettingsPage(MainApplication& app, void* args) {
+#ifdef GAME_ORAS
+  MainApplication::SetPageClosedCallback(OnBattlePageClosed);
+#endif
+  app.AsPie()
+     .Add("Rewards And Challenge", LoadBattleRewardsPage)
+     .Add("Display", LoadBattleDisplayPage)
+     .Add("Animations", LoadBattleAnimationsPage)
+#ifdef GAME_ORAS
+     .Add("Trainer Models", LoadBattleTrainerModelsPage)
+#endif
+     .Add("Game Rules", LoadBattleRulesPage);
 }
 
 void LoadBattleSetupPage(MainApplication& app, void* args) {
@@ -621,18 +655,16 @@ void LoadTrainerBattlePage(MainApplication& app, void* args) {
 }
 #endif
 
+// Settings, then the battles that the player can start now. The editor of
+// the battle that runs is in Sango Studio and in the test tools: not here.
 void LoadBattlePage(MainApplication& app, void* args) {
   app.AsPie()
-     .AddSection("Options")
      .Add("Settings", LoadBattleSettingsPage)
-
-     .AddSection("Start a Battle")
      .Add("Wild Battle Setup", LoadBattleSetupPage)
 #ifdef GAME_ORAS
      .Add("Trainer Battle", LoadTrainerBattlePage)
      .Add("Static Encounters", LoadStaticEncounterPage)
 #endif
-     .AddSection("Current Battle")
-     .Add("Live Battle", LoadBattleLivePage);
+      ;
 }
 } // namespace ui

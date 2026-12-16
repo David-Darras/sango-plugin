@@ -22,7 +22,9 @@
 
 #include "renderer/patch/lighting.h"
 #include "renderer/patch/model_filter.h"
+#include "core/patch/game_speed.h"
 #include "ui/main_application.h"
+#include "ui/performance_overlay.h"
 #include "ui/page/page_common.h"
 #include "ui/page/pages.h"
 #include "ui/free_camera_application.h"
@@ -122,18 +124,22 @@ void LoadFiltersPage(MainApplication& app, void* args) {
                       "change the colors here.");
 }
 
+static const c8* kFrameRateNames[] = {"Default", "30 FPS", "60 FPS"};
+
+// The page Graphics: the frame rate first, then the look of the 3D scenes.
 void LoadGraphicsPage(MainApplication& app, void* args) {
-  // The first circle follows the drawing of the screens: the top, then
-  // clockwise. The next circle (L / R) has the other pages.
-  app.AsPie()
-     .Add("FPS", LoadFpsPage)
-     .Add("Screenshot", LoadScreenshotPage)
-     .Add("Ambient Light", LoadAmbientLightPage)
-     .Add("Layouts", LoadLayoutsPage)
-     .Add("Outlines", LoadOutlinesPage)
-     .Add("Scene", LoadModelViewerPage)
-     .Add("Diffuse Light", LoadDiffuseLightPage)
+  app.AddSection("Speed")
+     .Add("Show FPS", PerformanceOverlay::GetInstance().is_enabled)
+     .Add("Frame Rate", core::GameSpeed::GetInstance().frame_rate)
+     .WithArray(kFrameRateNames, SIZE(kFrameRateNames))
+     .WithDescription("Game: the engine chooses (30 frames in the field). "
+         "60 FPS is smoother, but some animations and scripts run too fast.")
+     .AddSection("Look")
      .Add("Filters", LoadFiltersPage)
-     .Add("Model Loader", LoadModelLoaderPage);
+     .Add("Outlines", LoadOutlinesPage)
+     .Add("Ambient Light", LoadAmbientLightPage)
+     .Add("Diffuse Light", LoadDiffuseLightPage)
+     .AddSection("Screen")
+     .Add("Screenshot", LoadScreenshotPage);
 }
 } // namespace ui

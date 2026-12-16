@@ -549,10 +549,14 @@ void PageItem::GetValueText(c16* buffer) const {
 }
 
 void PageItem::GetNameText(c16* buffer) const {
-  // An entry that runs a function with A starts with the icon of the A
-  // button.
-  const c16* prefix =
-      (callback_ == nullptr || type_ == kTypeMenu) ? u"" : u" ";
+  // The icon of the button that runs the function: A for a line that only
+  // runs it, X for a line with a value (A edits the value, X runs). A switch
+  // has none: A only turns it on and off.
+  const c16* prefix = u"";
+  if (callback_ != nullptr && type_ != kTypeMenu && type_ != kTypeBoolean &&
+      type_ != kTypeCheatCode) {
+    prefix = HasValue() && !IsReadOnly() ? u"\uE002" : u"\uE000";
+  }
   core::Utils::Format(buffer, u"%ls%s", prefix,
                       name_ != nullptr ? name_ : "");
 }

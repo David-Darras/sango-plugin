@@ -47,12 +47,32 @@ struct PageExtensions {
 
 // The top page: one entry for each family below, then the quick access.
 void LoadTopPage(MainApplication& app, void* args);
+/// The helpers of the player: the favorites at the top, then one folder for
+/// the movement, the fishing, the followers, the flight, the ride and the sound.
+void LoadPlayPage(MainApplication& app, void* args);
+/// The party, the boxes, the shiny rate and the tools for the team.
+void LoadTeamPage(MainApplication& app, void* args);
+/// The bag, the money and the Berry trees.
+void LoadBagPage(MainApplication& app, void* args);
+/// The plugin: the menu, the save slots, the diagnostics and the rules.
+void LoadToolsPage(MainApplication& app, void* args);
+/// The objects of the current map: decorations, props, hidden items, layout.
+void LoadMapObjectsPage(MainApplication& app, void* args);
+
+// The pages of the save data that the roots Team and Bag open too.
+void LoadSaveDataTeamPage(MainApplication& app, void* args);
+void LoadSaveDataPokemonBoxPage(MainApplication& app, void* args);
+void LoadSaveDataBattleBoxPage(MainApplication& app, void* args);
+void LoadSaveDataDayCarePage(MainApplication& app, void* args);
+void LoadSaveDataBagItemsPage(MainApplication& app, void* args);
+void LoadSaveDataBagMetadataPage(MainApplication& app, void* args);
+void LoadSaveDataRepelPage(MainApplication& app, void* args);
+void LoadSaveDataBerryTreePage(MainApplication& app, void* args);
+void LoadSaveDataTrainerPage(MainApplication& app, void* args);
 
 // The characters: the player and the people of the map, all the same.
 void LoadCharactersPage(MainApplication& app, void* args);
 
-// The cheats: features that are fun but do not change the data of the game.
-void LoadCheatsPage(MainApplication& app, void* args);
 void LoadOverworldCameraPage(MainApplication& app, void* args);
 
 // The actions of the Overworld page: the applications (PC, Move Reminder...),
@@ -99,14 +119,10 @@ void LoadSaveSlotsPage(MainApplication& app, void* args);
 void LoadSavePage(MainApplication& app, void* args);
 /// The tables of the game and the rules for the Pokemon.
 void LoadDatabasePage(MainApplication& app, void* args);
-/// The speed, the title screen, the theme, the log and the system.
-void LoadSettingsPage(MainApplication& app, void* args);
 
 // The graphics (lighting, filters, layouts and the model loader), the
 // scripts, the title screen and the system.
 void LoadGraphicsPage(MainApplication& app, void* args);
-/// The FPS on the screen, the frame rate and the speed of the game.
-void LoadFpsPage(MainApplication& app, void* args);
 void LoadOutlinesPage(MainApplication& app, void* args);
 void LoadFiltersPage(MainApplication& app, void* args);
 void LoadAmbientLightPage(MainApplication& app, void* args);

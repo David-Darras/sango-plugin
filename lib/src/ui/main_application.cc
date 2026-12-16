@@ -1010,25 +1010,6 @@ bool MainApplication::UpdateOpenState(sys::Controller& controller) {
   if (is_closing_) return true;
   ItemCategories::Step();
 
-  // L + R together: walk mode. The menu stays on the screen and the game
-  // gets the buttons, so the player can walk around with the overlay.
-  const bool is_combo =
-      controller.IsKeyDown(Key::kL) && controller.IsKeyDown(Key::kR);
-  const bool combo_started = is_combo && !was_walk_combo_;
-  was_walk_combo_ = is_combo;
-  if (is_walking_) {
-    if (combo_started) {
-      SetWalking(false);
-    } else {
-      RefreshIfPlaceChanged();
-    }
-    return true;
-  }
-  if (combo_started) {
-    SetWalking(true);
-    return true;
-  }
-
   return false;
 }
 
@@ -1987,6 +1968,10 @@ void MainApplication::DrawList(u32 selected) const {
       sys::Graphics::DrawRect(left + 2, y + 7, 3, 4,
                               theme_.selected_text_color);
     }
+    // A rectangle resets the scale of the texts: without this, the text of
+    // the chosen line (the one with a bar) would be drawn bigger.
+    sys::Graphics::SetTextScale(kListTextScale100 / 100.0f,
+                                kListTextScale100 / 100.0f);
     entry.GetNameText(name);
     entry.GetValueText(value);
     const bool is_menu = entry.GetType() == kTypeMenu;
@@ -2008,6 +1993,24 @@ void MainApplication::DrawList(u32 selected) const {
     }
     DrawLabel(left + 8, y + 3, name, color);
     DrawLabel(value_x, y + 3, value, color);
+
+    // The icon of the value (Pokemon, item, type...), at half size, on the
+    // left of the value. It shows only when it fits after the name.
+    const IconKind kind = entry.GetIconKind();
+    if (kind == IconKind::kNone) continue;
+    const s32 icon_x = value_x - kLineIconWidth - 2;
+    if (icon_x < left + 8 + name_width + 4) continue;
+    // While Up / Down stay pressed, only the icons that are ready show.
+    const u32 icon = entry.GetIconId((u32)entry.GetIndex());
+    IconPool& icons = IconPool::GetInstance();
+    const s32 slot = icons.Acquire(IconPool::kFirstLineSlot,
+                                   IconPool::kLineSlotCount, kind, icon,
+                                   hold_frames_ < kHoldNoLoadFrames);
+    if (slot < 0) continue;
+    icons.Draw(slot, kind, icon, icon_x,
+               y + 3 + (kListRowHeight - 2 - kLineIconHeight) / 2,
+               kLineIconWidth, kLineIconHeight, Color(1, 1, 1, fade_));
+    // The icon is a rectangle too: the next line sets its scale again.
   }
   // The bar of the list, on the right.
   if (entries_count_ > kListRows) {
@@ -2349,6 +2352,8 @@ void MainApplication::Open(menu_callback_t load_menu, void* args,
                            const c8* title) {
   if (contexts_count_ >= kMaxContexts) return;
 
+  // The page that opens this one keeps its scroll for the way back.
+  if (contexts_count_ > 0) GetContext().list_offset = list_offset_;
   contexts_[contexts_count_].Initialize(load_menu, args, title);
   contexts_count_++;
   is_context_open_ = false;
@@ -2374,6 +2379,13 @@ void MainApplication::Open(menu_callback_t load_menu, void* args,
   is_color_numpad_ = false;
   BuildOpenPage();
   FinishLoad();
+  // A list opens with its first line selected. A circle of buttons and the
+  // search select nothing until a key moves.
+  if (!is_pie_ && !is_search_page_ && entries_count_ > 0) {
+    is_picked_ = true;
+    ShowSelectedInList();
+    list_seen_ = GetSelectedIndex();
+  }
   StartTransition(1);
   // The old swatch of the color picker shows the color of the page opening.
   if (args != nullptr && (load_menu == LoadColorPage ||
@@ -2394,7 +2406,7 @@ void MainApplication::Close() {
 
   MenuContext& ctx = GetContext();
   is_list_view_ = true;
-  list_offset_ = 0;
+  list_offset_ = ctx.list_offset;
   list_scroll_ = 0;
   is_list_touch_ = false;
   list_seen_ = 0xFFFF;
@@ -2411,6 +2423,13 @@ void MainApplication::Close() {
   flash_frames_ = 0;
   BuildOpenPage();
   FinishLoad();
+  // Back to a list: the line that opened the page is selected again, and
+  // the list shows it. A circle of buttons selects nothing until a key moves.
+  if (!is_pie_ && entries_count_ > 0) {
+    is_picked_ = true;
+    ShowSelectedInList();
+    list_seen_ = GetSelectedIndex();
+  }
   StartTransition(-1);
 }
 

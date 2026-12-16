@@ -23,6 +23,7 @@
 #pragma once
 
 #include "common.h"
+#include "overworld/native/tile.h"
 #include "pokemon/patch/model_loader.h"
 
 namespace overworld {
@@ -60,6 +61,8 @@ public:
   static constexpr u32 kMaxPatches = 96;
   static constexpr u32 kMaxRadius = 100;
 
+  /// The menu switch "Tall Grass Everywhere": it sets the other settings.
+  bool everywhere = false;
   bool is_enabled = false;
   u32 mix = kMixAll;
   u32 radius = 5; ///< The distance in tiles around the player.
@@ -101,11 +104,12 @@ private:
     s32 tile_z = 0;
     Kind kind = kGreen;
     bool is_used = false;
+    bool is_marked = false; ///< The tile of the patch permits encounters.
   };
 
   static constexpr u32 kShowDelayFrames = 20;
   static constexpr u32 kRefreshFrames = 6;
-  static constexpr u32 kBuildsPerRefresh = 3;
+  static constexpr u32 kBuildsPerRefresh = 6;
   static constexpr u32 kBattleTimeoutFrames = 1800;
   static constexpr f32 kHiddenHeight = -10000.0f;
 

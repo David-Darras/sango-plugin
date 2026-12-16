@@ -314,8 +314,6 @@ const Setting kSettings[] = {
                   ui::AppStatus::GetInstance().is_enabled),
     SANGO_FEATURE("pokemon.instant_egg_hatch",
                   overworld::DayCare::GetInstance().instant_egg_hatch),
-    SANGO_FEATURE("pokemon.instant_max_exp",
-                  overworld::DayCare::GetInstance().instant_max_exp),
     // Overworld.
     SANGO_FEATURE("overworld.fishing_instant_bite",
                   overworld::FishingHelp::GetInstance().instant_bite),
@@ -404,8 +402,6 @@ const Setting kSettings[] = {
 #ifdef GAME_ORAS
     SANGO_FEATURE("overworld.run_animation",
                   overworld::RunAnimation::GetInstance().enabled),
-    SANGO_FEATURE("overworld.fly_anywhere",
-                  overworld::FieldMove::GetInstance().fly_anywhere),
     SANGO_FEATURE("overworld.no_collision",
                   overworld::PlayerCheats::GetInstance().no_collision),
     SANGO_FEATURE("overworld.walk_frames",
@@ -443,6 +439,8 @@ const Setting kSettings[] = {
                   overworld::PokemonFlight::GetInstance().ride_spread),
     SANGO_FEATURE("ride.back",
                   overworld::PokemonFlight::GetInstance().ride_back),
+    SANGO_FEATURE("grass.everywhere",
+                  overworld::TallGrass::GetInstance().everywhere),
     SANGO_FEATURE("grass.enabled",
                   overworld::TallGrass::GetInstance().is_enabled),
     SANGO_FEATURE("grass.types", overworld::TallGrass::GetInstance().mix),

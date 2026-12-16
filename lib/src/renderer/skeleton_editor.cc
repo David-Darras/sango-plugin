@@ -355,16 +355,27 @@ bool SkeletonEditor::ApplySeatPose(const H3dModel* model, f32* worlds,
   }
   if (hips < count) {
     const f32 current = worlds[hips * 12 + 7] - seat_ground_y_;
-    if (!seat_moving_) {
-      seat_rest_height_ = seat_rest_height_ < 0.0f
-                              ? current
-                              : seat_rest_height_ + (current - seat_rest_height_) * 0.1f;
-    } else {
-      seat_walk_height_ = seat_walk_height_ < 0.0f
-                              ? current
-                              : seat_walk_height_ + (current - seat_walk_height_) * 0.1f;
-      const f32 wanted = seat_rest_height_ >= 0.0f ? seat_rest_height_
-                                                   : seat_walk_height_;
+    // Only a height that is near the known one teaches the pose: a matrix
+    // that still holds the lift of the last frame is far from it, and must
+    // not become the rest height.
+    const f32 known = seat_rest_height_ >= 0.0f ? seat_rest_height_
+                                                : seat_walk_height_;
+    const bool is_plausible = known < 0.0f || fabsf(current - known) < 8.0f;
+    if (is_plausible) {
+      if (!seat_moving_) {
+        seat_rest_height_ = seat_rest_height_ < 0.0f
+                                ? current
+                                : seat_rest_height_ + (current - seat_rest_height_) * 0.1f;
+      } else {
+        seat_walk_height_ = seat_walk_height_ < 0.0f
+                                ? current
+                                : seat_walk_height_ + (current - seat_walk_height_) * 0.1f;
+      }
+    }
+    const f32 wanted = seat_rest_height_ >= 0.0f ? seat_rest_height_
+                                                 : seat_walk_height_;
+    // The hips always go to the same height, so the lift cannot add up.
+    if (wanted >= 0.0f) {
       for (u32 i = 0; i < count; i++) worlds[i * 12 + 7] += wanted - current;
     }
   }
@@ -737,6 +748,40 @@ void SkeletonEditor::ApplyToModel(const H3dModel* model) {
     // The game wrote nothing new: the changes are on the matrices already.
     if (runtime->version == version_) return;
     // The changes changed: start again from the matrices of the game.
+    memcpy(worlds, runtime->original, bytes);
+  } else if (runtime->is_valid && runtime->bone_count == count &&
+             runtime->skeleton == skeleton) {
+    // The game wrote some bones only (a bone that does not move is not
+    // written again): those bones are new, the others still hold the changes
+    // of the editor and go back to the matrices of the game. Without this,
+    // the lift of the sit pose adds up on them at each frame.
+    // A bone that the game wrote again was computed from its parent as the
+    // parent is now: from the changed parent. Its matrix in the game's own
+    // terms is the matrix with the change of the parent taken out:
+    // original = original(parent) * inverse(edited(parent)) * now.
+    bool rewritten[kMaxRuntimeBones];
+    for (u32 bone = 0; bone < count; bone++) {
+      rewritten[bone] = memcmp(worlds + bone * 12, runtime->edited + bone * 12,
+                               12 * sizeof(f32)) != 0;
+    }
+    for (u32 bone = 0; bone < count; bone++) {
+      if (!rewritten[bone]) continue;
+      f32* now = worlds + bone * 12;
+      f32* original = runtime->original + bone * 12;
+      const u32 parent = parents[bone];
+      if (parent >= count || parent == bone || rewritten[parent]) {
+        memcpy(original, now, 12 * sizeof(f32));
+        continue;
+      }
+      f32 inverse[12];
+      if (!Invert(runtime->edited + parent * 12, inverse)) {
+        memcpy(original, now, 12 * sizeof(f32));
+        continue;
+      }
+      f32 correction[12];
+      Multiply(runtime->original + parent * 12, inverse, correction);
+      Multiply(correction, now, original);
+    }
     memcpy(worlds, runtime->original, bytes);
   } else {
     memcpy(runtime->original, worlds, bytes);

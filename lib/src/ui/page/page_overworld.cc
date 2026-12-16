@@ -520,26 +520,27 @@ void LoadLocationPage(MainApplication& app, void* args) {
      .Add("Use My Place", UseCurrentPlace);
 }
 
-namespace {
-const c8* kEncounterModeNames[] = {"Normal", "Never", "Always"};
-} // namespace
-
+// The first circle follows the drawing of the screens: the top, then
+// clockwise. The editors of the characters, the props, the hidden items and
+// the layout of the maps are in Sango Studio: the menu does not show them.
 void LoadOverworldPage(MainApplication& app, void* args) {
   if (app.CheckProcess(overworld::address::kVtable)) return;
 
-  // The first circle follows the drawing of the screens: the top, then
-  // clockwise. The next circle (L / R) has the other pages.
   app.AsPie()
      .Add("Location", LoadLocationPage)
      .Add("Weather", LoadWeatherPage)
-     .Add("Field Moves", LoadOverworldFieldMovePage)
-     .Add("Characters", LoadCharactersPage)
-     .Add("Camera", LoadOverworldCameraPage)
-     .Add("Encounters", LoadOverworldEncounterPage)
-     .Add("Applications", LoadAppPage)
      .Add("Time of Day", LoadTimeOfDayPage)
-     .Add("Wild Encounters", overworld::WildEncounter::GetInstance().mode)
-     .WithArray(kEncounterModeNames, SIZE(kEncounterModeNames))
+     .Add("Camera", LoadOverworldCameraPage)
+     .Add("Field Moves", LoadOverworldFieldMovePage)
+     .Add("Encounters", LoadOverworldEncounterPage)
+     .Add("Applications", LoadAppPage);
+}
+
+// The objects of the current map and its layout.
+void LoadMapObjectsPage(MainApplication& app, void* args) {
+  if (app.CheckProcess(overworld::address::kVtable)) return;
+
+  app.AsPie()
      .Add("Decorations", LoadDecorationPage)
      .Add("Props", LoadPropModelPage)
      .Add("Hidden Items", LoadHiddenItemPage)

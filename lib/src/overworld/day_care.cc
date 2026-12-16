@@ -17,7 +17,7 @@
 
 /**
  * @file day_care.cc
- * @brief Faster Eggs and experience at the Day Care.
+ * @brief Faster Eggs at the Day Care.
  *
  * The declarations are in overworld/patch/day_care.h.
  */
@@ -27,19 +27,6 @@
 
 namespace overworld {
 namespace {
-/// "strne rd, [rn, #offset]"
-constexpr u32 StoreIfNotEqual(u32 rd, u32 rn, u32 offset) {
-  return core::arm::WithCondition(core::arm::kNotEqual,
-                                  core::arm::Str(rd, rn, offset));
-}
-constexpr u32 kMaxExpOriginal0 =
-    GAME_CONSTANT(StoreIfNotEqual(3, 0, 4), StoreIfNotEqual(12, 2, 4));
-constexpr u32 kMaxExpInstant0 =
-    GAME_CONSTANT(StoreIfNotEqual(2, 0, 4), StoreIfNotEqual(4, 2, 4));
-constexpr u32 kMaxExpOriginal1 =
-    GAME_CONSTANT(StoreIfNotEqual(1, 0, 0xF4), StoreIfNotEqual(12, 2, 0xF4));
-constexpr u32 kMaxExpInstant1 =
-    GAME_CONSTANT(StoreIfNotEqual(2, 0, 0xF4), StoreIfNotEqual(4, 2, 0xF4));
 /// The egg hatches at the next step: "b". The game: "beq".
 constexpr u32 kEggHatchInstant = core::arm::B(7);
 constexpr u32 kEggHatchOriginal =
@@ -52,12 +39,6 @@ void DayCare::PatchLoad() {
     WRITE32(pokemon::address::kEggHatch,
             day_care.instant_egg_hatch ? kEggHatchInstant : kEggHatchOriginal);
   }
-  if (pokemon::address::kDayCareMaxExp) {
-    WRITE32(pokemon::address::kDayCareMaxExp,
-            day_care.instant_max_exp ? kMaxExpInstant0 : kMaxExpOriginal0);
-    WRITE32(pokemon::address::kDayCareMaxExp + 0x20,
-            day_care.instant_max_exp ? kMaxExpInstant1 : kMaxExpOriginal1);
-  }
 }
 
 void DayCare::ApplyEggHatch(void*) {
@@ -67,12 +48,5 @@ void DayCare::ApplyEggHatch(void*) {
   );
 }
 
-void DayCare::ApplyMaxExp(void*) {
-  auto& day_care = GetInstance();
-  SAFE_WRITE32(pokemon::address::kDayCareMaxExp,
-               day_care.instant_max_exp ? kMaxExpInstant0 : kMaxExpOriginal0);
-  SAFE_WRITE32(pokemon::address::kDayCareMaxExp + 0x20,
-               day_care.instant_max_exp ? kMaxExpInstant1 : kMaxExpOriginal1);
-}
 
 } // namespace overworld

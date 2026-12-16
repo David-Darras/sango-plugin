@@ -24,6 +24,7 @@
 
 #include "ui/tile_info.h"
 
+#include "core/cheat_code_manager.h"
 #include "core/native/process_manager.h"
 #include "core/utils.h"
 #include "overworld/native/map_manager.h"
@@ -146,5 +147,28 @@ void TileInfo::DrawTop() {
                             lines[i], Color(1, 1, 1, 1));
   }
 #endif
+}
+
+void TileInfo::DrawNoclip() {
+  core::CheatCode* noclip =
+      core::CheatCodeManager::GetInstance().Get(CheatCodeId::kNoclip);
+  if (noclip == nullptr || !noclip->IsEnabled()) return;
+  if (!core::ProcessManager::IsOverworldActive()) return;
+  if (MainApplication::GetInstance().IsOpened()) return;
+
+  auto& player = overworld::ModelManager::GetInstance().GetPlayer();
+  c16 lines[3][32];
+  core::Utils::Format(lines[0], u"Tile X: %ld",
+                      (long)static_cast<s32>(player.map_pos.coords.x));
+  core::Utils::Format(lines[1], u"Tile Z: %ld",
+                      (long)static_cast<s32>(player.map_pos.coords.z));
+  core::Utils::Format(lines[2], u"Height: %ld",
+                      (long)player.world_pos.coords.y);
+  sys::Graphics::DrawRect(0, 0, 62, 3 * kLineHeight + 5, Color(0, 0, 0, 0.6f));
+  sys::Graphics::SetTextScale(0.45f, 0.45f);
+  for (u32 i = 0; i < 3; i++) {
+    sys::Graphics::DrawText(4, 2 + kLineHeight * i, lines[i],
+                            Color(1, 1, 1, 1));
+  }
 }
 } // namespace ui

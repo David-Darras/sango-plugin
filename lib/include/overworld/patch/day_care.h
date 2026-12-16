@@ -17,7 +17,7 @@
 
 /**
  * @file day_care.h
- * @brief Faster Eggs and experience at the Day Care.
+ * @brief Faster Eggs at the Day Care.
  */
 
 #pragma once
@@ -26,17 +26,15 @@
 
 namespace overworld {
 
-/// Makes the Eggs hatch at once, and gives the maximum experience at the Day Care.
+/// Makes the Eggs hatch at once, .
 class DayCare {
   MAKE_SINGLETON(DayCare)
 
 public:
   bool instant_egg_hatch = false;
-  bool instant_max_exp = false;
 
   static void PatchLoad();
   static void ApplyEggHatch(void*);
-  static void ApplyMaxExp(void*);
 };
 
 } // namespace overworld

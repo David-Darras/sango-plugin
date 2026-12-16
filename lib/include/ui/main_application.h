@@ -485,6 +485,7 @@ private:
     u8 cursor;
     u8 offset;
     u8 display_count;
+    u16 list_offset = 0; ///< The first line that the list showed.
     menu_callback_t load_menu;
     void* args;
     const c8* title; ///< The name of the entry that opened the page.
@@ -502,6 +503,7 @@ private:
       cursor = 0;
       offset = 0;
       display_count = 0;
+      list_offset = 0;
       this->load_menu = menu;
       this->args = args;
       this->title = title;

@@ -46,5 +46,9 @@ public:
 
   /// Draws the lines. plugin::DrawFrame() calls it, one time for each frame.
   static void DrawTop();
+
+  /// Draws the tile and the height of the player at the top-left of the top
+  /// screen while Noclip is on. plugin::DrawFrame() calls it.
+  static void DrawNoclip();
 };
 } // namespace ui

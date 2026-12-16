@@ -283,6 +283,7 @@ void DrawFrame() {
       ui::FlagWatcher::DrawTop();
       ui::ScriptLog::DrawTop();
       ui::TileInfo::DrawTop();
+      ui::TileInfo::DrawNoclip();
       core::StudioFiles::DrawTop();
       ui::Splash::DrawTop();
     }

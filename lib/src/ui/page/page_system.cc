@@ -102,9 +102,9 @@ void LoadProblemsPage(MainApplication& app, void* args) {
   if (count == 0) app.Add("No problem.");
 }
 
-void LoadSystemPage(MainApplication& app, void* args) {
-  app.AddSection("Developer")
-     .Add("Performance Overlay",
+// What the top screen shows while the player plays.
+static void LoadSystemInfoPage(MainApplication& app, void* args) {
+  app.Add("Performance Overlay",
           PerformanceOverlay::GetInstance().is_enabled)
      .Add("Flag Watcher", FlagWatcher::GetInstance().is_enabled)
      .WithDescription("Shows at the top-left of the top screen the event "
@@ -119,15 +119,13 @@ void LoadSystemPage(MainApplication& app, void* args) {
      .Add("Tile Info", TileInfo::GetInstance().is_enabled)
      .WithDescription("Shows at the bottom-left of the top screen the zone, "
                       "the tile, the event and the weather under the "
-                      "player. Use it to work on the maps.")
-     .Add("Studio Change Message",
+                      "player. Use it to work on the maps.");
+}
+
+// The files that help to find a problem.
+static void LoadSystemDiagnosticsPage(MainApplication& app, void* args) {
+  app.Add("Studio Change Message",
           core::StudioFiles::GetInstance().show_change_message)
-     .Add("Freeze The Game In The Menu",
-          core::GameSpeed::GetInstance().freeze_in_menu)
-     .Add("Free Keyboard", KeyboardPatch::GetInstance().is_enabled)
-     .WithDescription("L and R turn the pages of all the characters in the "
-                      "keyboard of the game, and it takes every word. It "
-                      "applies the next time the keyboard opens.")
      .Add("Black Box (frame_trace.txt)", core::FrameTrace::is_enabled)
      .WithDescription("Writes the state of the menu and of the GPU to the SD "
                       "card three times each second, to find a crash. It can "
@@ -135,8 +133,24 @@ void LoadSystemPage(MainApplication& app, void* args) {
      .Add("Crash Report (crash_report.txt)", core::CrashReport::is_enabled)
      .WithDescription("Keeps on the SD card the last scripts that started, "
                       "the zone, the process and the event. After a crash "
-                      "or a freeze, read the file to see where it stopped.")
-     .AddSection("Game Time");
-  LoadGameTimePage(app, args);
+                      "or a freeze, read the file to see where it stopped.");
+}
+
+// The options of the game itself.
+static void LoadSystemGamePage(MainApplication& app, void* args) {
+  app.Add("Freeze The Game In The Menu",
+          core::GameSpeed::GetInstance().freeze_in_menu)
+     .Add("Free Keyboard", KeyboardPatch::GetInstance().is_enabled)
+     .WithDescription("L and R turn the pages of all the characters in the "
+                      "keyboard of the game, and it takes every word. It "
+                      "applies the next time the keyboard opens.");
+}
+
+void LoadSystemPage(MainApplication& app, void* args) {
+  app.AsPie()
+     .Add("On-Screen Info", LoadSystemInfoPage)
+     .Add("Diagnostics", LoadSystemDiagnosticsPage)
+     .Add("Game Options", LoadSystemGamePage)
+     .Add("Game Time", LoadGameTimePage);
 }
 } // namespace ui

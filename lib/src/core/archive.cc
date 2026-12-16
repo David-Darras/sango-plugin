@@ -820,7 +820,11 @@ static bool ItemDataIsRegistered(u32 file_id) {
 // offset.
 static LightLock trace_lock = 1;
 
+// The trace is off: the writes of a file slow the game down.
+static constexpr bool kTraceEnabled = false;
+
 static void WriteTrace(u32 what, u32 file_id, u32 size) {
+  if (!kTraceEnabled) return;
   static sys::File file;
   static bool opened = false;
   static u32 lines = 0;

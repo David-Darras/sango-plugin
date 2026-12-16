@@ -227,9 +227,30 @@ static void LoadZaMegaPage(MainApplication& app, void* args) {
                       "Pokemon in the first boxes!");
 }
 
+// The team: the party and the boxes of the save file, then the tools that
+// change the Pokemon of the player.
+void LoadTeamPage(MainApplication& app, void* args) {
+  app.AddSection("Party And Boxes")
+     .Add("Team", LoadSaveDataTeamPage)
+     .Add("PC Boxes", LoadSaveDataPokemonBoxPage)
+     .Add("Battle Box", LoadSaveDataBattleBoxPage)
+     .Add("Day Care", LoadSaveDataDayCarePage)
+     .AddSection("Tools")
+     .Add("Pokemon Shop", CheatCodeId::kPokemonShop)
+     .Add("Shiny", LoadShinyPage)
+     .Add("Team Runtime Data", LoadTeamRuntimePage)
+     .Add("Z-A Mega Evolutions", LoadZaMegaPage)
+#ifdef GAME_ORAS
+     .Add("Fill Boxes With All New (Lv. 100)", FillBoxesWithAll)
+     .WithConfirm()
+     .WithDescription("Puts each new species and form in the boxes. It "
+                      "replaces the Pokemon in the boxes!")
+#endif
+      ;
+}
+
+// The rules of the game for the Pokemon, and the randomizers.
 void LoadPokemonPage(MainApplication& app, void* args) {
-  app.AddSection("Shiny");
-  LoadShinyPage(app, args);
   app
      .AddSection("Randomizers")
      .Add("Randomize Gift Pokemon",
@@ -251,16 +272,6 @@ void LoadPokemonPage(MainApplication& app, void* args) {
      .WithDescription("On: the summary editor changes only the nature, the "
                       "ability, the form, the IVs, the EVs and the contest "
                       "values. Off: it changes all the values.")
-     .Add("Pokemon Shop", CheatCodeId::kPokemonShop)
-     .AddSection("Tools")
-     .Add("Team Runtime Data", LoadTeamRuntimePage)
-     .Add("Z-A Mega Evolutions", LoadZaMegaPage)
-#ifdef GAME_ORAS
-     .Add("Fill Boxes With All New (Lv. 100)", FillBoxesWithAll)
-     .WithConfirm()
-     .WithDescription("Puts each new species and form in the boxes. It "
-                      "replaces the Pokemon in the boxes!")
-#endif
       ;
 
   // The entries of the product.

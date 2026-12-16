@@ -85,26 +85,6 @@ void MakePlacedPath(u32 layout, c16* out) {
                       static_cast<int>(layout));
 }
 
-constexpr const c16* kTracePath = u"sdmc:/sango-studio/plugin/tall_grass.log";
-
-void Trace(const c8* step) {
-  static u32 offset = 0;
-  static u32 lines = 0;
-  if (lines++ >= 80) return;
-  sys::File file;
-  file.Open(kTracePath);
-  if (!file.IsOpen()) return;
-  c8 line[64];
-  u32 length = 0;
-  while (step[length] != 0 && length < 62) {
-    line[length] = step[length];
-    length++;
-  }
-  line[length++] = 10;
-  file.Write(line, length, offset);
-  offset += length;
-}
-
 u32 Hash(s32 tile_x, s32 tile_z) {
   u32 h = static_cast<u32>(tile_x) * 0x9E3779B1u;
   h ^= static_cast<u32>(tile_z) * 0x85EBCA77u + 0x165667B1u;
@@ -119,6 +99,8 @@ s32 Abs(s32 value) { return value < 0 ? -value : value; }
 
 TallGrass::Kind TallGrass::PickKind(u32 hash) {
   auto& ctx = GetInstance();
+  // "Tall Grass Everywhere" (it starts battles) grows the plain grass only.
+  if (ctx.starts_battles) return kGreen;
   switch (ctx.mix) {
     case kMixGreen:
       return kGreen;
@@ -560,7 +542,30 @@ TallGrass::Patch* TallGrass::StealFarPatch(Kind kind, s32 player_x,
   return farthest;
 }
 
+namespace {
+// The blocks of the map while Refresh() runs: Release() gives the tiles back.
+const TileEditor::Block* g_blocks = nullptr;
+u32 g_block_count = 0;
+
+// Turns the encounters of a tile on or off in the data of the map (not saved).
+// Returns true when the bit is as asked.
+bool SetEncounters(const TileEditor::Block* blocks, u32 count, s32 x, s32 z,
+                   bool on) {
+  u32* slot = TileEditor::Slot(blocks, count, x, z);
+  if (slot == nullptr) return false;
+  Tile tile;
+  std::memcpy(&tile, slot, sizeof(tile));
+  tile.permits_encounters = on ? 1 : 0;
+  std::memcpy(slot, &tile, sizeof(tile));
+  return true;
+}
+} // namespace
+
 void TallGrass::Release(Patch& patch) {
+  if (patch.is_marked && g_blocks != nullptr) {
+    SetEncounters(g_blocks, g_block_count, patch.tile_x, patch.tile_z, false);
+    patch.is_marked = false;
+  }
   patch.is_used = false;
   if (!patch.model.IsLoaded()) return;
   patch.model.model->SetTranslate(Vec3(0.0f, kHiddenHeight, 0.0f));
@@ -575,6 +580,15 @@ void TallGrass::Refresh() {
   const s32 radius =
       static_cast<s32>(ctx.radius > kMaxRadius ? kMaxRadius : ctx.radius);
 
+  TileEditor::Block blocks[TileEditor::kMaxBlocks];
+  const u32 block_count =
+      TileEditor::CollectBlocks(blocks, TileEditor::kMaxBlocks);
+  g_blocks = blocks;
+  g_block_count = block_count;
+  struct Reset {
+    ~Reset() { g_blocks = nullptr; }
+  } reset;
+
   for (u32 i = 0; i < kMaxPatches; i++) {
     Patch& patch = ctx.patches_[i];
     if (!patch.is_used) continue;
@@ -584,14 +598,12 @@ void TallGrass::Refresh() {
     }
   }
 
-  TileEditor::Block blocks[TileEditor::kMaxBlocks];
-  const u32 block_count =
-      TileEditor::CollectBlocks(blocks, TileEditor::kMaxBlocks);
   if (block_count == 0) return;
 
   const f32 tile_size = static_cast<f32>(WorldLayout::kUnitsPerTile);
   u32 builds_left = kBuildsPerRefresh;
-  for (s32 ring = 1; ring <= radius; ring++) {
+  // The ring 0 is the tile of the player: no hole under his feet.
+  for (s32 ring = 0; ring <= radius; ring++) {
     for (s32 dz = -ring; dz <= ring; dz++) {
       const s32 step = Abs(dz) == ring ? 1 : 2 * ring;
       for (s32 dx = -ring; dx <= ring; dx += step) {
@@ -617,19 +629,23 @@ void TallGrass::Refresh() {
 
       const Vec3 position((tile_x + 0.5f) * tile_size, ground,
                           (tile_z + 0.5f) * tile_size);
-      if (!patch->model.IsLoaded()) Trace("build patch");
       if (!patch->model.IsLoaded() &&
           !pokemon::ModelLoader::LoadShared(&patch->model,
                                             ctx.resources_[kind], position)) {
         continue;
       }
-      Trace("patch ready");
       patch->model.model->SetTranslate(position);
       patch->model.model->SetRotate(
           Vec3(0.0f, static_cast<f32>((hash >> 20) & 3) * kPi / 2.0f, 0.0f));
       patch->tile_x = tile_x;
       patch->tile_z = tile_z;
       patch->is_used = true;
+      // The ground of the grass has encounters, as the grass of the game: a
+      // free tile only (the other tiles keep their own properties).
+      if (ctx.starts_battles && !patch->is_marked && !tile.permits_encounters) {
+        patch->is_marked =
+            SetEncounters(blocks, block_count, tile_x, tile_z, true);
+      }
       }
     }
   }
@@ -672,11 +688,29 @@ void TallGrass::UpdateBattles() {
   auto& player = ModelManager::GetInstance().GetPlayer();
   const s32 player_x = static_cast<s32>(player.map_pos.coords.x);
   const s32 player_z = static_cast<s32>(player.map_pos.coords.z);
+  // The zone has no wild Pokemon in the grass: no battle.
+  PokeInfoOnAction known[1];
+  const u32 table_size = WildEncounter::GetGrassTable(
+      MapManager::GetInstance().GetMap(), known, 1);
+  if (table_size == 0) return;
   if (!IsGrassAt(player_x, player_z)) {
     ctx.step_tile_x_ = -1;
     ctx.step_tile_z_ = -1;
     ctx.step_countdown_ = 0;
     return;
+  }
+  // A tile that had encounters before the plugin touched it: the game
+  // starts the battle. The tile that the plugin opened is ours.
+  const Patch* here = FindPatch(player_x, player_z);
+  if (here == nullptr || !here->is_marked) {
+    TileEditor::Block blocks[TileEditor::kMaxBlocks];
+    const u32 block_count =
+        TileEditor::CollectBlocks(blocks, TileEditor::kMaxBlocks);
+    Tile under;
+    if (TileEditor::Read(blocks, block_count, player_x, player_z, &under) &&
+        under.permits_encounters) {
+      return;
+    }
   }
   if (player_x != ctx.step_tile_x_ || player_z != ctx.step_tile_z_) {
     // A new tile of grass: a chance of a battle, a few frames later.
@@ -696,27 +730,20 @@ void TallGrass::StartBattle() {
 #ifdef GAME_ORAS
   auto& ctx = GetInstance();
   if (!address::kCallStaticEncounter) return;
-  // The Pokémon of the grass of this zone. In a zone without wild Pokémon in
-  // the grass, any species can come, at the level of the team.
+  // The Pokémon of the grass of this zone.
   PokeInfoOnAction places[12];
   const u32 count = WildEncounter::GetGrassTable(
       MapManager::GetInstance().GetMap(), places, 12);
   SpeciesId species;
   u32 form = 0;
   u32 level;
-  if (count == 0) {
-    species = static_cast<SpeciesId>(
-        1 + core::Utils::GetRandomValue(
-                static_cast<u32>(SpeciesId::kCount) - 1));
-    level = savedata::PokemonTeam::GetInstance().GetMaxLevel();
-  } else {
-    const PokeInfoOnAction& place = places[core::Utils::GetRandomValue(count)];
-    species = static_cast<SpeciesId>(place.species);
-    form = static_cast<u32>(place.form);
-    const u32 low = place.min_level;
-    const u32 high = place.max_level < low ? low : place.max_level;
-    level = low + core::Utils::GetRandomValue(high - low + 1);
-  }
+  if (count == 0) return;
+  const PokeInfoOnAction& place = places[core::Utils::GetRandomValue(count)];
+  species = static_cast<SpeciesId>(place.species);
+  form = static_cast<u32>(place.form);
+  const u32 low = place.min_level;
+  const u32 high = place.max_level < low ? low : place.max_level;
+  level = low + core::Utils::GetRandomValue(high - low + 1);
 
   constexpr StaticEncounterId kLent = StaticEncounterId::kWurmple;
   StaticEncounter& row = StaticEncounter::GetInstance(kLent);
@@ -762,6 +789,53 @@ void TallGrass::RemoveModelsBeforeBattle() {
 void TallGrass::Update() {
   auto& ctx = GetInstance();
   ctx.frame_++;
+
+  // "Everywhere": plain grass on every free tile of the 3 tiles around the
+  // player, and the battles of the grass table of the zone. It sets the
+  // other settings at each frame, so no old setting changes it.
+  static bool was_everywhere = false;
+  // The settings from before, given back when the code stops.
+  static u32 old_radius = 0, old_density = 0, old_mix = 0, old_chance = 0;
+  if (ctx.everywhere && !was_everywhere) {
+    old_radius = ctx.radius;
+    old_density = ctx.density;
+    old_mix = ctx.mix;
+    old_chance = ctx.battle_chance;
+    // No battle on the tile where the player stands when the code starts.
+    auto& player = ModelManager::GetInstance().GetPlayer();
+    ctx.step_tile_x_ = static_cast<s32>(player.map_pos.coords.x);
+    ctx.step_tile_z_ = static_cast<s32>(player.map_pos.coords.z);
+    ctx.step_countdown_ = 0;
+    // The grass of the old settings goes: the new grass grows in its place.
+    for (u32 i = 0; i < kMaxPatches; i++) {
+      if (ctx.patches_[i].is_used) Release(ctx.patches_[i]);
+    }
+  }
+  if (ctx.everywhere) {
+    ctx.is_enabled = true;
+    ctx.starts_battles = true;
+    ctx.radius = 3;
+    ctx.density = 100;
+    ctx.mix = kMixGreen;
+    ctx.battle_chance = 25;
+  } else if (was_everywhere) {
+    ctx.is_enabled = false;
+    ctx.starts_battles = false;
+    ctx.radius = old_radius;
+    ctx.density = old_density;
+    ctx.mix = old_mix;
+    ctx.battle_chance = old_chance;
+    // The tiles of the grass go back to their own properties.
+    TileEditor::Block blocks[TileEditor::kMaxBlocks];
+    const u32 count = TileEditor::CollectBlocks(blocks, TileEditor::kMaxBlocks);
+    for (u32 i = 0; i < kMaxPatches; i++) {
+      Patch& patch = ctx.patches_[i];
+      if (!patch.is_marked) continue;
+      SetEncounters(blocks, count, patch.tile_x, patch.tile_z, false);
+      patch.is_marked = false;
+    }
+  }
+  was_everywhere = ctx.everywhere;
 
   if (ctx.is_battle_starting_) {
     if (core::ProcessManager::IsBattleActive()) {
@@ -842,8 +916,6 @@ void TallGrass::Update() {
 #endif
     return;
   }
-  if (ctx.frame_ < 3000) Trace("refresh");
   Refresh();
-  if (ctx.frame_ < 3000) Trace("refresh done");
 }
 } // namespace overworld

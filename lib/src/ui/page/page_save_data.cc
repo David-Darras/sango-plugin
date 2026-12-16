@@ -315,7 +315,9 @@ static void SavePokemon(void*) {
   ctx.accessor.Decrypt();
 }
 
-void LoadSaveDataPokemonPage(MainApplication& app, void* args) {
+// Copies the Pokemon of the page and decrypts the copy. The page of the
+// Pokemon and its folders start with it. Returns its data.
+static pokemon::CoreData* BeginPokemon(void* args) {
   ctx.core_data = (pokemon::CoreData*)args;
   std::memcpy(&ctx.backup_core_data, ctx.core_data,
               sizeof(ctx.backup_core_data));
@@ -324,16 +326,63 @@ void LoadSaveDataPokemonPage(MainApplication& app, void* args) {
   ctx.accessor.Decrypt();
 
   pokemon::CoreData* pkm = ctx.accessor.GetCoreData();
+  if (pkm->species != SpeciesId::kNone) {
+    ctx.level = pokemon::Utils::GetLevelFromExperience(
+        pkm->species, pkm->form, pkm->experience);
+    ctx.is_shiny = pokemon::Utils::IsShiny(pkm->id, pkm->shiny_id);
+  }
+  return pkm;
+}
+
+// The folder of the values of the battle: the EVs and the IVs.
+static void LoadPokemonStatsPage(MainApplication& app, void* args) {
+  pokemon::CoreData* pkm = BeginPokemon(args);
+  app.OnChange(SavePokemon)
+     .AddSection("Effort Values")
+     .Add("EV HP", pkm->ev_hp)
+     .Add("EV Attack", pkm->ev_attack)
+     .Add("EV Defense", pkm->ev_defense)
+     .Add("EV Sp. Atk", pkm->ev_special_attack)
+     .Add("EV Sp. Def", pkm->ev_special_defense)
+     .Add("EV Speed", pkm->ev_speed)
+     .AddSection("Individual Values")
+     .Add("IV HP", &pkm->iv_flags, 0, 5)
+     .Add("IV Attack", &pkm->iv_flags, 5, 5)
+     .Add("IV Defense", &pkm->iv_flags, 10, 5)
+     .Add("IV Sp. Atk", &pkm->iv_flags, 20, 5)
+     .Add("IV Sp. Def", &pkm->iv_flags, 25, 5)
+     .Add("IV Speed", &pkm->iv_flags, 15, 5);
+}
+
+// The folder of the rare values: the origin and the contest values.
+static void LoadPokemonOriginPage(MainApplication& app, void* args) {
+  pokemon::CoreData* pkm = BeginPokemon(args);
+  app.OnChange(SavePokemon)
+     .AddSection("Origin")
+     .Add("Poke Ball", pkm->ball)
+     .WithArray(kBallNames, SIZE(kBallNames))
+     .WithIcons(IconKind::kBall)
+     .Add("Original Trainer", pkm->original_trainer_name, 13)
+     .Add("Language", pkm->language)
+     .WithArray(kLanguageNames, SIZE(kLanguageNames))
+     .WithIcons(IconKind::kLanguage)
+     .AddSection("Contest")
+     .Add("Cool", pkm->contest.cool)
+     .Add("Beauty", pkm->contest.beautiful)
+     .Add("Cute", pkm->contest.cute)
+     .Add("Clever", pkm->contest.smart)
+     .Add("Tough", pkm->contest.tough)
+     .Add("Sheen", pkm->contest.sheen);
+}
+
+void LoadSaveDataPokemonPage(MainApplication& app, void* args) {
+  pokemon::CoreData* pkm = BeginPokemon(args);
 
   if (pkm->species == SpeciesId::kNone) {
     app.Add("There is no Pokemon in this slot.");
     AddClipboard(app);
     return;
   }
-
-  ctx.level = pokemon::Utils::GetLevelFromExperience(pkm->species, pkm->form,
-    pkm->experience);
-  ctx.is_shiny = pokemon::Utils::IsShiny(pkm->id, pkm->shiny_id);
 
   app.OnChange(SavePokemon)
      .AddSection("Pokemon")
@@ -372,38 +421,10 @@ void LoadSaveDataPokemonPage(MainApplication& app, void* args) {
      .Add("PP 4", pkm->pp[3]);
   AddClipboard(app);
 
-  app.AddSection("Effort Values")
-     .Add("EV HP", pkm->ev_hp)
-     .Add("EV Attack", pkm->ev_attack)
-     .Add("EV Defense", pkm->ev_defense)
-     .Add("EV Sp. Atk", pkm->ev_special_attack)
-     .Add("EV Sp. Def", pkm->ev_special_defense)
-     .Add("EV Speed", pkm->ev_speed);
-
-  app.AddSection("Individual Values")
-     .Add("IV HP", &pkm->iv_flags, 0, 5)
-     .Add("IV Attack", &pkm->iv_flags, 5, 5)
-     .Add("IV Defense", &pkm->iv_flags, 10, 5)
-     .Add("IV Sp. Atk", &pkm->iv_flags, 20, 5)
-     .Add("IV Sp. Def", &pkm->iv_flags, 25, 5)
-     .Add("IV Speed", &pkm->iv_flags, 15, 5);
-
-  app.AddSection("Origin")
-     .Add("Poke Ball", pkm->ball)
-     .WithArray(kBallNames, SIZE(kBallNames))
-     .WithIcons(IconKind::kBall)
-     .Add("Original Trainer", pkm->original_trainer_name, 13)
-     .Add("Language", pkm->language)
-     .WithArray(kLanguageNames, SIZE(kLanguageNames))
-     .WithIcons(IconKind::kLanguage);
-
-  app.AddSection("Contest")
-     .Add("Cool", pkm->contest.cool)
-     .Add("Beauty", pkm->contest.beautiful)
-     .Add("Cute", pkm->contest.cute)
-     .Add("Clever", pkm->contest.smart)
-     .Add("Tough", pkm->contest.tough)
-     .Add("Sheen", pkm->contest.sheen);
+  app.AddSection("More")
+     .Add("Stats", LoadPokemonStatsPage, args)
+     .WithDescription("The effort values and the individual values.")
+     .Add("Origin And Contest", LoadPokemonOriginPage, args);
 }
 
 void LoadSaveDataTeamPage(MainApplication& app, void* args) {
@@ -1130,9 +1151,8 @@ void LoadSaveDataBerryTreePage(MainApplication& app, void* args) {
 }
 
 // The top page of the save data: all the parts, in four sections.
-namespace {
 // The Pokemon of the save: the team, the PC and the other places.
-void LoadSavePokemonPage(MainApplication& app, void* args) {
+static void LoadSavePokemonPage(MainApplication& app, void* args) {
   auto& fusion = savedata::Fusion::GetInstance();
   app.Add("Team", LoadSaveDataTeamPage)
      .Add("PC Boxes", LoadSaveDataPokemonBoxPage)
@@ -1146,36 +1166,48 @@ void LoadSavePokemonPage(MainApplication& app, void* args) {
 }
 
 // The bag.
-void LoadSaveBagPage(MainApplication& app, void* args) {
+static void LoadSaveBagPage(MainApplication& app, void* args) {
   app.Add("Bag Items", LoadSaveDataBagItemsPage)
      .Add("Bag Order And Shortcuts", LoadSaveDataBagMetadataPage)
      .Add("Repel", LoadSaveDataRepelPage)
      .Add("Berry Trees", LoadSaveDataBerryTreePage);
 }
-} // namespace
 
-void LoadSavePage(MainApplication& app, void* args) {
-  auto& sv = savedata::SaveData::GetInstance();
-
-  // The first circle follows the drawing of the screens: the top, then
-  // clockwise. The next circle (L / R) has the other pages.
-  app.AsPie()
-     .Add("Pokemon", LoadSavePokemonPage)
-     .Add("Records", LoadSaveDataRecordsPage)
-     .Add("Bag", LoadSaveBagPage)
-     .Add("Pokedex", LoadSaveDataPokedexPage)
-     .Add("Slots", LoadSaveSlotsPage)
-     .Add("Pokemon-Amie", LoadSaveDataPokemonAmiePage)
-     .Add("Trainer Card", LoadSaveDataTrainerPage)
-     .Add("Super Training", LoadSaveDataMinigamePage)
+// The trainer: the card, the options of the game and the menu of the map.
+static void LoadSaveTrainerPage(MainApplication& app, void* args) {
+  app.Add("Trainer Card", LoadSaveDataTrainerPage)
      .Add("Game Options", LoadSaveDataSettingsPage)
-     .Add("Overworld Menu", LoadSaveDataOverworldMenuPage)
-     .Add("O-Power", LoadSaveDataOPowerPage)
-     .Add("PSS Profile And Console", LoadSaveDataOnlinePage)
+     .Add("Overworld Menu", LoadSaveDataOverworldMenuPage);
+}
+
+// What the player did: the records and the Pokedex.
+static void LoadSaveProgressPage(MainApplication& app, void* args) {
+  app.Add("Pokedex", LoadSaveDataPokedexPage)
+     .Add("Records", LoadSaveDataRecordsPage);
+}
+
+// The Player Search System: the profile, then the three lists of players.
+static void LoadSavePssPage(MainApplication& app, void* args) {
+  auto& sv = savedata::SaveData::GetInstance();
+  app.Add("PSS Profile And Console", LoadSaveDataOnlinePage)
      .Add("PSS Favorites", LoadSaveDataPssGroupPage,
           &sv.GetPssFavouriteGroup())
      .Add("PSS Friends", LoadSaveDataPssGroupPage, &sv.GetPssFriendGroup())
      .Add("PSS Acquaintances", LoadSaveDataPssGroupPage,
           &sv.GetPssAcquaintanceGroup());
+}
+
+// Save Data: everything that the save file holds, in eight groups. The
+// save slots are in Tools.
+void LoadSavePage(MainApplication& app, void* args) {
+  app.AsPie()
+     .Add("Pokemon", LoadSavePokemonPage)
+     .Add("Bag", LoadSaveBagPage)
+     .Add("Trainer", LoadSaveTrainerPage)
+     .Add("Progress", LoadSaveProgressPage)
+     .Add("Pokemon-Amie", LoadSaveDataPokemonAmiePage)
+     .Add("O-Power", LoadSaveDataOPowerPage)
+     .Add("Super Training", LoadSaveDataMinigamePage)
+     .Add("PSS", LoadSavePssPage);
 }
 } // namespace ui

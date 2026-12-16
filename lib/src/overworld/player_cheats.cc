@@ -25,6 +25,7 @@
 #include "overworld/patch/player_cheats.h"
 #include <cmath>
 #include "core/cheat_code_manager.h"
+#include "core/patch/device_patch.h"
 #include "core/hook.h"
 #include "core/native/process_manager.h"
 #include "overworld/native/model_manager.h"
@@ -50,6 +51,7 @@ constexpr u32 kStepCommands[] = {16, 15, 21, 14, 22, 20, 19, 13, 17};
 constexpr u32 kWalkCommand = 19; // The walk of the game: 7 frames.
 // The number of frames of each step command, in the order of kStepCommands.
 constexpr u32 kStepFrames[] = {1, 2, 3, 4, 5, 6, 7, 8, 12};
+constexpr u32 kFaceCommand = 1; // The player stands and faces a direction.
 constexpr u32 kSitWaitCommand = 134; // The player sits and waits.
 constexpr u32 kRunCommand = 14;  // The run of the game: 4 frames.
 
@@ -59,6 +61,15 @@ core::Hook<void(void*, u32, u32)> set_command_hook;
 // gives another command, which takes more or fewer frames for one tile.
 void SetCommandHook(void* player, u32 command, u32 direction) {
   auto& cheats = PlayerCheats::GetInstance();
+  // Noclip: the plugin moves the player. Every order of the game (a walk, a
+  // run) becomes "face this way": the player stands still, with no walk
+  // animation, and turns with the buttons.
+  core::CheatCode* noclip =
+      core::CheatCodeManager::GetInstance().Get(CheatCodeId::kNoclip);
+  if (noclip != nullptr && noclip->IsEnabled() && !PokemonFlight::IsFlying()) {
+    set_command_hook(player, kFaceCommand, direction);
+    return;
+  }
   // The player sits on a Pokémon in flight: the game cannot make it walk.
   if (PokemonFlight::IsFlying()) {
     // All the orders of the game become the sit order (a walk, a wait, a
@@ -185,6 +196,9 @@ void PlayerCheats::Noclip() {
       address::kVtable))
     return;
 
+  // The menu is open: the buttons belong to the menu, the player stays.
+  if (core::DevicePatch::GetInstance().use_redirection) return;
+
   auto& ctx = GetInstance();
   auto& player = ModelManager::GetInstance().GetPlayer();
   // The drawn model does not exist while the map loads.
@@ -194,18 +208,46 @@ void PlayerCheats::Noclip() {
 
 #define ADD_MOVEMENT(key, composant, val)                                    \
   if (controller.IsKeyDown(Key::key)) {                                      \
-    player.map_pos.coords.composant += (val) * ctx.speed.composant;          \
-    player.world_pos.coords.composant += (val) * 9.0f * ctx.speed.composant; \
-    player.draw_pos.composant += (val) * 9.0f * ctx.speed.composant;         \
-    draw_model->position.composant += (val) * 9.0f * ctx.speed.composant;    \
+    player.map_pos.coords.composant += (val) * scale * ctx.speed.composant;          \
+    player.world_pos.coords.composant += (val) * scale * 9.0f * ctx.speed.composant; \
+    player.draw_pos.composant += (val) * scale * 9.0f * ctx.speed.composant;         \
+    draw_model->position.composant += (val) * scale * 9.0f * ctx.speed.composant;    \
   }
 
+  // The height gained since the ground, to come back to it.
+  static f32 lift = 0.0f;
+  static bool was_both = false;
+  const bool is_both = controller.IsKeyDown(Key::kL) &&
+                       controller.IsKeyDown(Key::kR);
+  if (was_both && !is_both && lift != 0.0f) {
+    // L + R let go: the player goes back to the ground.
+    player.map_pos.coords.y -= lift;
+    player.world_pos.coords.y -= 9.0f * lift;
+    player.draw_pos.y -= 9.0f * lift;
+    draw_model->position.y -= 9.0f * lift;
+    lift = 0.0f;
+  }
+  was_both = is_both;
+  if (!is_both) {
+    if (controller.IsKeyDown(Key::kL)) lift -= ctx.speed.y;
+    if (controller.IsKeyDown(Key::kR)) lift += ctx.speed.y;
+  }
+
+  // A diagonal is not faster: the two axes share the speed of one.
+  const bool is_x = controller.IsKeyDown(Key::kLeft) !=
+                    controller.IsKeyDown(Key::kRight);
+  const bool is_z = controller.IsKeyDown(Key::kUp) !=
+                    controller.IsKeyDown(Key::kDown);
+  f32 scale = is_x && is_z ? 0.70710678f : 1.0f;
   ADD_MOVEMENT(kLeft, x, -1)
   ADD_MOVEMENT(kRight, x, 1)
-  ADD_MOVEMENT(kL, y, -1)
-  ADD_MOVEMENT(kR, y, 1)
   ADD_MOVEMENT(kUp, z, -1)
   ADD_MOVEMENT(kDown, z, 1)
+  scale = 1.0f;
+  if (!is_both) {
+    ADD_MOVEMENT(kL, y, -1)
+    ADD_MOVEMENT(kR, y, 1)
+  }
 
 #undef ADD_MOVEMENT
 }

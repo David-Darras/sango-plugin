@@ -116,11 +116,25 @@ void PokemonFlight::Apply(void*) {
   if (!self.is_enabled && !self.is_ride_enabled && self.is_active_) self.Stop();
 }
 
-void PokemonFlight::ApplyFlight(void*) { Apply(nullptr); }
+// The Pokemon that follows, the flight and the ride do not live together: the
+// memory of the game does not hold the three models.
+void PokemonFlight::ApplyFlight(void*) {
+  auto& self = GetInstance();
+  if (self.is_enabled) {
+    self.is_ride_enabled = false;
+    FollowingPokemonSwitch() = false;
+    ApplyFollowingPokemon(nullptr);
+  }
+  Apply(nullptr);
+}
 
 void PokemonFlight::ApplyRide(void*) {
   auto& self = GetInstance();
-  if (self.is_ride_enabled) self.is_enabled = false;
+  if (self.is_ride_enabled) {
+    self.is_enabled = false;
+    FollowingPokemonSwitch() = false;
+    ApplyFollowingPokemon(nullptr);
+  }
   Apply(nullptr);
 }
 
@@ -272,11 +286,19 @@ void PokemonFlight::MoveModel(f32 player_x, f32 player_y, f32 player_z) {
       const f32* m = worlds + seat_bone_ * 12;
       const f32 relative[3] = {m[3] - model->position.x, m[7] - model->position.y,
                                m[11] - model->position.z};
-      for (u32 i = 0; i < 3; i++) {
-        seat_[i] = has_seat_ ? seat_[i] + (relative[i] - seat_[i]) * 0.3f
-                             : relative[i];
+      // A bone that is far from the model (a skeleton that is not ready, a
+      // matrix that lags) is not a seat: the last good seat stays.
+      const f32 limit = 120.0f * Scale();
+      const bool is_sane = std::fabs(relative[0]) < limit &&
+                           std::fabs(relative[1]) < limit &&
+                           std::fabs(relative[2]) < limit;
+      if (is_sane) {
+        for (u32 i = 0; i < 3; i++) {
+          seat_[i] = has_seat_ ? seat_[i] + (relative[i] - seat_[i]) * 0.3f
+                               : relative[i];
+        }
+        has_seat_ = true;
       }
-      has_seat_ = true;
     }
   }
 
@@ -345,11 +367,17 @@ void PokemonFlight::Ride() {
   // by the bones of the player. The arms of the player hold the mane, and the
   // legs are bent to the sit pose, at rest and when the player moves.
   const f32 seat_height = (has_seat_ ? seat_[1] : 0.0f) + SeatLift();
+  // The player never sits higher than a tall mount (a seat that the bones
+  // give too high would put the player out of the screen).
+  constexpr f32 kMaxPlayerSeat = 30.0f;
+  const f32 player_seat = seat_height > kMaxPlayerSeat  ? kMaxPlayerSeat
+                          : seat_height < -kMaxPlayerSeat ? -kMaxPlayerSeat
+                                                          : seat_height;
   renderer::SkeletonEditor::SetSeatPose(
       draw_model, sizeof(DrawModel), &player, sizeof(Model),
       reinterpret_cast<const renderer::H3dModel*>(model_.model),
       std::sin(yaw_ + yaw_offset_), std::cos(yaw_ + yaw_offset_),
-      model_.is_walking, seat_height,
+      model_.is_walking, player_seat,
       ride_spread, draw_model->position.y);
   MoveModel(draw_model->position.x, draw_model->position.y + seat_height,
             draw_model->position.z);

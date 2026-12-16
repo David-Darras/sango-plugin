@@ -26,11 +26,9 @@
 #include "ui/page/page_common.h"
 
 namespace ui {
-void LoadThemePage(MainApplication& app, void* args) {
-  auto& theme = Theme::GetInstance();
-
-  app.AddSection("Ready-Made Looks")
-      .Add("Default", [](void*) {
+// The ready-made looks.
+static void LoadThemeLooksPage(MainApplication& app, void* args) {
+  app.Add("Default", [](void*) {
         Theme::GetInstance().ApplyPreset(Theme::Preset::kDefault);
       })
       .WithDescription("The colors change at once. The menu saves them in "
@@ -53,9 +51,21 @@ void LoadThemePage(MainApplication& app, void* args) {
       .Add("High Contrast", [](void*) {
         Theme::GetInstance().ApplyPreset(Theme::Preset::kHighContrast);
       });
+}
 
-  app.AddSection("Effects")
-      .Add("Text Shadow", theme.text_shadow)
+// The three colors of the menu.
+static void LoadThemeColorsPage(MainApplication& app, void* args) {
+  auto& theme = Theme::GetInstance();
+  app.Add("Background Color", LoadColorPage, &theme.background_color)
+      .Add("Unselected Text Color", LoadColorPage,
+           &theme.unselected_text_color)
+      .Add("Selected Text Color", LoadColorPage, &theme.selected_text_color);
+}
+
+// The effects of the menu.
+static void LoadThemeEffectsPage(MainApplication& app, void* args) {
+  auto& theme = Theme::GetInstance();
+  app.Add("Text Shadow", theme.text_shadow)
       .WithDescription("A shadow under the texts. On a page with many texts, "
                        "some texts have no shadow: the GPU has a limit.")
       .Add("Background Image", theme.background_image)
@@ -67,8 +77,13 @@ void LoadThemePage(MainApplication& app, void* args) {
       .WithDescription("0: no image. 1: the full image. The background color "
                        "covers the image too: lower its alpha.")
       .Add("Animations", theme.animations);
+}
 
-  app.AddSection("Controls")
+// The behavior of the menu: the sounds, the speed and the buttons that open it.
+static void LoadThemeControlsPage(MainApplication& app, void* args) {
+  auto& theme = Theme::GetInstance();
+  const c8** KEYS = GetKeyNames();
+  app.AddSection("Behavior")
       .Add("Menu Sounds", theme.sounds)
       .Add("Walk Mode Opacity", theme.walk_opacity)
       .WithFactor(0.1f)
@@ -78,16 +93,22 @@ void LoadThemePage(MainApplication& app, void* args) {
       .Add("Fast Scroll Delay", theme.fast_delay)
       .WithBounds(5, 120)
       .WithDescription("The frames (60 = 1 second) that a held button waits "
-                       "before the menu moves faster.");
+                       "before the menu moves faster.")
+      .AddSection("Menu Button")
+      .Add("Key 1", theme.keys[0])
+      .WithDescription("The buttons that open the menu. None for all three: "
+                       "START. ZL and ZR do not exist on a standard 3DS.")
+      .WithArray(KEYS, kKeyNameCount)
+      .Add("Key 2", theme.keys[1])
+      .WithArray(KEYS, kKeyNameCount)
+      .Add("Key 3", theme.keys[2])
+      .WithArray(KEYS, kKeyNameCount);
+}
 
-  app.AddSection("Colors")
-      .Add("Background Color", LoadColorPage, &theme.background_color)
-      .Add("Unselected Text Color", LoadColorPage,
-           &theme.unselected_text_color)
-      .Add("Selected Text Color", LoadColorPage, &theme.selected_text_color);
-
-  app.AddSection("Sounds")
-      .Add("Open Plugin Sound Effect", theme.open_sound)
+// The sound effects of the menu.
+static void LoadThemeSoundsPage(MainApplication& app, void* args) {
+  auto& theme = Theme::GetInstance();
+  app.Add("Open Plugin Sound Effect", theme.open_sound)
 #ifndef GAME_XY
       .WithArray(kSoundEffectNames, SIZE(kSoundEffectNames))
 #endif
@@ -108,17 +129,14 @@ void LoadThemePage(MainApplication& app, void* args) {
       .WithArray(kSoundEffectNames, SIZE(kSoundEffectNames))
 #endif
       ;
+}
 
-  const c8** KEYS = GetKeyNames();
-
-  app.AddSection("Menu Button")
-      .Add("Key 1", theme.keys[0])
-      .WithDescription("The buttons that open the menu. None for all three: "
-                       "START. ZL and ZR do not exist on a standard 3DS.")
-      .WithArray(KEYS, kKeyNameCount)
-      .Add("Key 2", theme.keys[1])
-      .WithArray(KEYS, kKeyNameCount)
-      .Add("Key 3", theme.keys[2])
-      .WithArray(KEYS, kKeyNameCount);
+void LoadThemePage(MainApplication& app, void* args) {
+  app.AsPie()
+     .Add("Ready-Made Looks", LoadThemeLooksPage)
+     .Add("Colors", LoadThemeColorsPage)
+     .Add("Effects", LoadThemeEffectsPage)
+     .Add("Controls", LoadThemeControlsPage)
+     .Add("Sounds", LoadThemeSoundsPage);
 }
 } // namespace ui

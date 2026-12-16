@@ -17,8 +17,8 @@
 
 /**
  * @file page_cheats.cc
- * @brief The menu page of the cheats: fun features that do not change a
- *        structure of the game.
+ * @brief The menu page Play: the helpers of the player. What the player uses
+ *        most is at the top. The rest is in folders.
  */
 
 #include "overworld/patch/auto_surf.h"
@@ -30,7 +30,9 @@
 #include "overworld/patch/pokemon_flight.h"
 #include "overworld/patch/run_animation.h"
 #include "overworld/patch/tall_grass.h"
+#include "core/patch/game_speed.h"
 #include "core/patch/script_skips.h"
+#include "overworld/patch/wild_encounter.h"
 #include "ui/main_application.h"
 #include "ui/page/enum_names.h"
 #include "ui/page/pages.h"
@@ -41,69 +43,82 @@ static const c8* kStepFrames[] = {"1", "2", "3", "4", "5",
                                   "6", "7", "8", "12"};
 #endif
 
-#ifdef GAME_ORAS
-static void ApplyTallGrassEverywhere(void*) {
-  auto& grass = overworld::TallGrass::GetInstance();
-  grass.starts_battles = grass.is_enabled;
-  if (grass.is_enabled) grass.density = 100;
-}
-#endif
 
-void LoadCheatsPage(MainApplication& app, void* args) {
+static const c8* kEncounterModeNames[] = {"Normal", "Never", "Always"};
+
+// The folder of the movement of the player.
+static void LoadMovementPage(MainApplication& app, void* args) {
   auto& swarm = overworld::PlayerCheats::GetInstance();
-  auto& day_care = overworld::DayCare::GetInstance();
-
-  app.AddSection("Movement")
-     .Add("Noclip", CheatCodeId::kNoclip)
-     .WithDescription("The player walks through the walls. L and R: down and "
-                      "up.")
+  (void)swarm;
+  app
 #ifdef GAME_ORAS
      .Add("No Collision", swarm.no_collision)
-#endif
-#ifdef GAME_ORAS
      .Add("Walk Frames Per Tile", swarm.walk_frames)
      .WithArray(kStepFrames, SIZE(kStepFrames))
      .Add("Run Frames Per Tile", swarm.run_frames)
      .WithArray(kStepFrames, SIZE(kStepFrames))
 #endif
-#ifdef GAME_ORAS
-     .Add("Fly Anywhere", overworld::FieldMove::GetInstance().fly_anywhere)
-#endif
      .Add("Auto Surf", overworld::AutoSurf::GetInstance().is_enabled)
-#ifdef GAME_ORAS
-     .Add("Fishing: Instant Bite", overworld::FishingHelp::GetInstance().instant_bite)
-     .Add("Fishing: Fish Never Escapes", overworld::FishingHelp::GetInstance().never_escapes)
-#endif
+     .WithDescription("Surf starts when you walk into water.")
      .Add("Run Animation", overworld::RunAnimation::GetInstance().enabled)
+     .WithDescription("Walk animation, faster, for a model with no run "
+                      "animation (else T-pose).");
+}
+
 #ifdef GAME_ORAS
+// The folder of the fishing and of the grass.
+static void LoadFishingGrassPage(MainApplication& app, void* args) {
+  app.Add("Fishing: Instant Bite",
+          overworld::FishingHelp::GetInstance().instant_bite)
+     .Add("Fishing: Fish Never Escapes",
+          overworld::FishingHelp::GetInstance().never_escapes)
      .Add("Tall Grass Everywhere",
-          overworld::TallGrass::GetInstance().is_enabled)
-     .WithCallback(ApplyTallGrassEverywhere)
-     .WithDescription("Grass grows around the player, and a step in it can "
-                      "start a wild battle. Where the zone has no wild "
-                      "Pokemon, any species can come.")
+          overworld::TallGrass::GetInstance().everywhere)
+     .WithDescription("Plain grass on the free tiles around you (3 "
+                      "tiles). Battles use the grass table of the zone.");
+}
 #endif
-     .AddSection("Followers")
-     .Add("Swarm Mod", CheatCodeId::kSwarmMod)
+
+#ifdef GAME_ORAS
+// The switch of the Pokemon that follows: it turns the flight and the ride off.
+static void ApplyFollower(void* arg) {
+  if (FollowingPokemonSwitch()) {
+    auto& flight = overworld::PokemonFlight::GetInstance();
+    flight.is_enabled = false;
+    flight.is_ride_enabled = false;
+    overworld::PokemonFlight::Apply(nullptr);
+  }
+  ApplyFollowingPokemon(arg);
+}
+#endif
+
+// The folder of the characters and the Pokemon that follow the player.
+static void LoadFollowersPage(MainApplication& app, void* args) {
+  auto& swarm = overworld::PlayerCheats::GetInstance();
+  app.Add("Swarm Mod", CheatCodeId::kSwarmMod)
      .Add("Swarm Radius", swarm.radius)
      .Add("Swarm Rotation Speed", swarm.theta_speed)
 #ifdef GAME_ORAS
      .Add("Healer Follower", overworld::HealerFollower::GetInstance().is_enabled)
-     .WithDescription("A character follows the player. Talk to it to heal "
-                      "the team.")
+     .WithDescription("A character follows you and heals the team.")
      .Add("Healer Character", overworld::HealerFollower::GetInstance().model)
      .WithArray(kModelNames, SIZE(kModelNames))
      .Add("Following Pokemon", FollowingPokemonSwitch())
-     .WithCallback(ApplyFollowingPokemon)
-#endif
 #ifdef GAME_ORAS
-     .AddSection("Flight")
-     .Add("Fly On A Pokemon", overworld::PokemonFlight::GetInstance().is_enabled)
+     .WithCallback(ApplyFollower)
+#endif
+     .WithDescription("Your first Pokemon walks behind you. Off when "
+                      "Flight or Ride is on.")
+#endif
+      ;
+}
+
+#ifdef GAME_ORAS
+// The folder of the flight on a Pokemon.
+static void LoadFlightPage(MainApplication& app, void* args) {
+  app.Add("Fly On A Pokemon", overworld::PokemonFlight::GetInstance().is_enabled)
      .WithCallback(overworld::PokemonFlight::ApplyFlight)
-     .WithDescription("Press L and R together to take off and to land. The "
-                      "Circle Pad gives the direction, R goes up and L goes "
-                      "down. No wild Pokemon, no collision. It turns the ride "
-                      "off.")
+     .WithDescription("L + R: take off or land. R up, L down.")
      .AddSpecies("Flying Pokemon",
                  overworld::PokemonFlight::GetInstance().species)
      .WithBounds(1, static_cast<u32>(SpeciesId::kCount) - 1)
@@ -112,12 +127,14 @@ void LoadCheatsPage(MainApplication& app, void* args) {
      .Add("Flight Speed", overworld::PokemonFlight::GetInstance().speed)
      .WithFactor(0.25f)
      .Add("Climb Speed", overworld::PokemonFlight::GetInstance().climb_speed)
-     .WithFactor(0.5f)
-     .Add("Ride A Pokemon", overworld::PokemonFlight::GetInstance().is_ride_enabled)
+     .WithFactor(0.5f);
+}
+
+// The folder of the ride on a Pokemon.
+static void LoadRidePage(MainApplication& app, void* args) {
+  app.Add("Ride A Pokemon", overworld::PokemonFlight::GetInstance().is_ride_enabled)
      .WithCallback(overworld::PokemonFlight::ApplyRide)
-     .WithDescription("Press L and R together to get on and off a Pokemon "
-                      "with four legs: walk as usual, the Pokemon walks with "
-                      "you. It turns the flight off.")
+     .WithDescription("L + R: get on or off.")
      .AddSpecies("Riding Pokemon",
                  overworld::PokemonFlight::GetInstance().ride_species)
      .WithBounds(1, static_cast<u32>(SpeciesId::kCount) - 1)
@@ -130,16 +147,38 @@ void LoadCheatsPage(MainApplication& app, void* args) {
      .Add("Ride Leg Spread", overworld::PokemonFlight::GetInstance().ride_spread)
      .WithFactor(0.1f)
      .Add("Ride Back", overworld::PokemonFlight::GetInstance().ride_back)
-     .WithFactor(2.0f)
+     .WithFactor(2.0f);
+}
 #endif
-     .AddSection("Scripts")
+
+// The page Play. The favorites are the helpers that the player changes all
+// the time: they are not in a folder.
+void LoadPlayPage(MainApplication& app, void* args) {
+  app.AddSection("Favorites")
+     .Add("Game Speed", core::GameSpeed::GetInstance().game_speed)
+     .WithBounds(1, 6)
+     .WithDescription("1 is the normal speed.")
+     .Add("Wild Encounters", overworld::WildEncounter::GetInstance().mode)
+     .WithArray(kEncounterModeNames, SIZE(kEncounterModeNames))
+     .WithDescription("Normal, never, or at each step.")
+     .Add("Instant Egg Hatch",
+          overworld::DayCare::GetInstance().instant_egg_hatch)
+     .WithCallback(overworld::DayCare::ApplyEggHatch)
+     .Add("Noclip", CheatCodeId::kNoclip)
+     .WithDescription("Fly through walls. D-pad moves, R up, L down, "
+                      "L + R let go: back to the ground.")
      .Add("Skip Key Presses", core::ScriptSkips::GetInstance().no_key_press)
      .Add("Skip Cutscenes", core::ScriptSkips::GetInstance().no_cutscene)
-     .AddSection("Day Care")
-     .Add("Instant Egg Hatch", day_care.instant_egg_hatch)
-     .WithCallback(overworld::DayCare::ApplyEggHatch)
-     .Add("Instant Max Exp", day_care.instant_max_exp)
-     .WithCallback(overworld::DayCare::ApplyMaxExp)
-     ;
+     .AddSection("Folders")
+     .Add("Movement", LoadMovementPage)
+#ifdef GAME_ORAS
+     .Add("Fishing And Grass", LoadFishingGrassPage)
+#endif
+     .Add("Followers", LoadFollowersPage)
+#ifdef GAME_ORAS
+     .Add("Flight", LoadFlightPage)
+     .Add("Ride", LoadRidePage)
+#endif
+     .Add("Sound", LoadSoundPage);
 }
 } // namespace ui

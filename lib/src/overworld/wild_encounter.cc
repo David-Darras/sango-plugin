@@ -23,6 +23,8 @@
  */
 
 #include "overworld/patch/wild_encounter.h"
+#include "overworld/native/common_resource.h"
+#include "overworld/native/encounter_data.h"
 #include "randomizer/randomizer.h"
 
 #include "core/hook.h"
@@ -176,11 +178,23 @@ u16* WildEncounter::GetDexNavTable(EncounterData* data, s32 data_size,
 // from 0 to 99 with it: 0 never meets a Pokémon, 100 or more always does.
 u32 WildEncounter::GetGrassTable(MapId map_id, PokeInfoOnAction* out, u32 capacity) {
   auto& feat = GetInstance();
-  if (feat.grass_map_ != map_id) return 0;
+  const PokeInfoOnAction* slots = feat.grass_slots_;
+  if (feat.grass_map_ != map_id) {
+    // The game has not built the table of this map yet: read it in the data
+    // of the maps.
+    CommonResource& resource = CommonResource::GetInstance();
+    if (resource.dex_nav_pack == nullptr) return 0;
+    const EncounterData* data = reinterpret_cast<const EncounterData*>(
+        resource.dex_nav_pack->GetResource(static_cast<u32>(map_id)));
+    if (data == nullptr || data->rate[static_cast<u8>(EncounterMethod::kWalk)] == 0) {
+      return 0;
+    }
+    slots = data->on_walk;
+  }
   u32 count = 0;
   for (u32 i = 0; i < 12 && count < capacity; i++) {
-    if (static_cast<u32>(feat.grass_slots_[i].species) == 0) continue;
-    out[count++] = feat.grass_slots_[i];
+    if (static_cast<u32>(slots[i].species) == 0) continue;
+    out[count++] = slots[i];
   }
   return count;
 }
