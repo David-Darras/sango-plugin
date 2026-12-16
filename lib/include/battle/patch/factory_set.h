@@ -17,7 +17,7 @@
 
 /**
  * @file factory_set.h
- * @brief The Pokémon sets of the Battle Factory script of the overlay.
+ * @brief The Pokémon sets of the Battle Factory (random rental Pokémon).
  */
 
 #pragma once

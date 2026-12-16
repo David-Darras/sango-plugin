@@ -87,15 +87,9 @@ void SetUpHack() {
 // The first page of the menu: the page that the player sees first.
 void LoadHackMenu(ui::MainApplication& app, void* args) {
   app.Add("Shiny rate", pokemon::Shiny::GetInstance().rate)
-     .Add("Battle", ui::LoadBattlePage)
-     .Add("All the pages", ui::LoadTopPage);
+     .Add("Always escape", battle::Battle::GetInstance().always_escape_wild);
 }
 ```
-
-`ui::LoadTopPage` is the first page of the overlay: it has all the pages of the
-library. The next tutorials use these pages. A path like
-**Overworld > Location** starts in **All the pages**. Remove this entry before
-you release your ROM hack, if the players must not see it.
 
 `sango.h` includes the features of the library. Include it in each file of
 your ROM hack.
@@ -105,7 +99,7 @@ The library calls the functions of your product (see `lib/include/hack.h`):
 | Function | When the library calls it | Without the function |
 |---|---|---|
 | `SetUpHack()` | One time, when the game starts. | The game does not change. |
-| `LoadHackMenu()` | When the player opens the menu. | The menu shows all the pages of the library. |
+| `LoadHackMenu()` | When the player opens the menu. | The menu shows one line of text. |
 | `UpdateHack()` | One time for each frame. | Nothing more happens at each frame. |
 
 > **Note:** Write the names exactly as in the table. If a name is not correct,

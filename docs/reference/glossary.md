@@ -15,7 +15,7 @@ When you do not know a game term, search it on Bulbapedia.
 | **Library** | The shared code in `lib/`. It contains all the features and all the game structures. It does nothing alone. |
 | **Product** | One plugin that uses the library: `overlay`, or your own ROM hack. Each product has its own folder, with a `.plgInfo` file and a `src/` folder. `tools/new_hack.py` makes a new product. |
 | **ROM hack** | A modified version of a game. With this project, a ROM hack is a product. The game files on the cartridge do not change. |
-| **Overlay** | The product that shows all the pages of the library in one menu. Use it to explore and test the game. |
+| **Overlay** | The product that shows all the pages in one menu. Use it to explore and test the game. |
 | **Feature** | A class of the library that changes one part of the game. Examples: `battle::Battle`, `overworld::Camera`. A feature is a singleton. |
 | **Singleton** | A class with one object only. You get the object with `GetInstance()`. |
 | **Setting** | A variable of a feature that the player can change in the menu. The settings are in a `...Settings` structure. The studio writes them in `features.ini`; the menu does not save them (only its look). |

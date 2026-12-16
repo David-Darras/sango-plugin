@@ -3,9 +3,7 @@
 > **No code needed.** In [Sango Studio](https://github.com/David-Darras/sango-studio), the page **Item** has the button **+ New item**. You set the data, the icon, the texts and the reactions in menus. See [Make the item with Sango Studio](#make-the-item-with-sango-studio-without-code). Write C++ only for an effect that the reactions cannot do.
 
 In this tutorial, you add a new item: **Quick Charm**. When a Pokémon that holds
-it enters a battle, its Speed increases by one stage. The overlay already has
-new items (Plasma Core, Dream Pillow, Shiny Switch...) in
-`overlay/src/custom_items.cc`: you can use them as examples.
+it enters a battle, its Speed increases by one stage. 
 
 **Time:** 20 minutes.
 **You need:** [Tutorial 4](04-add-a-move.md) and [Tutorial 5](05-add-an-ability.md).
@@ -192,10 +190,6 @@ static void GiveQuickCharm(void* args) {
 ```
 
 Add `.Add("Give Quick Charm", GiveQuickCharm)` to `LoadPartyPage`.
-
-The overlay has test buttons in the section **Item Test** (page **Pokémon**, with
-SANGO_TEST): **Give Plasma Core** and **Give Dream Pillow** give an item to the
-first Pokémon of the party.
 
 ## Use the item in the Bag
 

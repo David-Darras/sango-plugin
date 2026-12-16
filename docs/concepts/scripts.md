@@ -239,4 +239,3 @@ Outside a script, use `savedata::HackSave::GetFlag()`, `SetFlag()`,
 ## Related pages
 
 - [Write an overworld script](../tutorials/07-write-an-overworld-script.md)
-- Example: `overlay/src/scripts.cc`

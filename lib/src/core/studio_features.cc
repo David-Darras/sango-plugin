@@ -25,6 +25,7 @@
  * The Features page of Sango Studio has the same keys.
  */
 
+#include "pokemon/patch/following_model.h"
 #include "core/patch/studio_features.h"
 
 #include <type_traits>
@@ -89,7 +90,6 @@
 #include "overworld/patch/trade.h"
 #include "overworld/patch/world_overlay.h"
 #include "pokemon/patch/item_customizer.h"
-#include "ui/page/pages.h"
 #endif
 
 namespace core {

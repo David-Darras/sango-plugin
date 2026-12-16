@@ -46,7 +46,7 @@
 #include "ui/type_chart_application.h"
 #include "ui/page/page_common.h"
 #include "ui/page/pages.h"
-#include "ui/page/camera_sections.h"
+#include "camera_sections.h"
 #include "battle/address.h"
 
 namespace ui {

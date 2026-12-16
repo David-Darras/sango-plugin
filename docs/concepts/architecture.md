@@ -73,7 +73,7 @@ Each domain uses the same four places:
 | `<domain>/patch/` | The features of the plugin: hooks, patches and their settings. | `battle/patch/battle.h` |
 
 The `ui/` domain also has the menu framework at its root (`main_application.h`,
-`page_item.h`, the widgets) and the menu pages in `ui/page/`.
+`page_item.h`, the widgets). The menu pages are in the overlay (`overlay/src/page/`).
 
 These files are at the root of `lib/include/`:
 
@@ -122,15 +122,15 @@ void SetUpHack() {                 // Your settings and callbacks.
 }
 
 void LoadHackMenu(ui::MainApplication& app, void* args) {
-  app.Add("Battle", ui::LoadBattlePage);  // The first page of the menu.
+  app.Add("Shiny rate", pokemon::Shiny::GetInstance().rate);  // The first page.
 }
 
 void UpdateHack() {                // Your code for each frame.
 }
 ```
 
-All three functions are optional. Without `LoadHackMenu()`, the menu shows all
-the pages of the library.
+All three functions are optional. Without `LoadHackMenu()`, the menu shows one
+line of text.
 
 ### Your own Initialize()
 
@@ -176,7 +176,7 @@ A product never changes the files of `lib/`. It uses five tools:
 | **Settings** of a feature | `battle::Battle::GetInstance().several_megas_per_turn = true;` |
 | **Events** of a feature | `overworld::WildEncounter::GetInstance().on_wild_pokemon = MyFunction;` or `.on_wild_pokemon.Subscribe(MyFunction);` |
 | **Add / Register** functions | `battle::GameExtension::AddMove(...)`, `script::NativeScript::Register(...)` |
-| **Pages** of the menu | `app.Add("Battle", ui::LoadBattlePage);` |
+| **Pages** of the menu | `app.Add("My options", myhack::LoadMyPage);` |
 | **Hooks** | `HOOK(bool, AddPokemonToTeam, (...), pokemon::address::kAddPokemonToTeam) { ... }` |
 
 If the library does not have the tool that you need, add a feature to the library.

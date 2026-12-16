@@ -60,9 +60,6 @@ void LoadTopPage(MainApplication& app, void* args) {
 void LoadDatabasePage(MainApplication& app, void* args) {
   app.AsPie();
   LoadGameDataPage(app, args);
-  if (PageExtensions::GetInstance().data_section != nullptr) {
-    PageExtensions::GetInstance().data_section(app);
-  }
 }
 
 void ResetEverything(void*) {

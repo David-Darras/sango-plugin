@@ -25,7 +25,7 @@
 #include "ui/free_camera_application.h"
 #include "ui/main_application.h"
 #include "ui/page/pages.h"
-#include "ui/page/camera_sections.h"
+#include "camera_sections.h"
 #include "overworld/address.h"
 
 namespace ui {

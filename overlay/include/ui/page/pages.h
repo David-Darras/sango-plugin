@@ -29,22 +29,6 @@
 namespace ui {
 class MainApplication;
 
-/**
- * Lets a product add entries at the end of a page of the library. The product
- * gives a function, and the page calls it after its own entries.
- *
- * @code
- * ui::PageExtensions::GetInstance().pokemon_page = MyEntries;
- * @endcode
- */
-struct PageExtensions {
-  MAKE_SINGLETON(PageExtensions)
-  /// Adds entries to the end of the page "Pokemon" (the top page of the menu).
-  void (*pokemon_page)(MainApplication& app) = nullptr;
-  /// Adds entries to the end of the section "Save And Data" of the top page.
-  void (*data_section)(MainApplication& app) = nullptr;
-};
-
 // The top page: one entry for each family below, then the quick access.
 void LoadTopPage(MainApplication& app, void* args);
 /// The helpers of the player: the favorites at the top, then one folder for
@@ -159,17 +143,3 @@ void LoadGameTimePage(MainApplication& app, void* args);
 // The plugin.
 void LoadThemePage(MainApplication& app, void* args);
 } // namespace ui
-
-/// Keeps the model of the model loader page near the player.
-void UpdateFollowingPokemon();
-
-/// Removes the model from the scene before a battle starts. Call it before the
-/// game destroys the scene.
-void RemoveFollowingPokemonBeforeBattle();
-
-/// The switch of the Pokémon that follows the player (page Cheats). The
-/// Pokémon appears when the switch is on and the game is ready for it.
-bool& FollowingPokemonSwitch();
-
-/// The callback of the switch: removes the Pokémon when the switch goes off.
-void ApplyFollowingPokemon(void*);

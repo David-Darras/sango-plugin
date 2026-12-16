@@ -22,6 +22,7 @@
  * The declarations are in overworld/patch/pokemon_flight.h.
  */
 
+#include "pokemon/patch/following_model.h"
 #include "overworld/patch/pokemon_flight.h"
 
 #include <cmath>
@@ -44,7 +45,6 @@
 #include "system/native/controller.h"
 #include "system/native/stick.h"
 #include "ui/main_application.h"
-#include "ui/page/pages.h"
 
 namespace overworld {
 namespace {

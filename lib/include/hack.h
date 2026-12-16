@@ -27,7 +27,7 @@
  *
  * Write only the functions that you need. All of them are optional:
  * - without SetUpHack(), the game does not change,
- * - without LoadHackMenu(), the menu shows all the pages of the library,
+ * - without LoadHackMenu(), the menu shows one line of text,
  * - without UpdateHack(), nothing more happens at each frame.
  *
  * @code
@@ -38,7 +38,7 @@
  * }
  *
  * void LoadHackMenu(ui::MainApplication& app, void* args) {
- *   app.Add("Battle", ui::LoadBattlePage);
+ *   app.Add("Shiny rate", pokemon::Shiny::GetInstance().rate);
  * }
  * @endcode
  *

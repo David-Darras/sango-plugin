@@ -121,4 +121,3 @@ A new ability can only use the mechanics of the engine.
 
 - [Add a move](../tutorials/04-add-a-move.md)
 - [Add an ability](../tutorials/05-add-an-ability.md)
-- Examples: `overlay/src/custom_moves.cc`, `overlay/src/custom_abilities.cc`

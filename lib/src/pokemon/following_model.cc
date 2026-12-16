@@ -16,89 +16,33 @@
  */
 
 /**
- * @file page_model_loader.cc
- * @brief The menu page that loads 3D models in the overworld.
+ * @file following_model.cc
+ * @brief The Pokémon that follows the player in the overworld (a model of the first Pokémon of the party).
  */
+
+#include "pokemon/patch/following_model.h"
 
 #include "core/native/event_manager.h"
 #include "core/native/process_manager.h"
-#include "overworld/constant/model.h"
 #include "overworld/native/map_manager.h"
 #include "overworld/native/model_manager.h"
-#include <cstring>
-
 #include "pokemon/constant/form.h"
 #include "pokemon/constant/species.h"
+#include "pokemon/edit_pokemon.h"
+#include "pokemon/native/core_data.h"
+#include "pokemon/native/utils.h"
 #include "pokemon/patch/following_pokemon.h"
 #include "pokemon/patch/model_loader.h"
-#include "renderer/native/h3d_shader_model.h"
-#include "pokemon/native/core_data.h"
-#include "pokemon/edit_pokemon.h"
 #include "savedata/native/pokemon_team.h"
+#include "renderer/native/h3d_shader_model.h"
 #include "script/native/engine.h"
 #include "system/native/controller.h"
-#include "ui/log.h"
-#include "ui/main_application.h"
-#include "ui/page/enum_names.h"
-#include "ui/page/pages.h"
-#include "overworld/address.h"
 
 pokemon::LoadedModel g_my_1st_pokemon;
-
-namespace {
-struct Settings {
-  ModelId model_id = GAME_CONSTANT(ModelId::kProfessorSycamore, ModelId::kStevenStone);
-  SpeciesId species = SpeciesId::kSwalot;
-  FormId form = FormId::kNormal;
-  bool is_shiny = true;
-  f32 scale = 1.0f;
-  f32 distance = 0.0f;
-};
-
-Settings& GetSettings() {
-  static Settings settings;
-  return settings;
-}
-
 pokemon::LoadedModel g_overworld_model;
 pokemon::LoadedModel g_pokemon_model;
 
-
-Vec3 SpawnPosition() {
-  auto& player = overworld::ModelManager::GetInstance().GetPlayer();
-  overworld::DrawModel* draw = player.GetDrawModelOrNull();
-  Vec3 position = draw != nullptr ? draw->position : Vec3();
-  position.x += GetSettings().distance;
-  return position;
-}
-
-void ApplyScale(const pokemon::LoadedModel& loaded, f32 scale) {
-  if (loaded.model == nullptr || scale == 1.0f) return;
-  loaded.model->SetScale(scale, scale, scale);
-}
-
-void SpawnOverworldModel(void*) {
-  // A new model replaces the model that is there.
-  pokemon::ModelLoader::Drop(&g_overworld_model);
-  const ModelId model_id = GetSettings().model_id;
-  if (pokemon::ModelLoader::LoadOverworldModel(&g_overworld_model, model_id,
-                                               SpawnPosition())) {
-    ApplyScale(g_overworld_model, GetSettings().scale);
-    ui::Log::Print(u"model %d spawned", model_id);
-  }
-}
-
-void SpawnPokemon(void*) {
-  pokemon::ModelLoader::Drop(&g_pokemon_model);
-  const Settings& settings = GetSettings();
-  if (pokemon::ModelLoader::LoadPokemon(&g_pokemon_model, settings.species,
-                                        settings.form, settings.is_shiny,
-                                        SpawnPosition())) {
-    ApplyScale(g_pokemon_model, GetSettings().scale);
-    ui::Log::Print(u"species %d spawned", settings.species);
-  }
-}
-
+namespace {
 bool g_wants_follower = false; // The player asked for the Pokémon that follows.
 u32 g_frame = 0;
 u32 g_ready_frame = 0; // The Pokémon appears after this frame.
@@ -106,8 +50,29 @@ u32 g_last_map = 0xFFFFFFFF;
 // The Pokémon waits some frames for the end of a loading.
 constexpr u32 kReadyDelayFrames = 20;
 
+} // namespace
+
+namespace pokemon {
+f32& FollowingModel::Distance() {
+  static f32 distance = 0.0f;
+  return distance;
+}
+
+Vec3 FollowingModel::SpawnPosition() {
+  auto& player = overworld::ModelManager::GetInstance().GetPlayer();
+  overworld::DrawModel* draw = player.GetDrawModelOrNull();
+  Vec3 position = draw != nullptr ? draw->position : Vec3();
+  position.x += FollowingModel::Distance();
+  return position;
+}
+
+void FollowingModel::ApplyScale(const pokemon::LoadedModel& loaded, f32 scale) {
+  if (loaded.model == nullptr || scale == 1.0f) return;
+  loaded.model->SetScale(scale, scale, scale);
+}
+
 // Makes the model of the first Pokémon of the team. Returns true on success.
-bool SpawnFollower() {
+bool FollowingModel::Spawn() {
   auto& team = savedata::PokemonTeam::GetInstance();
   if (team.count == 0) return false;
   auto& pkm = *team.pokemons[0];
@@ -120,53 +85,16 @@ bool SpawnFollower() {
   if (species == SpeciesId::kNone || species >= SpeciesId::kCount) return false;
 
   if (!pokemon::ModelLoader::LoadPokemon(&g_my_1st_pokemon, species, form,
-                                         is_shiny, SpawnPosition())) {
+                                         is_shiny, FollowingModel::SpawnPosition())) {
     return false;
   }
-  ApplyScale(g_my_1st_pokemon, 0.25f);
+  FollowingModel::ApplyScale(g_my_1st_pokemon, 0.25f);
   pokemon::FollowingPokemon::Reset();
   return true;
 }
 
-void Spawn1stPokemon(void*) {
-  g_wants_follower = true;
-  if (!g_my_1st_pokemon.IsLoaded()) SpawnFollower();
-}
-
-void ClearModels(void*) {
-  g_wants_follower = false;
-  pokemon::ModelLoader::DropAll();
-}
-} // namespace
-
-namespace ui {
-void LoadModelLoaderPage(MainApplication& app, void* args) {
-  // The models go in the scene of the overworld.
-  if (app.CheckProcess(overworld::address::kVtable)) return;
-  Settings& settings = GetSettings();
-
-  app.AddSection("Following Pokemon")
-     .Add("Spawn 1st Pokemon", Spawn1stPokemon)
-     .AddSection("Character")
-     .Add("Spawn Model", SpawnOverworldModel)
-     .Add("Model", settings.model_id)
-     .WithArray(kModelNames, SIZE(kModelNames))
-     .WithBounds(0, static_cast<u32>(ModelId::kLastCharacter))
-     .AddSection("Pokemon")
-     .Add("Spawn Pokemon", SpawnPokemon)
-     .AddSpecies("Species", settings.species)
-     .WithBounds(1, static_cast<u32>(SpeciesId::kCount) - 1)
-     .Add("FormId", settings.form)
-     .WithBounds(0, 30)
-     .Add("Shiny", settings.is_shiny)
-     .AddSection("Place")
-     .Add("Clear Models", ClearModels)
-     .Add("Scale", settings.scale)
-     .WithFactor(0.1f)
-     .Add("Distance", settings.distance)
-     .WithFactor(1.0f);
-}
-} // namespace ui
+bool FollowingModel::IsLoaded() { return g_my_1st_pokemon.IsLoaded(); }
+} // namespace pokemon
 
 bool& FollowingPokemonSwitch() { return g_wants_follower; }
 
@@ -255,7 +183,7 @@ void UpdateFollowingPokemon() {
   if (g_wants_follower && g_frame >= g_ready_frame &&
       !g_my_1st_pokemon.IsLoaded()) {
     pokemon::ModelLoader::TraceStep("spawn", g_frame);
-    if (!SpawnFollower()) g_ready_frame = g_frame + 60;
+    if (!pokemon::FollowingModel::Spawn()) g_ready_frame = g_frame + 60;
   }
   if (!g_my_1st_pokemon.IsLoaded()) return;
 

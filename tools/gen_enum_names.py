@@ -2,7 +2,7 @@
 
 The pages of the overlay show the name of a value instead of its number. This
 tool reads the enums of the library and writes
-lib/include/ui/page/enum_names.h and lib/src/ui/page/enum_names.cc.
+overlay/include/ui/page/enum_names.h and overlay/src/page/enum_names.cc.
 
   python tools/gen_enum_names.py
 
@@ -168,10 +168,10 @@ def main():
     source += ["};", "#endif", ""]
   header += ["", "} // namespace ui", ""]
   source += ["} // namespace ui", ""]
-  with open(os.path.join(REPO, "lib/include/ui/page/enum_names.h"), "w",
+  with open(os.path.join(REPO, "overlay/include/ui/page/enum_names.h"), "w",
             newline="\n") as f:
     f.write("\n".join(header))
-  with open(os.path.join(REPO, "lib/src/ui/page/enum_names.cc"), "w",
+  with open(os.path.join(REPO, "overlay/src/page/enum_names.cc"), "w",
             newline="\n") as f:
     f.write("\n".join(source))
 

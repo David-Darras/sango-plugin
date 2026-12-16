@@ -90,8 +90,6 @@ In `myhack/src/entrypoint.cc`:
    ```cpp
    void LoadHackMenu(ui::MainApplication& app, void* args) {
      app.Add("Shiny rate", pokemon::Shiny::GetInstance().rate)
-        .Add("Battle", ui::LoadBattlePage)
-        .Add("All the pages", ui::LoadTopPage)
         .Add("My options", myhack::LoadMyPage);
    }
    ```
@@ -125,10 +123,10 @@ function that returns it.
 
 ## Add a page to the library
 
-When a page is useful for all the products, add it to the library:
+To add a page to the overlay:
 
-1. Write the page in `lib/src/ui/page/page_<family>.cc` (for example `page_battle.cc`).
-2. Declare it in `lib/include/ui/page/pages.h`.
+1. Write the page in `overlay/src/page/page_<family>.cc` (for example `page_battle.cc`).
+2. Declare it in `overlay/include/ui/page/pages.h`.
 3. Add one entry in the root page of the family (for example `LoadBattlePage`).
 
 ## What you learned

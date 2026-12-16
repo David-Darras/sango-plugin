@@ -75,13 +75,11 @@ void SetUpHack() {{
   pokemon::Shiny::GetInstance().rate = pokemon::ShinyRate::k1_8;
 }}
 
-// The first page of the menu. Without this function, the menu shows all the
-// pages of the library.
+// The first page of the menu. Without this function, the menu shows one line
+// of text.
 void LoadHackMenu(ui::MainApplication& app, void* args) {{
   app.Add("Shiny rate", pokemon::Shiny::GetInstance().rate)
-     .Add("Battle", ui::LoadBattlePage)
-     .Add("Overworld", ui::LoadOverworldPage)
-     .Add("Pokemon", ui::LoadPokemonPage);
+     .Add("Always escape", battle::Battle::GetInstance().always_escape_wild);
 }}
 
 // Called one time for each frame. Keep it fast.

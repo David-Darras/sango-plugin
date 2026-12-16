@@ -23,7 +23,7 @@
 #include "hack.h"
 
 #include "plugin.h"
-#include "ui/page/pages.h"
+#include "ui/main_application.h"
 #include "ui/painter.h"
 
 // The functions of the ROM hack are optional: a weak reference is null when
@@ -33,6 +33,11 @@ __attribute__((weak)) void LoadHackMenu(ui::MainApplication& app, void* args);
 __attribute__((weak)) void UpdateHack();
 
 namespace {
+// The menu of a product that writes no LoadHackMenu().
+void LoadEmptyMenu(ui::MainApplication& app, void*) {
+  app.Add("This product has no menu page.");
+}
+
 void EveryFrame() {
   if (UpdateHack) UpdateHack();
   plugin::UpdateFrame();
@@ -45,6 +50,6 @@ __attribute__((weak)) void Initialize() {
   plugin::InitializeEngine();
   if (SetUpHack) SetUpHack();
   plugin::OpenMenu(ui::MainAppPainter::GetInstance(),
-                   LoadHackMenu ? LoadHackMenu : ui::LoadTopPage);
+                   LoadHackMenu ? LoadHackMenu : LoadEmptyMenu);
   plugin::Start(EveryFrame);
 }

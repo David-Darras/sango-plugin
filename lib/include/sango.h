@@ -107,5 +107,4 @@
 
 // The menu.
 #include "ui/main_application.h"
-#include "ui/page/pages.h"
 #include "ui/painter.h"

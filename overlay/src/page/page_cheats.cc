@@ -21,6 +21,7 @@
  *        most is at the top. The rest is in folders.
  */
 
+#include "pokemon/patch/following_model.h"
 #include "overworld/patch/auto_surf.h"
 #include "overworld/patch/fishing_help.h"
 #include "overworld/patch/day_care.h"

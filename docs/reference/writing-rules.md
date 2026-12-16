@@ -70,7 +70,7 @@ The plugin runs inside the memory of the game. It must stay small.
 - **Addresses** are in `<domain>/address.h`, with `GAME_ADDRESS(xy, oras)`.
 - **Hooks** are in the `.cc` file of their feature: a `core::Hook` object in
   an anonymous namespace, or `HOOK()`. See [Hooks and addresses](../concepts/hooks-and-addresses.md).
-- **Pages** are in `lib/src/ui/page/`, declared in `ui/page/pages.h`.
+- **Pages** are in `overlay/src/page/`, declared in `ui/page/pages.h`.
 - **Products** never change `lib/`. They use the settings, the callbacks, the `Add`/`Register` functions and `HOOK()`.
 
 ## The Doxygen comments

@@ -20,61 +20,19 @@
  * @brief The overlay: all the pages of the library in one menu.
  *
  * Use the overlay to explore and to change the game while it runs.
- *
- * The test content (the test foes, the typed Pokémon, the test animations and
- * the test entries of the menu) is in the plugin only with SANGO_TEST:
- *   make overlay DEFINES=-DSANGO_TEST
- * Without it, the link removes its code and its data.
  */
 
 #include "plugin.h"
-#include "core/patch/studio_files.h"
-#include "core/patch/studio_save.h"
-#include "pokemon/patch/smooth_icons.h"
-#include "custom_battle.h"
-#include "net/network.h"
-#include "net/remote_avatars.h"
 #include "ui/page/pages.h"
 #include "ui/painter.h"
 
-namespace script {
-void Install();
-}
-
-namespace battle {
-void RegisterAbsoluteZeroChoreography();
-void RegisterThunderboltChoreography();
-}
-
 static void EveryFrame() {
-  // The network starts only when the user turns on the other players.
-  if (net::RemoteAvatars::GetInstance().is_enabled) net::Network::Update();
   plugin::UpdateFrame();
-#ifdef GAME_ORAS
-  net::RemoteAvatars::Update();
-#endif
   plugin::DrawFrame();
 }
 
 void Initialize() {
   plugin::InitializeEngine();
-  // battle::RegisterCustomAbilities();
-  // battle::RegisterCustomMoves();
-  // battle::RegisterCustomItems();
-#ifdef SANGO_TEST
-  battle::RegisterTestFoes();
-  ui::PageExtensions::GetInstance().pokemon_page = battle::AddItemTestEntries;
-  battle::RegisterAbsoluteZeroChoreography();
-  battle::RegisterThunderboltChoreography();
-#endif
-
-  script::Install();
-  core::StudioFiles::Load();
-  core::StudioSave::Load();
-  pokemon::SmoothIcons::Load();
-#ifdef GAME_ORAS
-  net::RemoteAvatars::Initialize();
-#endif
 
   plugin::OpenMenu(ui::MainAppPainter::GetInstance(), ui::LoadTopPage);
   plugin::Start(EveryFrame);

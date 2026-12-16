@@ -335,8 +335,6 @@ enum class ScriptId : u16 {
   // file for these ids: any id that the script table of the game does
   // not use, below the map ids (60000), works.
   kFirstCustom = 30500,
-  kLittlerootGreeter = 30500,
-  kPokemonXGreeter = 30502,
   kWhosThatPokemon = 30510,
   kHealerFollower = 30511,
   kRemotePlayer0 = 30520, ///< The online players. See net::RemoteAvatars.

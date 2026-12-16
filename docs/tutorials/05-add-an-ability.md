@@ -190,20 +190,7 @@ The moments are in `lib/include/battle/constant/moment_kind.h`.
 | `kDamageSequenceEndRealHit` | A move did damage. |
 
 > **Tip:** An ability that acts on entry usually reacts to `kPokemonEntered`
-> **and** `kAfterAbilityChange`. See the Surge abilities in
-> `overlay/src/custom_abilities.cc`.
-
-## Examples in the project
-
-`overlay/src/custom_abilities.cc` contains complete examples:
-
-| Ability | What it shows |
-|---|---|
-| Toxic Drizzle | Weather + status condition. |
-| Radioactive Drizzle | HP change, form change, type change. |
-| Reality Warp | The Pokémon uses several moves. |
-| Electric Surge, Grassy Surge, Misty Surge | Terrain. |
-| Beast Boost | A stat change after a knock out, with the situation values. |
+> **and** `kAfterAbilityChange`..
 
 ## What you learned
 

@@ -22,6 +22,7 @@
  * The declarations are in battle/patch/setup.h.
  */
 
+#include "pokemon/patch/following_model.h"
 #include "battle/patch/setup.h"
 #include "pokemon/edit_pokemon.h"
 #include "pokemon/native/ability_slot.h"
@@ -36,7 +37,6 @@
 #include "savedata/native/pokemon_team.h"
 #include "battle/address.h"
 #include "randomizer/randomizer.h"
-#include "ui/page/pages.h"
 
 namespace battle {
 

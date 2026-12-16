@@ -126,7 +126,7 @@ LIB_INCLUDES	:=	lib/include \
 define PRODUCT_SETTINGS
 $(1)_PSF		:=	$(firstword $(wildcard $(1)/*.plgInfo))
 $(1)_TARGET		:=	$$(basename $$(notdir $$($(1)_PSF)))
-$(1)_SOURCES	:=	$(LIB_SOURCES) $(1)/src
+$(1)_SOURCES	:=	$(LIB_SOURCES) $(1)/src $(patsubst %/,%,$(wildcard $(1)/src/*/))
 $(1)_INCLUDES	:=	$(LIB_INCLUDES) $(1)/include
 $(1)_DATA_FOLDER	:=	sango-studio/plugin$(if $(filter overlay,$(1)),,/$(1))
 endef

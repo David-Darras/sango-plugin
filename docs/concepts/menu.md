@@ -402,15 +402,11 @@ PNG image:
 python tools/png_to_tga.py menu_top.png
 ```
 
-## The pages of the library
+## The pages of the overlay
 
-The library has many pages. Their list is in `lib/include/ui/page/pages.h`.
-Your product can use them in its own menu:
-
-```cpp
-app.Add("Camera", ui::LoadOverworldCameraPage)
-   .Add("Applications", ui::LoadAppPage);
-```
+The overlay has many pages. They are in `overlay/src/page/` and their list is
+in `overlay/include/ui/page/pages.h`. The library has only the menu framework:
+a product makes its own pages.
 
 ## Colors
 
@@ -433,4 +429,4 @@ picker draws them with three rectangles.
 ## Related pages
 
 - [Add a menu page](../tutorials/02-add-a-menu-page.md)
-- The code: `lib/include/ui/main_application.h`, `lib/src/ui/page/`
+- The code: `lib/include/ui/main_application.h`, `overlay/src/page/`

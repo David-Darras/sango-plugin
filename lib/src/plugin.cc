@@ -20,6 +20,7 @@
  * @brief Starts the plugin: installs the features, opens the menu, runs each frame. See plugin.h.
  */
 
+#include "pokemon/patch/following_model.h"
 #include "plugin.h"
 
 #include "boot/boot.h"
@@ -52,6 +53,10 @@
 #include "overworld/patch/trigger_editor.h"
 #include "core/patch/process_patch.h"
 #include "core/patch/studio_files.h"
+#include "core/patch/studio_save.h"
+#include "net/network.h"
+#include "net/remote_avatars.h"
+#include "pokemon/patch/smooth_icons.h"
 #include "core/patch/mixer.h"
 #include "core/patch/save_slots.h"
 #include "core/patch/music_lock.h"
@@ -110,7 +115,6 @@
 #include "system/native/graphics.h"
 #include "ui/application_manager.h"
 #include "ui/main_application.h"
-#include "ui/page/pages.h"
 #include "ui/patch/app_status.h"
 #include "ui/patch/keyboard_patch.h"
 #include "overworld/patch/world_overlay.h"
@@ -200,6 +204,13 @@ void InitializeEngine() {
   ui::PartySelect::Initialize();
   // The hooks of HOOK(), in the library and in the product.
   core::HookBase::InstallAll();
+  // The files of Sango Studio, and the other players.
+  core::StudioFiles::Load();
+  core::StudioSave::Load();
+  pokemon::SmoothIcons::Load();
+#ifdef GAME_ORAS
+  net::RemoteAvatars::Initialize();
+#endif
 }
 
 void OpenMenu(ui::Painter& painter, PageLoader root_page) {
@@ -227,6 +238,8 @@ bool AddFrameListener(void (*listener)()) {
 }
 
 void UpdateFrame() {
+  // The network starts only when the user turns on the other players.
+  if (net::RemoteAvatars::GetInstance().is_enabled) net::Network::Update();
   auto& controller = sys::Controller::GetInstance();
   auto* application = ui::ApplicationManager::GetInstance().GetCurrentApplication();
 
@@ -259,6 +272,9 @@ void UpdateFrame() {
 #ifndef GAME_XY
   overworld::MapGraft::Update();
   overworld::TileEditor::Update();
+#endif
+#ifdef GAME_ORAS
+  net::RemoteAvatars::Update();
 #endif
 }
 

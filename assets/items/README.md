@@ -1,7 +1,6 @@
 # The icons of the new items
 
-The files of this folder are the icons of the items of the overlay
-(`overlay/src/custom_items.cc`). Each icon is a PNG of 30 x 30 pixels, and its
+The files of this folder are the icons of the new items. Each icon is a PNG of 30 x 30 pixels, and its
 file has the name of the item, with the same letters (`Plasma Core.png` for the
 item "Plasma Core"): the game reads the file `sdmc:/sango-studio/plugin/items/<name>.bclim`.
 The release script (`tools/release.py`) makes the BCLIM files that the game

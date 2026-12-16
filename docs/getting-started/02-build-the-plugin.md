@@ -44,7 +44,7 @@ When the build is complete, the project folder contains these files:
 
 | File | Product | What it is |
 |---|---|---|
-| `sango_plugin-release.3gx` | overlay | All the pages of the library in one menu. Use it to explore the game. |
+| `sango_plugin-release.3gx` | overlay | All the pages in one menu. Use it to explore the game. |
 
 The `.elf` files are the same programs before `3gxtool`. You do not need them.
 

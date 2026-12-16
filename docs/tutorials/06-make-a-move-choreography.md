@@ -166,10 +166,7 @@ In [Tutorial 4](04-add-a-move.md), you can set `patch_animation` to `nullptr`.
 - **The models:** `lib/include/battle/constant/effect_model_id.h`.
 - **The positions, poses and curves:** `lib/include/battle/constant/choreography_enums.h`.
 - **The values of a real choreography:** copy the values of a move that looks
-  like your move. The examples of the overlay are good models:
-  `overlay/src/thunderbolt_choreography.cc`, `overlay/src/absolute_zero_choreography.cc`.
-- **Preview all the effects:** `overlay/src/effect_showcase_choreography.cc`
-  shows the effects of the game 10 at a time.
+  like your move.
 
 ## The limits of the engine
 

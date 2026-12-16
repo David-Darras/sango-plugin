@@ -88,10 +88,5 @@ void LoadPokemonPage(MainApplication& app, void* args) {
                       "ability, the form, the IVs, the EVs and the contest "
                       "values. Off: it changes all the values.")
       ;
-
-  // The entries of the product.
-  if (PageExtensions::GetInstance().pokemon_page != nullptr) {
-    PageExtensions::GetInstance().pokemon_page(app);
-  }
 }
 } // namespace ui
