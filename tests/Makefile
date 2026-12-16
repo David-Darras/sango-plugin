@@ -11,8 +11,8 @@ CXXFLAGS := -std=gnu++11 -Wall -Wextra -Wno-unused-parameter -O1 -DGAME_ORAS \
 
 # The pure files of the library.
 LIB_SOURCES := $(ROOT)/lib/src/core/formula.cc \
-               $(ROOT)/lib/src/core/parse_float.cc \
-               $(ROOT)/lib/src/core/utf8.cc
+               $(ROOT)/lib/src/core/text/parse_float.cc \
+               $(ROOT)/lib/src/core/text/utf8.cc
 TEST_SOURCES := $(wildcard $(ROOT)/tests/*.cc)
 
 # The program goes to debug-tests/: .gitignore ignores the debug-* folders.

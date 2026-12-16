@@ -221,7 +221,7 @@ You can also make a new move in Sango Studio:
    moment of the move), **If** (conditions), **Then** (actions).
 4. Click **Save**. The studio writes `sdmc:/sango-studio/move/custom/<id>.bin`.
 
-The plugin reads the file (see `battle/patch/studio_moves.h`) and registers the
+The plugin reads the file (see `studio/moves.h`) and registers the
 move with `GameExtension::AddMove()`. The ids of the studio go from 900 to 931,
 and the plugin keeps 32 moves of the studio at the same time. A move without
 animation plays the animation of Tackle.

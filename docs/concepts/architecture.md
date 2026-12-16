@@ -60,6 +60,7 @@ Each folder of `lib/include/` is a **domain**. Each domain is also a C++ namespa
 | `script/` | `script::` | The game scripts and the C++ scripts. |
 | `ui/` | `ui::` | The menu of the plugin and the patches of the game screens. |
 | `net/` | `net::` | The online mode (other players in the overworld). |
+| `studio/` | `core::`, `battle::`... | The files of Sango Studio that the plugin reads: features, moves, items, types, trainers, events, the save data. |
 
 ## Inside a domain
 
@@ -71,6 +72,9 @@ Each domain uses the same four places:
 | `<domain>/constant/` | The enum classes: one enum in each file. | `pokemon/constant/species.h` |
 | `<domain>/native/` | The game structures: one structure in each file. | `pokemon/native/core_data.h` |
 | `<domain>/patch/` | The features of the plugin: hooks, patches and their settings. | `battle/patch/battle.h` |
+
+The sources (`lib/src/<domain>/`) are in sub-folders for each topic, for example
+`battle/choreography/` and `overworld/wild/`. The Makefile finds all the folders.
 
 The `ui/` domain also has the menu framework at its root (`main_application.h`,
 `page_item.h`, the widgets). The menu pages are in the overlay (`overlay/src/page/`).

@@ -47,4 +47,3 @@ tools/__pycache__
 *.aac
 
 # The icons of the new types: release.py makes them from the PNG files.
-/assets/types/*.bclim

@@ -138,12 +138,8 @@ on the SD card: `sdmc:/sango-studio/plugin/items/<name>.bclim`, with the name of
 (for example `Quick Charm.bclim`). You do not give the path.
 
 Draw a PNG with any program (the size is 30 x 30 pixels, the background is
-transparent). Then change it to the format that the game reads. The tool keeps
-15 colors for the opaque pixels:
-
-```bash
-python tools/png_to_item_icon.py "assets/items/Quick Charm.png" "Quick Charm.bclim"
-```
+transparent). Sango Studio changes it to the format that the game reads (a
+BCLIM file, 15 colors for the opaque pixels).
 
 Copy the file to the folder `items` of the data folder of your product:
 
@@ -152,10 +148,7 @@ Copy the file to the folder `items` of the data folder of your product:
 | Your ROM hack `myhack` | `sdmc:/sango-studio/plugin/myhack/items/Quick Charm.bclim` |
 | The overlay | `sdmc:/sango-studio/plugin/items/Quick Charm.bclim` |
 
-See [Data folder](../reference/glossary.md). For the overlay, the release
-script (`make release-pack`) makes the BCLIM files of all the PNG files of
-`assets/items` by itself, and it puts them in the zip: keep the PNG file in
-the project.
+See [Data folder](../reference/glossary.md).
 
 Without the file, the item shows the icon of the item `icon_item`.
 
@@ -334,7 +327,7 @@ You can also make a new item in Sango Studio:
 4. Click **Save**. The studio writes `sdmc:/sango-studio/item/custom/<id>.bin` and
    the picture `<id>.bclim`.
 
-The plugin reads the files (see `battle/patch/studio_items.h`) and registers the
+The plugin reads the files (see `studio/items.h`) and registers the
 item with `ItemExtension::AddItem()`. The ids of the studio go from 900 to 931,
 and the plugin keeps 32 items of the studio at the same time. The changes that
 you make to an item of the game in the page **Item** go to `item/data/<id>.bin`.

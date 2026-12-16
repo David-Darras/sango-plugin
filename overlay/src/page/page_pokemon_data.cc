@@ -23,7 +23,7 @@
 #include <cstddef>
 #include <cstring>
 
-#include "core/patch/studio_writer.h"
+#include "studio/writer.h"
 #include "pokemon/native/item_data.h"
 #include "pokemon/native/move_data.h"
 #include "pokemon/patch/item_customizer.h"

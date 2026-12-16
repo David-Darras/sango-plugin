@@ -39,7 +39,7 @@ namespace renderer {
  * the file, a new type shows the icon of the type Fairy.
  *
  * The image is 50 x 20 pixels, in the format RGBA4, as the icons of the game
- * (see tools/png_to_bclim.py).
+ * (Sango Studio makes the file).
  *
  * The same function gives the six icons (and a seventh one for a status condition that the user adds) of the status conditions (50 x 10
  * pixels): the image comes from sdmc:/sango-studio/status/icon/<number>.bclim,

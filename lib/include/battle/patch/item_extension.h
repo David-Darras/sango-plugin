@@ -67,7 +67,7 @@ struct ItemSpec {
   /// The icon of its own is the file `items/<name>.bclim` of the data folder
   /// (sdmc:/sango-studio/plugin for the overlay, see core/data_folder.h), with the
   /// same letters as the name (for example `Plasma Core.bclim`). The image has
-  /// 30 x 30 pixels (see tools/png_to_item_icon.py).
+  /// 30 x 30 pixels (Sango Studio makes the file).
   ItemId icon_item;
   /// Sets the data of the item (price, pocket, Fling...). Can be null.
   void (*patch_data)(pokemon::ItemData& item);

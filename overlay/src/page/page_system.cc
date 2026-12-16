@@ -27,7 +27,7 @@
 #include "core/crash_report.h"
 #include "core/frame_trace.h"
 #include "core/patch/game_speed.h"
-#include "core/patch/studio_files.h"
+#include "studio/files.h"
 #include "core/problems.h"
 #include "ui/page/pages.h"
 #include "ui/flag_watcher.h"

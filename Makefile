@@ -102,19 +102,8 @@ endif
 #---------------------------------------------------------------------------------
 PRODUCTS	:=	$(GAME_PRODUCTS)
 
-LIB_SOURCES	:=	lib/src \
-				lib/src/boot \
-				lib/src/core \
-				lib/src/net \
-				lib/src/battle \
-				lib/src/overworld \
-				lib/src/pokemon \
-				lib/src/randomizer \
-				lib/src/savedata \
-				lib/src/renderer \
-				lib/src/script \
-				lib/src/ui \
-				lib/src/ui/widget
+# Every folder of lib/src (the sources are in sub-folders).
+LIB_SOURCES	:=	$(shell find lib/src -type d)
 LIB_INCLUDES	:=	lib/include \
 				lib/src
 
@@ -125,7 +114,7 @@ LIB_INCLUDES	:=	lib/include \
 define PRODUCT_SETTINGS
 $(1)_PSF		:=	$(firstword $(wildcard $(1)/*.plgInfo))
 $(1)_TARGET		:=	$$(basename $$(notdir $$($(1)_PSF)))
-$(1)_SOURCES	:=	$(LIB_SOURCES) $(1)/src $(patsubst %/,%,$(wildcard $(1)/src/*/))
+$(1)_SOURCES	:=	$(LIB_SOURCES) $(shell find $(1)/src -type d)
 $(1)_INCLUDES	:=	$(LIB_INCLUDES) $(1)/include
 $(1)_DATA_FOLDER	:=	sango-studio/plugin$(if $(filter overlay,$(1)),,/$(1))
 endef

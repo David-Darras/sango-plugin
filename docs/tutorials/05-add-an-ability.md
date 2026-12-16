@@ -143,7 +143,7 @@ You can also make a new ability in Sango Studio. You write no code.
    moment), **If** (conditions), **Then** (actions).
 4. Click **Save**. The studio writes `sdmc:/sango-studio/ability/<id>.bin`.
 
-The plugin reads the file (see `battle/patch/studio_abilities.h`) and registers
+The plugin reads the file (see `studio/abilities.h`) and registers
 the ability, like `GameExtension::AddAbility()` does. It works in the overlay
 and in each product that calls `core::StudioFiles::Load()`. While the game
 runs, the plugin reads the file again when you save it, and the battle uses the

@@ -113,7 +113,7 @@ struct TypeSpec {
   /// The icon is the file `types/<name>.bclim` of the data folder
   /// (sdmc:/sango-studio/plugin for the overlay, see core/data_folder.h), with the same
   /// letters as the name (for example `Cosmic.bclim` for u"Cosmic"). The image
-  /// has 50 x 20 pixels and the format RGBA4 (see tools/png_to_bclim.py).
+  /// has 50 x 20 pixels and the format RGBA4 (Sango Studio makes the file).
   /// Without the file, a type of the game keeps its icon, and a new type shows
   /// the icon of the type Fairy.
   const c16* name;

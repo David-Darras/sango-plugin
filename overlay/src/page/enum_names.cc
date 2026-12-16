@@ -2,7 +2,7 @@
 
 #include "ui/page/enum_names.h"
 
-#include "overworld/patch/studio_map.h"
+#include "studio/map.h"
 
 namespace ui {
 

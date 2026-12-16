@@ -30,7 +30,7 @@
 
 #include "battle/address.h"
 #include "battle/patch/game_extension.h"
-#include "battle/patch/studio_types.h"
+#include "studio/types.h"
 #include "core/game_file.h"
 #include "core/heap_buffer.h"
 #include "core/hook.h"

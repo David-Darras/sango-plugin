@@ -21,7 +21,7 @@
  *
  * The class of a trainer gives its title (Youngster, Lass...), its pictures,
  * its 3D model, its music and its character on the map. The names come from
- * tools/export_trainers.py (see its --classes option). A second class with the
+ * the texts of the game. A second class with the
  * same title ends with its number: kPokemonTrainer2. A class without a title
  * is kClass<n>.
  */

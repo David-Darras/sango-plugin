@@ -28,7 +28,7 @@
 #include "pokemon/native/core_data.h"
 #include "pokemon/native/data_accessor.h"
 #include "pokemon/native/utils.h"
-#include "pokemon/patch/studio_formulas.h"
+#include "studio/formulas.h"
 #include "savedata/native/bag_manager.h"
 #include "savedata/native/battle_box.h"
 #include "savedata/native/berry_tree_manager.h"

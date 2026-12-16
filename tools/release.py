@@ -88,17 +88,6 @@ def pack(args):
         z.write(args.plugin, "luma/plugins/%s/sango_plugin.3gx" % TITLE_ID)
         z.writestr("README.txt", readme.replace("\r\n", "\n").replace("\n", "\r\n"))
         # The plugin has no new type: the user adds types with Sango Studio.
-        sys.path.insert(0, os.path.join(ROOT, "tools"))
-        from PIL import Image
-        # The icons of the new items (sdmc:/sango-studio/plugin/items): the same, with the
-        # format of the item icons.
-        items_dir = os.path.join(ROOT, "assets", "items")
-        import png_to_item_icon
-        for name in sorted(os.listdir(items_dir)):
-            if name.endswith(".png"):
-                with Image.open(os.path.join(items_dir, name)) as image:
-                    data = png_to_item_icon.convert(image)
-                z.writestr("sango-studio/plugin/items/%s.bclim" % name[:-4], data)
         # The names of the menus (sdmc:/sango-studio/plugin/names): the plugin reads them
         # from the SD card, they are not in the plugin.
         names_dir = tempfile.mkdtemp(prefix="sango-names-")

@@ -23,7 +23,7 @@
  */
 
 #include "ui/patch/app_status.h"
-#include "pokemon/patch/studio_formulas.h"
+#include "studio/formulas.h"
 #include "pokemon/edit_pokemon.h"
 #include "savedata/native/pokemon_team.h"
 

@@ -29,7 +29,7 @@
 #include "battle/patch/game_extension.h"
 #include "core/native/event_manager.h"
 #include "core/patch/game_speed.h"
-#include "core/patch/studio_features.h"
+#include "studio/features.h"
 #include "core/problems.h"
 #include "savedata/native/pokemon_team.h"
 #include "savedata/native/savedata.h"

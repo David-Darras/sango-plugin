@@ -2,7 +2,7 @@
 
 The plugin reads `sdmc:/sango-studio/layout/<archive>/<file>.bin` in place of a file of an archive that has layouts (the menus of
 the game). This script looks in a dump of the romfs for the archives that have layouts, and writes two files that
-`lib/src/core/archive.cc` includes:
+`lib/src/core/files/archive.cc` includes:
 
   lib/include/core/data/layout_pool.inc   the number of entries of the shared pool
   lib/include/core/data/layout_sets.inc   one row of the table of the archives for each archive that has layouts

@@ -20,8 +20,7 @@
  * @brief The trainers of the game that nothing uses.
  *
  * These trainers have no name, no map and a Zigzagoon of level 5. A product
- * gives them to its new trainers. The list comes from
- * tools/export_trainers.py (see its --free-slots option).
+ * gives them to its new trainers. The list comes from the data of the game.
  */
 
 #pragma once
