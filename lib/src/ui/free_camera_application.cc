@@ -27,6 +27,7 @@
 #include <cmath>
 
 #include "core/native/process_manager.h"
+#include "core/patch/device_patch.h"
 #include "core/utils.h"
 #include "overworld/patch/camera.h"
 #include "system/native/controller.h"
@@ -62,6 +63,9 @@ void FreeCameraApplication::Open() {
   // The same bottom button as the "Back" of the menu.
   app.back_button_.Initialize(4, 206, 312, 30);
   app.back_button_.Reset();
+  app.game_button_.Initialize(240, 168, 76, 26);
+  app.game_button_.Reset();
+  app.is_game_ = false;
   ApplicationManager::GetInstance().Push(app);
 }
 
@@ -70,11 +74,22 @@ void FreeCameraApplication::Update(sys::Controller& controller) {
                               ? core::ProcessManager::IsBattleActive()
                               : core::ProcessManager::IsOverworldActive();
   back_button_.Update();
+  game_button_.Update();
   if (!in_context || controller.IsKeyPressed(Key::kStart) ||
       back_button_.IsReleased()) {
+    // The menu that comes back expects the buttons for itself.
+    core::DevicePatch::GetInstance().use_redirection = true;
     ApplicationManager::GetInstance().Pop();
     return;
   }
+  if (game_button_.IsReleased()) {
+    is_game_ = !is_game_;
+    core::DevicePatch::GetInstance().use_redirection = !is_game_;
+    held_frames_ = 0;
+    turn_held_frames_ = 0;
+  }
+  // The game has the buttons: the camera stays where it is.
+  if (is_game_) return;
 
   auto& camera = overworld::Camera::GetInstance();
   const overworld::CameraState state =
@@ -171,6 +186,22 @@ void FreeCameraApplication::DrawBottom(sys::Graphics& graphics) {
   sys::Graphics::SetTextScale(0.4f, 0.4f);
   dim.a = theme.unselected_text_color.a * 0.5f;
   sys::Graphics::DrawText(6, 193, line, dim);
+
+  // Game: the buttons go to the game and the camera stays.
+  const bool is_game_down = game_button_.IsDown() || is_game_;
+  Color game_fill = is_game_down ? theme.selected_text_color
+                                 : theme.unselected_text_color;
+  game_fill.a = is_game_down ? 0.7f : 0.12f;
+  sys::Graphics::DrawRect(game_button_.GetX(), game_button_.GetY(),
+                          game_button_.GetWidth(), game_button_.GetHeight(),
+                          game_fill);
+  sys::Graphics::SetTextScale(0.5f, 0.5f);
+  const c16* game_label = is_game_ ? u"Camera" : u"Game";
+  DrawMenuText(game_button_.GetX() +
+                   (game_button_.GetWidth() -
+                    sys::Graphics::GetTextWidth(game_label)) / 2,
+               game_button_.GetY() + 7, game_label,
+               theme.unselected_text_color);
 
   // The button of the bottom: the same as Back in the menu.
   const bool is_down = back_button_.IsDown();

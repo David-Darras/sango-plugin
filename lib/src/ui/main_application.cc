@@ -790,7 +790,11 @@ void MainApplication::ReadTouch(const PageItem& entry, Input& input) {
     touch_[kTouchMinimize].Update();
     touch_[kTouchCloseMenu].Update();
     touch_[kTouchWalk].Update();
-    if (touch_[kTouchWalk].IsReleased()) input.walk = true;
+    // Like the close button: it works even when no line is selected.
+    if (touch_[kTouchWalk].IsReleased()) {
+      SetWalking(true);
+      return;
+    }
     if (HasNote()) {
       touch_[kTouchNote].Update();
       if (touch_[kTouchNote].IsReleased()) OpenNote();

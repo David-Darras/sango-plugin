@@ -193,8 +193,9 @@ static void LoadBattleRulesPage(MainApplication& app, void* args) {
   auto& ctx = battle::Battle::GetInstance();
   app.OnChange(ApplyBattleChange)
 #ifdef GAME_ORAS
-     .Add("Always Escape Wild", ctx.always_escape_wild)
-     .Add("Escape From Trainers", ctx.escape_from_trainers)
+     .Add("Dynamax", ctx.dynamax)
+     .WithDescription("A Dynamax button in the move choice: the first "
+                      "Pokemon of the player grows for three turns.")
 #endif
      .Add("No Items", ctx.no_items)
      .Add("No Mega Evolution Limit", ctx.no_mega_restriction)
@@ -667,6 +668,10 @@ void LoadBattlePage(MainApplication& app, void* args) {
 #ifdef GAME_ORAS
      .Add("Trainer Battle", LoadTrainerBattlePage)
      .Add("Static Encounters", LoadStaticEncounterPage)
+     // The two switches that the player needs in a battle: a button of the
+     // circle turns each one on or off.
+     .Add("Run From Trainers", battle::Battle::GetInstance().escape_from_trainers)
+     .Add("Always Run From Wild", battle::Battle::GetInstance().always_escape_wild)
 #endif
       ;
 }

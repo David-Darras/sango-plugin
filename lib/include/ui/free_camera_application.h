@@ -41,6 +41,8 @@ public:
 
 private:
   Button back_button_; ///< Touch: back to the menu.
+  Button game_button_; ///< Touch: the game gets the buttons, or takes them back.
+  bool is_game_ = false; ///< The game has the buttons: the camera stays.
   bool is_battle_ = false;
   u32 held_frames_ = 0;
   u32 turn_held_frames_ = 0;

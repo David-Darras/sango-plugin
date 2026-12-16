@@ -748,6 +748,12 @@ void StudioFeatures::Apply() {
   // The short intro changes choreography files: they are built again.
   battle::MoveChoreographies::Invalidate();
 #endif
+  // The free camera needs the application of the menu: at the start of the
+  // game it would stay still, so the file never starts it.
+  auto& camera = overworld::Camera::GetInstance();
+  if (camera.overworld_state == overworld::CameraState::kFree) {
+    camera.overworld_state = overworld::CameraState::kIdle;
+  }
   // What the file gave is not a change to write again.
   saved_checksum = GetChecksum();
   pending_checksum = saved_checksum;
