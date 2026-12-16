@@ -18,8 +18,8 @@
 
 /**
  * @file page_team_runtime.cc
- * @brief The page "Team Runtime Data": changes the HP, the stats and the status
- * condition of the Pokémon of the team, refreshes them and heals them.
+ * @brief The battle values of the team: changes the HP, the stats and the
+ * status condition of a Pokémon of the team, refreshes them and heals them.
  *
  * The runtime data is the data that the game calculates from the saved data of a
  * Pokémon: the level, the HP, the stats and the status condition. It is
@@ -79,7 +79,9 @@ u8 FindStatusIndex(u32 status) {
   return 0;
 }
 
-void ReadSlot(void*) {
+// Reads the values of the slot. The page calls it while it builds itself:
+// it must not build the page again.
+void ReadValues() {
   savedata::PokemonParam* pokemon = GetSlot();
   if (pokemon == nullptr) return;
   WithRuntime(pokemon, [](pokemon::RuntimeData& runtime) {
@@ -92,6 +94,10 @@ void ReadSlot(void*) {
     speed = runtime.speed;
     status_index = FindStatusIndex(runtime.status_condition);
   });
+}
+
+void ReadSlot(void*) {
+  ReadValues();
   MainApplication::GetInstance().Refresh();
 }
 
@@ -153,13 +159,6 @@ void HealSlot(void*) {
   MainApplication::GetInstance().ShowToast("The slot is healed.");
 }
 
-void HealTeam(void*) {
-  savedata::PokemonTeam::GetInstance().HealAllPokemons();
-  ReadSlot(nullptr);
-  MainApplication::GetInstance().ShowToast(
-      "The team is healed (HP, PP and status).");
-}
-
 void SetSlotHp(u16 value) {
   savedata::PokemonParam* pokemon = GetSlot();
   if (pokemon == nullptr) return;
@@ -192,21 +191,29 @@ void SetAllToOneHp(void*) {
 
 } // namespace
 
-void LoadTeamRuntimePage(MainApplication& app, void* args) {
-  ReadSlot(nullptr);
-  const u32 last = savedata::PokemonTeam::GetInstance().count > 0
-                       ? savedata::PokemonTeam::GetInstance().count - 1
-                       : 0;
+// The tools of the whole team: the page "Whole Team" adds them.
+void AddTeamRuntimeTools(MainApplication& app) {
+  app.AddSection("Battle Values Of The Team")
+     .Add("Refresh Team", RefreshTeam)
+     .WithDescription("Calculates the level, the stats and the maximum HP "
+                      "again from the saved data.")
+     .Add("Cure All Status Conditions", CureStatusOfTeam)
+     .Add("Set All To 1 HP", SetAllToOneHp)
+     .WithConfirm()
+     .WithDescription("All the Pokemon have 1 HP at most. Hold {A}.");
+}
 
-  app.AddSection("Pokemon")
-     .Add("Slot (0 = first)", slot)
-     .WithBounds(0, last)
-     .WithCallback([](void*) { ReadSlot(nullptr); })
-     .Add("Read Slot", ReadSlot)
+// The battle values of one Pokemon of the team: the HP, the stats and the
+// status condition. `args` is the slot.
+void LoadTeamRuntimePage(MainApplication& app, void* args) {
+  app.Folded();
+  slot = static_cast<u8>(reinterpret_cast<uptr>(args));
+  ReadValues();
+
+  app.AddSection("Values")
      .Add("Apply To Slot", ApplyToSlot)
      .WithDescription("Writes the values below in the slot. A refresh "
                       "calculates the stats again and replaces them.")
-     .AddSection("Values")
      .Add("HP", hp)
      .WithBounds(0, 9999)
      .Add("Max HP", max_hp)
@@ -223,7 +230,7 @@ void LoadTeamRuntimePage(MainApplication& app, void* args) {
      .WithBounds(1, 9999)
      .Add("Status Condition", status_index)
      .WithArray(kStatusNames, SIZE(kStatusNames))
-     .AddSection("Slot")
+     .AddSection("Actions")
      .Add("Refresh Slot", RefreshSlot)
      .WithDescription("Calculates the level, the stats and the maximum HP "
                       "again from the saved data. The HP stay the same.")
@@ -232,14 +239,7 @@ void LoadTeamRuntimePage(MainApplication& app, void* args) {
      .WithDescription("The slot has 1 HP: to test a move that knocks out.")
      .Add("Faint Slot", [](void*) { SetSlotHp(0); })
      .WithConfirm()
-     .WithDescription("The slot has 0 HP. Hold {A}.")
-     .AddSection("Whole Team")
-     .Add("Refresh Team", RefreshTeam)
-     .Add("Heal Team", HealTeam)
-     .Add("Cure All Status Conditions", CureStatusOfTeam)
-     .Add("Set All To 1 HP", SetAllToOneHp)
-     .WithConfirm()
-     .WithDescription("All the Pokemon have 1 HP at most. Hold {A}.");
+     .WithDescription("The slot has 0 HP. Hold {A}.");
 }
 
 } // namespace ui

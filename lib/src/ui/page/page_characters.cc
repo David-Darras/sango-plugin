@@ -205,6 +205,7 @@ void ApplyModel(void*) {
 } // namespace
 
 void LoadCharactersPage(MainApplication& app, void* args) {
+  app.Folded();
   if (app.CheckProcess(overworld::address::kVtable)) return;
 
   auto& manager = ModelManager::GetInstance();

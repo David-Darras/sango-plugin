@@ -140,6 +140,7 @@ void KeepMachines(void*) {
 } // namespace
 
 void LoadMoveDataPage(MainApplication& app, void* args) {
+  app.Folded();
   static MoveId& move = data_move;
   auto& data = pokemon::MoveData::GetInstance(move);
 
@@ -210,6 +211,7 @@ void LoadMoveDataPage(MainApplication& app, void* args) {
 }
 
 void LoadSpeciesDataPage(MainApplication& app, void* args) {
+  app.Folded();
   static SpeciesId& species = data_species;
   static FormId& form = data_form;
   static u8 tm_index = 0;
@@ -343,6 +345,7 @@ void ResetItem(void*) {
 } // namespace
 
 void LoadItemDataPage(MainApplication& app, void* args) {
+  app.Folded();
   app.AddItem("Item", item_id).WithRefresh();
 
   // Load the data of the item: the changed copy, or the data of the game.

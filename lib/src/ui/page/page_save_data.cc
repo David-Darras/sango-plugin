@@ -216,9 +216,14 @@ static void HealTeam(void*) {
   MainApplication::GetInstance().ShowToast("The team is healed.");
 }
 
-// Adds the changes of all the Pokemon of the team.
-static void AddWholeTeam(MainApplication& app) {
+// The folder of the changes of all the Pokemon of the team.
+void LoadSaveDataWholeTeamPage(MainApplication& app, void*) {
+  auto& team = savedata::PokemonTeam::GetInstance();
   app.AddSection("Whole Team")
+     .Add("Pokemon Count", team.count)
+     .WithBounds(0, 6)
+     .WithDescription("The number of Pokemon in the team. Change it with "
+                      "care.")
      .Add("Heal The Team", HealTeam)
      .Add("All To Level 100",
           [](void*) { ChangeTeam(BatchChange::kLevel100); })
@@ -234,6 +239,7 @@ static void AddWholeTeam(MainApplication& app) {
      .Add("Clear All EVs", [](void*) { ChangeTeam(BatchChange::kClearEvs); })
      .WithConfirm()
      .WithDescription("The six EVs of all the team go to 0. Hold {A}.");
+  AddTeamRuntimeTools(app);
 }
 
 // The box of the page of the PC boxes.
@@ -248,8 +254,8 @@ static void ChangeBox(BatchChange change) {
   FinishBatch(count);
 }
 
-// Adds the changes of all the Pokemon of the selected box.
-static void AddWholeBox(MainApplication& app) {
+// The folder of the changes of all the Pokemon of the selected box.
+static void LoadWholeBoxPage(MainApplication& app, void*) {
   app.AddSection("Whole Box")
      .Add("All To Level 100", [](void*) { ChangeBox(BatchChange::kLevel100); })
      .WithConfirm()
@@ -335,9 +341,32 @@ static pokemon::CoreData* BeginPokemon(void* args) {
 }
 
 // The folder of the values of the battle: the EVs and the IVs.
+static void MaxIvs(void*) {
+  ctx.accessor.GetCoreData()->SetMaxIVs();
+  SavePokemon(nullptr);
+  MainApplication::GetInstance().Refresh();
+}
+
+static void ResetEvs(void*) {
+  pokemon::CoreData* pkm = ctx.accessor.GetCoreData();
+  pkm->ev_hp = 0;
+  pkm->ev_attack = 0;
+  pkm->ev_defense = 0;
+  pkm->ev_special_attack = 0;
+  pkm->ev_special_defense = 0;
+  pkm->ev_speed = 0;
+  SavePokemon(nullptr);
+  MainApplication::GetInstance().Refresh();
+}
+
 static void LoadPokemonStatsPage(MainApplication& app, void* args) {
   pokemon::CoreData* pkm = BeginPokemon(args);
   app.OnChange(SavePokemon)
+     .AddSection("Quick")
+     .Add("Max IVs", MaxIvs)
+     .WithDescription("The six IVs go to 31.")
+     .Add("Reset EVs", ResetEvs)
+     .WithDescription("The six EVs go to 0.")
      .AddSection("Effort Values")
      .Add("EV HP", pkm->ev_hp)
      .Add("EV Attack", pkm->ev_attack)
@@ -375,6 +404,54 @@ static void LoadPokemonOriginPage(MainApplication& app, void* args) {
      .Add("Sheen", pkm->contest.sheen);
 }
 
+// The folder of the identity: the form, the nature, the ability, the item
+// and the Egg.
+static void LoadPokemonDetailsPage(MainApplication& app, void* args) {
+  pokemon::CoreData* pkm = BeginPokemon(args);
+  app.OnChange(SavePokemon)
+     .AddSection("Details")
+     .Add("Nickname", pkm->nickname, 13)
+     .Add("Gender", &pkm->event_gender_form_flags, 1, 2)
+     .WithArray(kGenderNames, SIZE(kGenderNames))
+     .Add("Nature", pkm->nature)
+     .WithArray(NatureMenu(), pokemon::StudioFormulas::NatureCount())
+     .AddAbility("Ability", pkm->ability)
+     .WithSuggestions(SuggestAbilities)
+     .AddItem("Held Item", pkm->item)
+     .Add("Is Egg", &pkm->iv_flags, 30, 1)
+     .WithRefresh();
+  if ((pkm->iv_flags >> 30) & 1) {
+    app.Add("Egg Steps", pkm->remaining_steps_before_hatch);
+  }
+}
+
+// The folder of the four moves.
+static void LoadPokemonMovesPage(MainApplication& app, void* args) {
+  pokemon::CoreData* pkm = BeginPokemon(args);
+  app.OnChange(SavePokemon)
+     .AddSection("Moves")
+     .AddMove("Move 1", pkm->moves[0])
+     .WithSuggestions(SuggestMoves)
+     .AddMove("Move 2", pkm->moves[1])
+     .WithSuggestions(SuggestMoves)
+     .AddMove("Move 3", pkm->moves[2])
+     .WithSuggestions(SuggestMoves)
+     .AddMove("Move 4", pkm->moves[3])
+     .WithSuggestions(SuggestMoves)
+     .Add("PP 1", pkm->pp[0])
+     .Add("PP 2", pkm->pp[1])
+     .Add("PP 3", pkm->pp[2])
+     .Add("PP 4", pkm->pp[3]);
+}
+
+// The folder of Copy Pokemon and Paste Pokemon.
+static void LoadPokemonCopyPage(MainApplication& app, void* args) {
+  BeginPokemon(args);
+  AddClipboard(app);
+}
+
+// The page of one Pokemon: the four values that the player changes most,
+// then one folder for each group of values.
 void LoadSaveDataPokemonPage(MainApplication& app, void* args) {
   pokemon::CoreData* pkm = BeginPokemon(args);
 
@@ -387,44 +464,19 @@ void LoadSaveDataPokemonPage(MainApplication& app, void* args) {
   app.OnChange(SavePokemon)
      .AddSection("Pokemon")
      .AddSpecies("Species", pkm->species)
+     .WithRefresh()
      .Add("Form", &pkm->event_gender_form_flags, 3, 5)
-     .Add("Nickname", pkm->nickname, 13)
      .Add("Level", ctx.level)
      .WithBounds(1, 100)
      .Add("Shiny", ctx.is_shiny)
-     .Add("Gender", &pkm->event_gender_form_flags, 1, 2)
-     .WithArray(kGenderNames, SIZE(kGenderNames))
-     .Add("Nature", pkm->nature)
-     .WithArray(NatureMenu(), pokemon::StudioFormulas::NatureCount())
-     .AddAbility("Ability", pkm->ability)
-     .WithSuggestions(SuggestAbilities)
-     .AddItem("Held Item", pkm->item)
-     .Add("Is Egg", &pkm->iv_flags, 30, 1)
-     .WithRefresh();
-
-  if ((pkm->iv_flags >> 30) & 1) {
-    app.Add("Egg Steps", pkm->remaining_steps_before_hatch);
-  }
-
-  app.AddSection("Moves")
-     .AddMove("Move 1", pkm->moves[0])
-     .WithSuggestions(SuggestMoves)
-     .Add("PP 1", pkm->pp[0])
-     .AddMove("Move 2", pkm->moves[1])
-     .WithSuggestions(SuggestMoves)
-     .Add("PP 2", pkm->pp[1])
-     .AddMove("Move 3", pkm->moves[2])
-     .WithSuggestions(SuggestMoves)
-     .Add("PP 3", pkm->pp[2])
-     .AddMove("Move 4", pkm->moves[3])
-     .WithSuggestions(SuggestMoves)
-     .Add("PP 4", pkm->pp[3]);
-  AddClipboard(app);
-
-  app.AddSection("More")
+     .Add("Details", LoadPokemonDetailsPage, args)
+     .WithDescription("The nickname, the gender, the nature, the ability, "
+                      "the held item and the Egg.")
+     .Add("Moves", LoadPokemonMovesPage, args)
      .Add("Stats", LoadPokemonStatsPage, args)
      .WithDescription("The effort values and the individual values.")
-     .Add("Origin And Contest", LoadPokemonOriginPage, args);
+     .Add("Origin And Contest", LoadPokemonOriginPage, args)
+     .Add("Copy And Paste", LoadPokemonCopyPage, args);
 }
 
 void LoadSaveDataTeamPage(MainApplication& app, void* args) {
@@ -439,14 +491,15 @@ void LoadSaveDataTeamPage(MainApplication& app, void* args) {
      .Add("Slot", slot_idx)
      .WithArray(GetNumberedNames("Slot %u", 6), 6)
      .WithIcons(IconKind::kPokemon, species)
-     .WithRefresh()
-     .Add("Pokemon Count", data.count)
-     .WithBounds(0, 6)
-     .WithDescription("The number of Pokemon in the team. Change it with "
-                      "care.");
+     .WithRefresh();
 
   LoadSaveDataPokemonPage(app, data.pokemons[slot_idx]->core);
-  AddWholeTeam(app);
+  if (slot_idx < data.count) {
+    app.Add("Battle Values", LoadTeamRuntimePage,
+            reinterpret_cast<void*>(static_cast<uptr>(slot_idx)))
+       .WithDescription("The HP, the stats and the status condition of the "
+                        "slot.");
+  }
 }
 
 void LoadSaveDataBattleBoxPage(MainApplication& app, void* args) {
@@ -488,7 +541,8 @@ void LoadSaveDataPokemonBoxPage(MainApplication& app, void* args) {
      .WithRefresh();
 
   LoadSaveDataPokemonPage(app, &data.boxes[box_idx].pokemons[slot_idx]);
-  AddWholeBox(app);
+  app.Add("Whole Box", LoadWholeBoxPage)
+     .WithDescription("The changes of all the Pokemon of this box.");
 }
 
 void LoadSaveDataDayCarePage(MainApplication& app, void* args) {
@@ -660,6 +714,7 @@ void ApplyBadgeCount(void*) {
 // The player: who it is, what it owns and what it did. The most edited values
 // of the save file are here.
 void LoadSaveDataTrainerPage(MainApplication& app, void* args) {
+  app.Folded();
   static const c8* GENDERS[] = {"Male", "Female"};
   auto& status = savedata::TrainerStatus::GetInstance();
   auto& misc = savedata::Misc::GetInstance();
@@ -705,6 +760,7 @@ void LoadSaveDataTrainerPage(MainApplication& app, void* args) {
 
 // The online profile and the data of the console.
 void LoadSaveDataOnlinePage(MainApplication& app, void* args) {
+  app.Folded();
   auto& data = savedata::TrainerStatus::GetInstance();
 
   app.AddSection("PSS")
@@ -763,6 +819,7 @@ void LoadSaveDataOverworldMenuPage(MainApplication& app, void* args) {
 }
 
 void LoadSaveDataMinigamePage(MainApplication& app, void* args) {
+  app.Folded();
   static u32 choice = 0;
   static u32 puzzle_idx = 0;
 
@@ -820,6 +877,7 @@ void LoadSaveDataPokemonAmiePage(MainApplication& app, void* args) {
 #include "savedata/data/pokedex_form.inc"
 
 void LoadSaveDataPokedexPage(MainApplication& app, void* args) {
+  app.Folded();
   static u16 species = 1;
   static u8 form = 0;
   static u16 prev_species = species;
@@ -928,6 +986,7 @@ void OnUpdateLanguage(void*) {
 
 // The options of the game, and the tutorials that the player saw.
 void LoadSaveDataSettingsPage(MainApplication& app, void* args) {
+  app.Folded();
   static const c8* TEXT_SPEED[] = {"Slow", "Normal", "Fast", "Instant"};
   static const c8* TOGGLE_OFF_ON[] = {"Off", "On"};
   static const c8* BATTLE_STYLE[] = {"Shift", "Set"};
@@ -994,6 +1053,7 @@ void LoadSaveDataRepelPage(MainApplication& app, void* args) {
 #include "savedata/data/pss.inc"
 
 void LoadSaveDataPssProfilePage(MainApplication& app, void* args) {
+  app.Folded();
   auto& profile = *(savedata::PssProfilePayload*)args;
 
   app.AddSection("Profile")
@@ -1049,6 +1109,7 @@ void LoadSaveDataPssGroupPage(MainApplication& app, void* args) {
 }
 
 void LoadSaveDataHallOfFamePage(MainApplication& app, void* args) {
+  app.Folded();
   static const c8* OT_GENDERS[] = {"Male", "Female"};
   static u8 entry_idx = 0;
   static u8 slot_idx = 0;
@@ -1061,21 +1122,22 @@ void LoadSaveDataHallOfFamePage(MainApplication& app, void* args) {
     species[i] = static_cast<u16>(entry.pokemon[i].species);
   }
 
-  app.AddSection("Hall of Fame")
-     .Add("Entry", entry_idx)
+  // The two choices stay in the page, the values are in the folders.
+  app.Add("Entry", entry_idx)
      .WithArray(GetNumberedNames("Entry %u", 16), 16)
      .WithRefresh()
+     .Add("Slot", slot_idx)
+     .WithArray(GetNumberedNames("Slot %u", 6), 6)
+     .WithIcons(IconKind::kPokemon, species)
+     .WithRefresh()
+     .AddSection("Date")
      .Add("Is Used", &entry.flags, 31, 1)
      .Add("Times Entered", &entry.flags, 0, 14)
      .Add("Year", &entry.flags, 14, 8)
      .Add("Month", &entry.flags, 22, 4)
      .WithBounds(1, 12)
      .Add("Day", &entry.flags, 26, 5)
-     .WithBounds(1, 31)
-     .Add("Slot", slot_idx)
-     .WithArray(GetNumberedNames("Slot %u", 6), 6)
-     .WithIcons(IconKind::kPokemon, species)
-     .WithRefresh();
+     .WithBounds(1, 31);
 
   if (pkm->species == SpeciesId::kNone) {
     app.Add("There is no Pokemon in this slot.");
@@ -1084,6 +1146,7 @@ void LoadSaveDataHallOfFamePage(MainApplication& app, void* args) {
 
   app.AddSection("Pokemon")
      .AddSpecies("Species", pkm->species)
+     .WithRefresh()
      .Add("Form", &pkm->flags, 0, 5)
      .Add("Gender", &pkm->flags, 5, 2)
      .WithArray(kGenderNames, SIZE(kGenderNames))
@@ -1116,6 +1179,7 @@ static void UpdateBerryId(void*) {
 }
 
 void LoadSaveDataBerryTreePage(MainApplication& app, void* args) {
+  app.Folded();
   if (app.CheckProcess(overworld::address::kVtable)) return;
 
   static const c8* BERRY_TREE_STATES[] = {

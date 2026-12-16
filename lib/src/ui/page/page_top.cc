@@ -44,7 +44,7 @@ namespace ui {
 void LoadTopPage(MainApplication& app, void* args) {
   app.AsPie()
      .Add("Play", LoadPlayPage)
-     .Add("Team", LoadTeamPage)
+     .Add("Pokemon", LoadTeamPage)
      .Add("Bag", LoadBagPage)
      .Add("World", LoadOverworldPage)
      .Add("Battle", LoadBattlePage)

@@ -414,6 +414,18 @@ public:
     return *this;
   }
 
+  /**
+   * @brief Puts the long sections of the page in folders.
+   *
+   * Call it first in the page. Each section of 4 entries or more becomes one
+   * entry that opens a page with this section only. The short sections and
+   * the entries before the first title stay in the page.
+   */
+  MainApplication& Folded() {
+    fold_requested_ = true;
+    return *this;
+  }
+
   /// Adds the pinned entries. The player pins an
   /// entry with Y. Use it at the start of the first page.
   MainApplication& AddQuickAccess();
@@ -671,6 +683,11 @@ private:
   void FinishLoad();
   /// Builds the page of the context that is on top, and hides the entries.
   void BuildOpenPage();
+  /// Puts the sections of a page that called Folded() in folders. `load`
+  /// and `args` are the page.
+  void ApplyFolds(menu_callback_t load, void* args);
+  /// The page of a folder: the page of `args` with one section.
+  static void LoadFoldedPage(MainApplication& app, void* args);
   /// Starts the animation of a new page: 1 for a deeper page, -1 back.
   void StartTransition(s32 direction);
   /// Moves the animations by one frame.
@@ -1052,6 +1069,9 @@ private:
   PageItem scratch_entries_[kMaxEntries]; ///< See LoadScratch().
   PageItem* entries_; ///< page_entries_, or scratch_entries_ while indexing.
   u8 scratch_count_ = 0;
+  bool right_wait_release_ = false; ///< Right opened a folder and is held.
+  bool fold_requested_ = false; ///< The page called Folded().
+  s8 fold_section_ = -1; ///< The section that a folder page shows.
   callback_t scratch_on_change_; ///< The OnChange() of the scratch page.
 
   MenuContext contexts_[kMaxContexts];

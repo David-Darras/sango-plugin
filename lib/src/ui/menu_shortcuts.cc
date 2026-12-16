@@ -352,13 +352,18 @@ bool MainApplication::LoadScratch(menu_callback_t load, void* args,
   const uptr saved_vtable = process_vtable_;
   const u8 saved_first_pin = first_pin_;
   const callback_t saved_on_change = on_change_;
+  const bool saved_fold_requested = fold_requested_;
+  const s8 saved_fold_section = fold_section_;
 
   entries_ = scratch_entries_;
   entries_count_ = 0;
   is_indexing_ = 1;
   index_failed_ = 0;
   on_change_ = nullptr;
+  fold_requested_ = false;
+  fold_section_ = -1;
   load(*this, args);
+  ApplyFolds(load, args);
   HideRomEntries(page_path);
   scratch_count_ = entries_count_;
   scratch_on_change_ = on_change_;
@@ -372,6 +377,8 @@ bool MainApplication::LoadScratch(menu_callback_t load, void* args,
   process_vtable_ = saved_vtable;
   first_pin_ = saved_first_pin;
   on_change_ = saved_on_change;
+  fold_requested_ = saved_fold_requested;
+  fold_section_ = saved_fold_section;
   index_failed_ = 0;
   return is_loaded;
 }

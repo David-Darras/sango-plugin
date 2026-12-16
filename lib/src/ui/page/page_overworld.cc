@@ -208,6 +208,7 @@ void LoadPropModelPage(MainApplication& app, void* args) {
 }
 
 void LoadWorldLayoutPage(MainApplication& app, void* args) {
+  app.Folded();
   using overworld::WorldLayout;
   if (app.CheckProcess(overworld::address::kVtable)) return;
 
@@ -328,6 +329,7 @@ void LoadHiddenItemPage(MainApplication& app, void* args) {
 }
 
 void LoadRandomHiddenItemPage(MainApplication& app, void* args) {
+  app.Folded();
   if (app.CheckProcess(overworld::address::kVtable)) return;
 
   static u32 random_hidden_item_index = 0;
@@ -358,6 +360,7 @@ void LoadRandomHiddenItemPage(MainApplication& app, void* args) {
 
 #ifdef GAME_ORAS
 static void LoadWorldOverlayPage(MainApplication& app, void* args) {
+  app.Folded();
   static const c8* PIVOTS[] = {"Turned (3DS)", "Not Turned"};
   auto& overlay = overworld::WorldOverlay::GetInstance();
 
@@ -473,6 +476,7 @@ void Teleport(void*) {
 } // namespace
 
 void LoadLocationPage(MainApplication& app, void* args) {
+  app.Folded();
   if (app.CheckProcess(overworld::address::kVtable)) return;
 
   // The first time, the destination is the place of the player.

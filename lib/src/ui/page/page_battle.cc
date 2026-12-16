@@ -216,6 +216,7 @@ void LoadBattleSettingsPage(MainApplication& app, void* args) {
 }
 
 void LoadBattleSetupPage(MainApplication& app, void* args) {
+  app.Folded();
   auto& ctx = battle::Setup::GetInstance();
 
   app.AddSection("Wild Battles")
@@ -339,6 +340,7 @@ static void StartStaticEncounter(void*) {
 }
 
 void LoadStaticEncounterPage(MainApplication& app, void* args) {
+  app.Folded();
   static const c8* SHINY[] = {"Random", "Shiny", "Not Shiny"};
   static const c8* GENDERS[] = {"Random", "Male", "Female"};
   static const c8* ABILITIES[] = {"Random", "First", "Second", "Hidden"};
@@ -439,6 +441,7 @@ static u32 SuggestMoves(u16* ids, u32 capacity) {
 }
 
 void LoadBattlePokemonDataPage(MainApplication& app, void* args) {
+  app.Folded();
   if (app.CheckProcess(battle::address::kVtable)) return;
   if (pkm_server == nullptr) {
     app.Add("There is no Pokemon in this slot.");

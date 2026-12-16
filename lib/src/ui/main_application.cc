@@ -1260,6 +1260,15 @@ bool MainApplication::ReadInput(sys::Controller& controller,
       }
     }
   }
+  // Right opened a folder: the page that opens ignores Right until it is
+  // released, so the held key does not go on into the folder.
+  if (right_wait_release_) {
+    if (controller.IsKeyDown(Key::kRight) || stick_direction_ == 1) {
+      input.step = 0;
+    } else {
+      right_wait_release_ = false;
+    }
+  }
   if (controller.IsKeyReleased(Key::kB)) input.back = true;
   if (controller.IsKeyReleased(Key::kA)) input.run = true;
   // An entry with a value and an action: A opens the editor of the value, X runs the action. (A tap of the stylus runs the action,
@@ -1430,7 +1439,10 @@ bool MainApplication::ChangeEntry(const Input& input, PageItem& entry,
        (input.run && is_switch && !entry.HasCallback()))) {
     SaveUndo(entry, index);
   }
-  if (input.run) {
+  // Right on a folder of a list opens it, like A. A circle uses Right to move.
+  const bool is_open =
+      input.run || (input.step > 0 && type == kTypeMenu && !is_pie_);
+  if (is_open) {
     if (is_switch && !entry.HasCallback()) {
       if (can_change) {
         theme_.Play(theme_.confirm_sound);
@@ -1441,6 +1453,7 @@ bool MainApplication::ChangeEntry(const Input& input, PageItem& entry,
       }
     } else if (type == kTypeMenu || entry.HasCallback()) {
       theme_.Play(theme_.confirm_sound);
+      if (!input.run) right_wait_release_ = true;
       const Shortcut* shortcut = GetShortcut(index);
       if (type == kTypeMenu && shortcut != nullptr) {
         // A pinned page opens with the pages before it.
@@ -2291,7 +2304,10 @@ void MainApplication::JumpSection(s32 direction) {
 }
 
 void MainApplication::BuildOpenPage() {
+  fold_requested_ = false;
+  fold_section_ = -1;
   GetContext().load_menu(*this, GetContext().args);
+  ApplyFolds(GetContext().load_menu, GetContext().args);
   c8 path[RomInfo::kPathLength];
   GetOpenPagePath(path, sizeof(path));
   HideRomEntries(path);

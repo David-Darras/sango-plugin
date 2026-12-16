@@ -222,6 +222,7 @@ void LoadLayoutsPage(MainApplication& app, void* args) {
 }
 
 void LoadPanePage(MainApplication& app, void* args) {
+  app.Folded();
   // The first time: the pane of the page of the layouts.
   if (args != nullptr && args != opened_from) {
     opened_from = args;

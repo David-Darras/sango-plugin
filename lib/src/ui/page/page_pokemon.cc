@@ -21,18 +21,7 @@
  */
 
 #include "overworld/patch/gift_pokemon.h"
-#include "pokemon/patch/pack_forms.h"
-#include "pokemon/patch/species_table.h"
 #include <cstring>
-#include "pokemon/native/ability_slot.h"
-#include "pokemon/edit_pokemon.h"
-#include "pokemon/native/movepool.h"
-#include "pokemon/native/move_data.h"
-#include "pokemon/native/species_data.h"
-#include "pokemon/patch/custom_shop.h"
-#include "pokemon/native/utils.h"
-#include "savedata/native/pokemon_team.h"
-#include "savedata/native/pokemon_box.h"
 #include "ui/log.h"
 #include "overworld/patch/static_randomizer.h"
 #include "overworld/patch/trade.h"
@@ -42,7 +31,6 @@
 #include "ui/page/pages.h"
 #include "ui/patch/app_status.h"
 #include "ui/patch/starter_choice.h"
-#include "pokemon/data/za_mega.inc"
 
 namespace ui {
 void LoadShinyPage(MainApplication& app, void* args) {
@@ -62,173 +50,8 @@ void LoadShinyPage(MainApplication& app, void* args) {
      .WithBounds(0, SIZE(SHINY_RATES) - 1);
 }
 
-static void DefaultMoves(SpeciesId species, FormId data_form,
-                         MoveId (&learnt)[4]) {
-  auto& pool = pokemon::Movepool::GetInstance(species, data_form);
-  for (u32 k = 0; k < 4; k++) learnt[k] = MoveId::kNone;
-  u32 count = 0;
-  for (u32 k = 0; k < pool.count; k++) {
-    if (pool.entry[k].level > 100) break;
-    learnt[count % 4] = pool.entry[k].move;
-    count++;
-  }
-}
-
-static bool PutInBox(u32 slot, SpeciesId species, FormId form,
-                     FormId data_form, ItemId item = ItemId::kNone) {
-  const u32 box = slot / savedata::PokemonBox::kMaxSlotsPerBox;
-  const u32 index = slot % savedata::PokemonBox::kMaxSlotsPerBox;
-  if (box >= savedata::PokemonBox::kMaxBoxes) return false;
-
-  auto& team = savedata::PokemonTeam::GetInstance();
-  auto& boxes = savedata::PokemonBox::GetInstance();
-  // A copy of the first Pokemon (encrypted) becomes the new Pokemon.
-  static pokemon::CoreData scratch;
-  std::memcpy(&scratch, team.pokemons[0]->core, sizeof(scratch));
-  {
-    pokemon::EditPokemon edit(scratch);
-    edit->species = species;
-    edit->form = form;
-    if (item != ItemId::kNone) edit->item = item;
-    edit->is_illegal_egg = false;
-    edit->is_egg = false;
-    edit->SetShiny(false);
-    pokemon::SetAbilitySlot(*edit, 0);
-    edit->experience =
-        pokemon::Utils::GetExperienceFromLevel(species, data_form, 100);
-    MoveId learnt[4];
-    DefaultMoves(species, data_form, learnt);
-    edit->SetMoves(learnt[0], learnt[1], learnt[2], learnt[3]);
-    for (u32 k = 0; k < 4; k++) edit->pp[k] = 20;
-    edit->ResetNickname();
-  }
-  std::memcpy(&boxes.boxes[box].pokemons[index], &scratch, sizeof(scratch));
-  return true;
-}
-
-static void FillBoxesWithAll(void*) {
-  if (savedata::PokemonTeam::GetInstance().count == 0) return;
-  u32 slot = 0;
-  // The species of the packs of Sango Studio. An empty place is a species that
-  // the user removed.
-  for (u32 i = 0; i < pokemon::SpeciesPacks::SpeciesCount(); i++) {
-    if (pokemon::SpeciesPacks::IsEmpty(pokemon::SpeciesPacks::GetSpecies(i))) {
-      continue;
-    }
-    const auto species = static_cast<SpeciesId>(
-        pokemon::SpeciesTable::kFirstPackSpecies + i);
-    if (pokemon::SpeciesData::GetInstance(species).base_hp == 0) continue;
-    if (!PutInBox(slot++, species, FormId::kNormal, FormId::kNormal)) return;
-  }
-  const u16 last = static_cast<u16>(pokemon::SpeciesTable::kFirstPackSpecies +
-                                    pokemon::SpeciesPacks::SpeciesCount());
-  for (u16 i = 1; i < last; i++) {
-    for (u32 rank = 0; rank < pokemon::PackForms::FormCount(i); rank++) {
-      if (!PutInBox(slot++, static_cast<SpeciesId>(i),
-                    static_cast<FormId>(pokemon::PackForms::GetForm(i, rank)),
-                    FormId::kNormal))
-        return;
-    }
-  }
-  for (u32 i = 0; i < SIZE(kZaMegas); i++) {
-    if (!PutInBox(slot++, kZaMegas[i].species, FormId::kNormal, FormId::kNormal,
-                  kZaMegas[i].item))
-      return;
-  }
-}
-
-static void SetTeamSlot(u32 slot, SpeciesId species, ItemId item) {
-  savedata::PokemonParam* pokemon =
-      savedata::PokemonTeam::GetInstance().pokemons[slot];
-  pokemon::EditPokemon edit(*pokemon);
-  edit.SetSpecies(species);
-  edit->item = item;
-  edit->is_egg = 0;
-  edit->is_illegal_egg = 0;
-  edit->SetShiny(false);
-  edit->SetLevel(100);
-  pokemon::SetAbilitySlot(*edit, 0);
-  MoveId learnt[4];
-  DefaultMoves(species, FormId::kNormal, learnt);
-  edit.SetMoves(learnt[0], learnt[1], learnt[2], learnt[3]);
-}
-
-static u8 za_index = 0;
-
-static void GiveZaMegaToTeam(void*) {
-  auto& team = savedata::PokemonTeam::GetInstance();
-  if (team.count == 0) return;
-  const ZaMega& mega = kZaMegas[za_index];
-  if (team.count >= savedata::PokemonTeam::kMaxSlots ||
-      !pokemon::CustomShop::GiveMega(mega.species, mega.item)) {
-    SetTeamSlot(team.count - 1, mega.species, mega.item);
-  }
-  team.HealAllPokemons();
-}
-
-static void FillTeamWithZaMegas(void*) {
-  auto& team = savedata::PokemonTeam::GetInstance();
-  if (team.count == 0) return;
-  for (u32 i = 0; i < savedata::PokemonTeam::kMaxSlots; i++) {
-    const ZaMega& mega = kZaMegas[(za_index + i) % SIZE(kZaMegas)];
-    if (i < team.count) {
-      SetTeamSlot(i, mega.species, mega.item);
-    } else if (!pokemon::CustomShop::GiveMega(mega.species, mega.item)) {
-      break;
-    }
-  }
-  team.HealAllPokemons();
-}
-
-static void FillBoxesWithZaMegas(void*) {
-  if (savedata::PokemonTeam::GetInstance().count == 0) return;
-  for (u32 i = 0; i < SIZE(kZaMegas); i++) {
-    if (!PutInBox(i, kZaMegas[i].species, FormId::kNormal, FormId::kNormal,
-                  kZaMegas[i].item))
-      break;
-  }
-}
-
-static void FillBoxesWithZaMegaForms(void*) {
-  if (savedata::PokemonTeam::GetInstance().count == 0) return;
-  for (u32 i = 0; i < SIZE(kZaMegas); i++) {
-    if (!PutInBox(i, kZaMegas[i].species, static_cast<FormId>(kZaMegas[i].form),
-                  FormId::kNormal, kZaMegas[i].item))
-      break;
-  }
-}
-
-// The Mega Evolutions of Pokemon Legends: Z-A: give them to the team or put
-// them in the boxes.
-static void LoadZaMegaPage(MainApplication& app, void* args) {
-  static const c8* names[SIZE(kZaMegas)] = {};
-  if (names[0] == nullptr) {
-    for (u32 i = 0; i < SIZE(kZaMegas); i++) names[i] = kZaMegas[i].name;
-  }
-
-  app.AddSection("One Pokemon")
-     .Add("Mega Evolution", za_index)
-     .WithArray(names, SIZE(names))
-     .Add("Give To The Team", GiveZaMegaToTeam)
-     .WithDescription("Gives the Pokemon and its item. When the team is "
-                      "full, it replaces the last Pokemon.")
-     .AddSection("All The Pokemon")
-     .Add("Fill The Team", FillTeamWithZaMegas)
-     .WithConfirm()
-     .WithDescription("Replaces the team with 6 Pokemon of the list, from "
-                      "the selected one.")
-     .Add("Fill The Boxes", FillBoxesWithZaMegas)
-     .WithConfirm()
-     .WithDescription("Puts all the Pokemon of the list in the boxes. It "
-                      "replaces the Pokemon in the first boxes!")
-     .Add("Fill The Boxes (Mega Forms)", FillBoxesWithZaMegaForms)
-     .WithConfirm()
-     .WithDescription("The same, with the Mega forms. It replaces the "
-                      "Pokemon in the first boxes!");
-}
-
-// The team: the party and the boxes of the save file, then the tools that
-// change the Pokemon of the player.
+// The Pokemon of the player: the party and the boxes of the save file, then
+// the tools that change them.
 void LoadTeamPage(MainApplication& app, void* args) {
   app.AddSection("Party And Boxes")
      .Add("Team", LoadSaveDataTeamPage)
@@ -236,17 +59,10 @@ void LoadTeamPage(MainApplication& app, void* args) {
      .Add("Battle Box", LoadSaveDataBattleBoxPage)
      .Add("Day Care", LoadSaveDataDayCarePage)
      .AddSection("Tools")
-     .Add("Pokemon Shop", CheatCodeId::kPokemonShop)
-     .Add("Shiny", LoadShinyPage)
-     .Add("Team Runtime Data", LoadTeamRuntimePage)
-     .Add("Z-A Mega Evolutions", LoadZaMegaPage)
-#ifdef GAME_ORAS
-     .Add("Fill Boxes With All New (Lv. 100)", FillBoxesWithAll)
-     .WithConfirm()
-     .WithDescription("Puts each new species and form in the boxes. It "
-                      "replaces the Pokemon in the boxes!")
-#endif
-      ;
+     .Add("Whole Team", LoadSaveDataWholeTeamPage)
+     .WithDescription("The count, the heal, the HP and the changes of all "
+                      "the team.")
+     .Add("Shiny", LoadShinyPage);
 }
 
 // The rules of the game for the Pokemon, and the randomizers.

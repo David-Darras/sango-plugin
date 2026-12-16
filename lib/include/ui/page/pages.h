@@ -61,6 +61,7 @@ void LoadMapObjectsPage(MainApplication& app, void* args);
 
 // The pages of the save data that the roots Team and Bag open too.
 void LoadSaveDataTeamPage(MainApplication& app, void* args);
+void LoadSaveDataWholeTeamPage(MainApplication& app, void* args);
 void LoadSaveDataPokemonBoxPage(MainApplication& app, void* args);
 void LoadSaveDataBattleBoxPage(MainApplication& app, void* args);
 void LoadSaveDataDayCarePage(MainApplication& app, void* args);
@@ -105,6 +106,8 @@ void LoadPokemonPage(MainApplication& app, void* args);
 void LoadShinyPage(MainApplication& app, void* args);
 /// Changes the HP, the stats and the status condition of the team.
 void LoadTeamRuntimePage(MainApplication& app, void* args);
+/// Adds the tools of the battle values of the whole team.
+void AddTeamRuntimeTools(MainApplication& app);
 
 // The game data: the tables of the species, the moves, the TMs and the types.
 void LoadGameDataPage(MainApplication& app, void* args);
