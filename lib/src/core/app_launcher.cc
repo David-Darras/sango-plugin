@@ -37,7 +37,7 @@
 #include "savedata/native/pokemon_box.h"
 #include "savedata/native/pokemon_team.h"
 #include "savedata/native/trainer_status.h"
-#include "ui/main_application.h"
+#include "ui/menu_state.h"
 #include "core/address.h"
 #include "overworld/address.h"
 #include "system/address.h"
@@ -74,7 +74,7 @@ void AppLauncher::Initialize() {
 void AppLauncher::TriggerApp(AppId id) {
   app_id = id;
   open_app = true;
-  ui::MainApplication::GetInstance().ForceClose();
+  ui::MenuState::ForceClose();
 }
 
 void AppLauncher::DoFly() {

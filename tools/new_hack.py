@@ -57,7 +57,7 @@ UsePrivateMemory: false
 ENTRYPOINT = """\
 /**
  * @file entrypoint.cc
- * @brief The settings and the menu of {summary}.
+ * @brief The settings of {summary}.
  *
  * The library calls the functions of this file (see lib/include/hack.h):
  * - SetUpHack() one time, when the game starts,

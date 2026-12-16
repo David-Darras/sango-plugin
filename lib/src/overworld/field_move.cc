@@ -24,7 +24,7 @@
 
 #include "overworld/patch/field_move.h"
 #include "overworld/native/map_manager.h"
-#include "ui/main_application.h"
+#include "ui/menu_state.h"
 #include "core/address.h"
 #include "overworld/address.h"
 
@@ -51,8 +51,7 @@ void FieldMove::PatchFlyCheck() {
 }
 
 void FieldMove::Execute(FieldMoveId move) {
-  auto& main_app = ui::MainApplication::GetInstance();
-  if (main_app.CheckProcess(address::kVtable)) return;
+  if (ui::MenuState::CheckProcess(address::kVtable)) return;
 
   auto& map_manager = MapManager::GetInstance();
 
@@ -65,7 +64,7 @@ void FieldMove::Execute(FieldMoveId move) {
   core::GameFunction<void(void*, FieldMoveId)>::Call(
       core::address::kDoFieldMove, &context, move);
 
-  ui::MainApplication::GetInstance().ForceClose();
+  ui::MenuState::ForceClose();
 }
 
 } // namespace overworld

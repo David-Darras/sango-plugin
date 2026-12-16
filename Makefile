@@ -114,8 +114,7 @@ LIB_SOURCES	:=	lib/src \
 				lib/src/renderer \
 				lib/src/script \
 				lib/src/ui \
-				lib/src/ui/widget \
-				lib/src/ui/page
+				lib/src/ui/widget
 LIB_INCLUDES	:=	lib/include \
 				lib/src
 

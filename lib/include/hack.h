@@ -22,12 +22,10 @@
  * The library has a default entry point. It starts the plugin in this order:
  * 1. It installs the features of the library (plugin::InitializeEngine()).
  * 2. It calls SetUpHack(): your settings, moves, scripts...
- * 3. It opens the menu with LoadHackMenu() as the first page.
- * 4. At each frame, it calls UpdateHack(), then it updates and draws the menu.
+ * 3. At each frame, it calls UpdateHack(), then it updates the features.
  *
  * Write only the functions that you need. All of them are optional:
  * - without SetUpHack(), the game does not change,
- * - without LoadHackMenu(), the menu shows one line of text,
  * - without UpdateHack(), nothing more happens at each frame.
  *
  * @code
@@ -36,14 +34,10 @@
  * void SetUpHack() {
  *   pokemon::Shiny::GetInstance().rate = pokemon::ShinyRate::k1_1;
  * }
- *
- * void LoadHackMenu(ui::MainApplication& app, void* args) {
- *   app.Add("Shiny rate", pokemon::Shiny::GetInstance().rate);
- * }
  * @endcode
  *
  * A product that must control the start of the plugin writes its own
- * Initialize() function (see plugin.h). The library then ignores these three
+ * Initialize() function (see plugin.h). The library then ignores these two
  * functions.
  *
  * @see docs/tutorials/01-create-your-rom-hack.md
@@ -56,9 +50,6 @@
 /// Sets the features of the ROM hack. The library calls it one time, when the
 /// game starts, after it installs its features.
 void SetUpHack();
-
-/// Adds the entries of the first page of the menu.
-void LoadHackMenu(ui::MainApplication& app, void* args);
 
 /// Does the work of the ROM hack at each frame. The library calls it before
 /// it updates the menu.

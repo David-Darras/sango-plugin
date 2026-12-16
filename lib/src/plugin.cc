@@ -114,7 +114,8 @@
 #include "system/native/file.h"
 #include "system/native/graphics.h"
 #include "ui/application_manager.h"
-#include "ui/main_application.h"
+#include "ui/application.h"
+#include "core/cheat_code_manager.h"
 #include "ui/patch/app_status.h"
 #include "ui/patch/keyboard_patch.h"
 #include "overworld/patch/world_overlay.h"
@@ -213,11 +214,8 @@ void InitializeEngine() {
 #endif
 }
 
-void OpenMenu(ui::Painter& painter, PageLoader root_page) {
-  auto& main_app = ui::MainApplication::GetInstance();
-  main_app.SetPainter(painter);
-  main_app.Open(root_page);
-  ui::ApplicationManager::GetInstance().Push(ui::MainApplication::GetInstance());
+void OpenApplication(ui::Application& application) {
+  ui::ApplicationManager::GetInstance().Push(application);
 }
 
 void Start(void (*every_frame)()) {
@@ -283,7 +281,7 @@ void DrawFrame() {
   // Count the texts of the new frame: see sys::Graphics::kTextLimit.
   sys::Graphics::StartFrame();
   // Some parts of the game do not use the command list of the 2D drawings:
-  // nothing draws there (the menu closes, see ui::MainApplication).
+  // nothing draws there (the menu closes, see the menu of the overlay).
   if (!sys::Graphics::CanDraw()) return;
   auto* application = ui::ApplicationManager::GetInstance().GetCurrentApplication();
 

@@ -25,7 +25,7 @@
 #include "core/patch/game_speed.h"
 #include "core/hook.h"
 #include "core/native/game_manager.h"
-#include "ui/main_application.h"
+#include "ui/menu_state.h"
 #include "ui/screenshot_mode.h"
 #include "core/address.h"
 
@@ -66,8 +66,7 @@ s32 GameSpeed::UpdateFrameHook(uptr addr) {
 
   // The game waits while the menu is open (not in walk mode).
   if (ctx.freeze_in_menu) {
-    auto& menu = ui::MainApplication::GetInstance();
-    if (menu.IsOpened() && !menu.IsWalking()) return 1;
+    if (ui::MenuState::IsOpened() && !ui::MenuState::IsWalking()) return 1;
   }
   ForceFrameRate(ctx.frame_rate);
 

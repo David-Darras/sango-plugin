@@ -34,7 +34,7 @@
 #include "overworld/patch/tile_editor.h"
 #include "overworld/patch/trigger_editor.h"
 #include "system/native/graphics.h"
-#include "ui/main_application.h"
+#include "ui/menu_state.h"
 
 namespace ui {
 namespace {
@@ -102,8 +102,7 @@ void TileInfo::DrawTop() {
 #else
   if (!GetInstance().is_enabled) return;
   if (!core::ProcessManager::IsOverworldActive()) return;
-  auto& menu = MainApplication::GetInstance();
-  if (menu.IsOpened()) return;
+  if (MenuState::IsOpened()) return;
 
   auto& player = ModelManager::GetInstance().GetPlayer();
   const s32 x = static_cast<s32>(player.map_pos.coords.x);
@@ -154,7 +153,7 @@ void TileInfo::DrawNoclip() {
       core::CheatCodeManager::GetInstance().Get(CheatCodeId::kNoclip);
   if (noclip == nullptr || !noclip->IsEnabled()) return;
   if (!core::ProcessManager::IsOverworldActive()) return;
-  if (MainApplication::GetInstance().IsOpened()) return;
+  if (MenuState::IsOpened()) return;
 
   auto& player = overworld::ModelManager::GetInstance().GetPlayer();
   c16 lines[3][32];

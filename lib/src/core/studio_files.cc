@@ -49,7 +49,7 @@
 #include "savedata/native/pokemon_team.h"
 #include "system/native/file.h"
 #include "system/native/graphics.h"
-#include "ui/name_list.h"
+#include "ui/menu_state.h"
 
 namespace core {
 namespace {
@@ -209,7 +209,7 @@ void StudioFiles::Update() {
     pokemon::Movepool::ForgetLoaded();
     pokemon::LoadedTables::Forget();
     pokemon::SpeciesPacks::ReloadIcons();
-    ui::NameList::ForgetNames();
+    ui::MenuState::ForgetNames();
     pokemon::SpeciesTable::ForgetNames();
     StudioFeatures::Apply();
   }

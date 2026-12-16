@@ -29,7 +29,7 @@
 #include "core/game_file.h"
 #include "core/utils.h"
 #include "system/native/graphics.h"
-#include "ui/main_application.h"
+#include "ui/menu_state.h"
 
 namespace ui {
 namespace {
@@ -57,7 +57,7 @@ void PerformanceOverlay::DrawTop() {
   }
   overlay.last_tick_ = tick;
   if (!overlay.is_enabled ||
-      MainApplication::GetInstance().CoversTopScreen()) {
+      MenuState::CoversTopScreen()) {
     return;
   }
 

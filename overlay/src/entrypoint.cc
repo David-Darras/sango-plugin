@@ -23,6 +23,10 @@
  */
 
 #include "plugin.h"
+#include "core/native/process_manager.h"
+#include "ui/main_application.h"
+#include "ui/menu_state.h"
+#include "ui/name_list.h"
 #include "ui/page/pages.h"
 #include "ui/painter.h"
 
@@ -31,9 +35,32 @@ static void EveryFrame() {
   plugin::DrawFrame();
 }
 
+// What the library asks of the menu (see ui/menu_state.h).
+static void RegisterMenu() {
+  ui::MenuHooks hooks = {};
+  hooks.is_opened = [] { return ui::MainApplication::GetInstance().IsOpened(); };
+  hooks.is_walking = [] { return ui::MainApplication::GetInstance().IsWalking(); };
+  hooks.covers_top_screen = [] {
+    return ui::MainApplication::GetInstance().CoversTopScreen();
+  };
+  hooks.force_close = [] { ui::MainApplication::GetInstance().ForceClose(); };
+  hooks.check_process = [](uptr vtable) {
+    return ui::MainApplication::GetInstance().CheckProcess(vtable);
+  };
+  hooks.forget_names = [] { ui::NameList::ForgetNames(); };
+  hooks.describe_state = [](c8* out, u32 size) {
+    ui::MainApplication::GetInstance().DescribeState(out, size);
+  };
+  ui::MenuState::Register(hooks);
+}
+
 void Initialize() {
   plugin::InitializeEngine();
+  RegisterMenu();
 
-  plugin::OpenMenu(ui::MainAppPainter::GetInstance(), ui::LoadTopPage);
+  auto& menu = ui::MainApplication::GetInstance();
+  menu.SetPainter(ui::MainAppPainter::GetInstance());
+  menu.Open(ui::LoadTopPage);
+  plugin::OpenApplication(menu);
   plugin::Start(EveryFrame);
 }

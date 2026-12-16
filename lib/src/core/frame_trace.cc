@@ -33,7 +33,7 @@
 #include "core/utils.h"
 #include "system/native/file.h"
 #include "system/native/graphics.h"
-#include "ui/main_application.h"
+#include "ui/menu_state.h"
 
 namespace core {
 bool FrameTrace::is_enabled = false;
@@ -84,8 +84,7 @@ void FrameTrace::EndFrame() {
   Raise(state.peak_texts, budget.texts + budget.shadows);
   Raise(state.peak_rects, budget.rects);
 
-  auto& menu = ui::MainApplication::GetInstance();
-  if (!is_enabled || !menu.IsOpened()) return;
+  if (!is_enabled || !ui::MenuState::IsOpened()) return;
   state.opened_frames++;
   if (state.opened_frames % kWriteInterval != 1) return;
 
@@ -109,7 +108,7 @@ void FrameTrace::EndFrame() {
       Utils::Unmangle(EventManager::GetInstance().GetCurrentEventName(vtable));
 
   c8 where[160];
-  menu.DescribeState(where, sizeof(where));
+  ui::MenuState::DescribeState(where, sizeof(where));
 
   c8 text[kFileSize];
   const int length = snprintf(

@@ -103,7 +103,6 @@ sequenceDiagram
     Lib->>G: installs the hooks of all the features
     Lib->>P: SetUpHack()
     P->>Lib: sets the settings and the callbacks
-    Lib->>Lib: opens the menu with LoadHackMenu()
     Lib->>G: hooks the frame function of the game
     loop each frame
         G->>Lib: the frame function
@@ -121,16 +120,11 @@ void SetUpHack() {                 // Your settings and callbacks.
   pokemon::Shiny::GetInstance().rate = pokemon::ShinyRate::k1_8;
 }
 
-void LoadHackMenu(ui::MainApplication& app, void* args) {
-  app.Add("Shiny rate", pokemon::Shiny::GetInstance().rate);  // The first page.
-}
-
 void UpdateHack() {                // Your code for each frame.
 }
 ```
 
-All three functions are optional. Without `LoadHackMenu()`, the menu shows one
-line of text.
+Both functions are optional.
 
 ### Your own Initialize()
 
@@ -141,8 +135,8 @@ The library then ignores the functions of `hack.h`. The overlay does this:
 void Initialize() {
   plugin::InitializeEngine();      // 1. Installs the features.
   InstallCallbacks();              // 2. Your settings and callbacks.
-  plugin::OpenMenu(ui::MainAppPainter::GetInstance(), LoadMyRootPage);
-  plugin::Start(EveryFrame);       // 3. Runs EveryFrame() at each frame.
+  plugin::OpenApplication(my_menu);  // 3. Shows your application (the menu).
+  plugin::Start(EveryFrame);       // 4. Runs EveryFrame() at each frame.
 }
 
 void EveryFrame() {

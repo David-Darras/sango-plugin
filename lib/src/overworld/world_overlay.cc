@@ -35,7 +35,7 @@
 #include "overworld/patch/trigger_editor.h"
 #include "renderer/address.h"
 #include "system/native/graphics.h"
-#include "ui/main_application.h"
+#include "ui/menu_state.h"
 
 namespace overworld {
 
@@ -593,8 +593,7 @@ void WorldOverlay::DrawTop() {
   if (!has_camera) return;
   self.camera_frames++;
   if (!core::ProcessManager::IsOverworldActive()) return;
-  auto& menu = ui::MainApplication::GetInstance();
-  if (menu.IsOpened() && !menu.IsWalking()) return;
+  if (ui::MenuState::IsOpened() && !ui::MenuState::IsWalking()) return;
 
   auto& player = ModelManager::GetInstance().GetPlayer();
   const f32 ground = player.world_pos.coords.y;

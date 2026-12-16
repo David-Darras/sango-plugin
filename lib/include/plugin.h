@@ -23,7 +23,7 @@
  * 1. InitializeEngine(): installs the features of the library and the hooks
  *    of HOOK().
  * 2. (The product sets its settings and its callbacks.)
- * 3. OpenMenu(): prepares the menu.
+ * 3. OpenApplication(): shows the application of the product (its menu).
  * 4. Start(): runs a function of the product at each frame.
  *
  * The function of each frame calls UpdateFrame(), then DrawFrame().
@@ -36,25 +36,18 @@
 #include "common.h"
 
 namespace ui {
-class Painter;
-class MainApplication;
+class Application;
 }
 
 namespace plugin {
-/// A menu page: the first page of the menu.
-typedef void (*PageLoader)(ui::MainApplication& app, void* args);
 
 /// Installs the hooks and the patches of all the features of the library.
 /// Then installs the hooks of HOOK(), also the hooks of the product.
 void InitializeEngine();
 
-/**
- * @brief Prepares the menu of the plugin.
- * @param painter The object that draws the menu (for example
- *        ui::MainAppPainter::GetInstance()).
- * @param root_page The first page of the menu.
- */
-void OpenMenu(ui::Painter& painter, PageLoader root_page);
+/// Shows an application of the product: its menu, for example. The library
+/// updates it and draws it at each frame.
+void OpenApplication(ui::Application& application);
 
 /**
  * @brief Starts the plugin.
@@ -63,7 +56,7 @@ void OpenMenu(ui::Painter& painter, PageLoader root_page);
  */
 void Start(void (*every_frame)());
 
-/// Updates the menu, the cheat codes and the features that change at each
+/// Updates the application, the cheat codes and the features that change at each
 /// frame. Call it one time for each frame.
 void UpdateFrame();
 
@@ -72,7 +65,7 @@ void UpdateFrame();
 /// do not contain its code. Returns false when the list is full.
 bool AddFrameListener(void (*listener)());
 
-/// Draws the menu on the two screens. Call it one time for each frame,
+/// Draws the application on the two screens. Call it one time for each frame,
 /// after UpdateFrame().
 void DrawFrame();
 } // namespace plugin

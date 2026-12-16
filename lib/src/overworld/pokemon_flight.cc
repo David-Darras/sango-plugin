@@ -44,7 +44,7 @@
 #include "script/native/engine.h"
 #include "system/native/controller.h"
 #include "system/native/stick.h"
-#include "ui/main_application.h"
+#include "ui/menu_state.h"
 
 namespace overworld {
 namespace {
@@ -153,7 +153,7 @@ bool PokemonFlight::ReadMountCombo() {
 
 bool PokemonFlight::CanChangeMount() {
   // The menu of the plugin uses L + R too.
-  if (ui::MainApplication::GetInstance().IsOpened()) return false;
+  if (ui::MenuState::IsOpened()) return false;
   if (!core::ProcessManager::IsOverworldActive()) return false;
   MapManager* maps = MapManager::GetInstanceOrNull();
   if (maps == nullptr || maps->GetNextMapId() != MapManager::kNoMap) {

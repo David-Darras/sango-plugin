@@ -25,6 +25,13 @@
 
 #pragma once
 
+namespace ui {
+class MainApplication;
+}
+
+/// A menu page: a function that adds the entries of the page.
+typedef void (*menu_callback_t)(ui::MainApplication& app, void* args);
+
 #include <type_traits>
 
 #include "core/cheat_code_manager.h"

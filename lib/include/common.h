@@ -57,12 +57,6 @@
 #include "system/native/message.h"
 #include "system/native/string.h"
 
-namespace ui {
-class MainApplication;
-}
-
-/// A menu page: a function that adds the entries of the page.
-typedef void (*menu_callback_t)(ui::MainApplication& app, void* args);
 /// A function that the menu calls when the player selects an entry.
 typedef std::function<void(void*)> callback_t;
 /// A function that a cheat code calls when it is enabled or disabled.

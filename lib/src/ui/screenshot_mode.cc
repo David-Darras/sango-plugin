@@ -25,14 +25,13 @@
 #include "ui/screenshot_mode.h"
 
 #include "renderer/patch/layout_editor.h"
-#include "ui/main_application.h"
+#include "ui/menu_state.h"
 
 namespace ui {
 
 void ScreenshotMode::Start() {
   auto& self = GetInstance();
-  auto& menu = MainApplication::GetInstance();
-  if (menu.IsOpened()) menu.ForceClose();
+  if (MenuState::IsOpened()) MenuState::ForceClose();
   self.is_active_ = true;
   renderer::LayoutEditor::SetHideAll(self.hide_game_ui);
 }
@@ -46,7 +45,7 @@ void ScreenshotMode::Update() {
   auto& self = GetInstance();
   if (!self.is_active_) return;
   // The key of the menu opened it: the mode ends.
-  if (MainApplication::GetInstance().IsOpened()) {
+  if (MenuState::IsOpened()) {
     Stop();
     return;
   }

@@ -26,7 +26,7 @@
 
 #include "core/utils.h"
 #include "system/native/graphics.h"
-#include "ui/main_application.h"
+#include "ui/menu_state.h"
 
 namespace ui {
 namespace {
@@ -80,7 +80,7 @@ void ScriptLog::DrawTop() {
     }
   }
   log.line_count_ = kept;
-  if (log.line_count_ == 0 || MainApplication::GetInstance().IsOpened()) {
+  if (log.line_count_ == 0 || MenuState::IsOpened()) {
     return;
   }
   sys::Graphics::DrawRect(200, 0, 200, kLineHeight * log.line_count_ + 3,

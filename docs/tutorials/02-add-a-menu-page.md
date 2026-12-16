@@ -1,15 +1,15 @@
 # Tutorial 2: Add a menu page
 
-In this tutorial, you add a page to the menu of your product.
+In this tutorial, you add a page to the menu of the overlay (the menu is in `overlay/`).
 The page has a switch, a number, a list of texts, an action and a sub-page.
 
 **Time:** 15 minutes.
-**You need:** [Tutorial 1](01-create-your-rom-hack.md).
+**You need:** [Build the plugin](../getting-started/02-build-the-plugin.md).
 **Read also:** [The menu](../concepts/menu.md).
 
 ## Step 1: Make the page
 
-Make the file `myhack/src/my_pages.cc`:
+Make the file `overlay/src/page/my_pages.cc`:
 
 ```cpp
 /**
@@ -60,7 +60,7 @@ void LoadMyPage(ui::MainApplication& app, void* args) {
 
 ## Step 2: Declare the page
 
-Make the file `myhack/include/myhack/my_pages.h`:
+Make the file `overlay/include/my_pages.h`:
 
 ```cpp
 #pragma once
@@ -75,29 +75,24 @@ void LoadMyPage(ui::MainApplication& app, void* args);
 } // namespace myhack
 ```
 
-## Step 3: Add the page to the root page
+## Step 3: Add the page to a page
 
-In `myhack/src/entrypoint.cc`:
+In `overlay/src/page/page_top.cc`, add the include at the top:
 
-1. Add the include at the top:
+```cpp
+#include "my_pages.h"
+```
 
-   ```cpp
-   #include "myhack/my_pages.h"
-   ```
+Then add one entry to the page where you want it, for example `LoadToolsPage`:
 
-2. Add one entry to `LoadHackMenu`:
-
-   ```cpp
-   void LoadHackMenu(ui::MainApplication& app, void* args) {
-     app.Add("Shiny rate", pokemon::Shiny::GetInstance().rate)
-        .Add("My options", myhack::LoadMyPage);
-   }
-   ```
+```cpp
+.Add("My options", myhack::LoadMyPage)
+```
 
 ## Step 4: Build and test
 
 ```bash
-make myhack
+make overlay
 ```
 
 In the game:
@@ -121,7 +116,7 @@ if (s_is_hard_mode) {
 To use a value in a different file, move the variable to a header, or add a
 function that returns it.
 
-## Add a page to the library
+## Add a page to a family
 
 To add a page to the overlay:
 

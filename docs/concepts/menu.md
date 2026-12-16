@@ -429,4 +429,4 @@ picker draws them with three rectangles.
 ## Related pages
 
 - [Add a menu page](../tutorials/02-add-a-menu-page.md)
-- The code: `lib/include/ui/main_application.h`, `overlay/src/page/`
+- The code: `overlay/include/ui/main_application.h`, `overlay/src/page/`

@@ -31,7 +31,7 @@
 #include "savedata/native/event_table.h"
 #include "savedata/native/savedata.h"
 #include "system/native/graphics.h"
-#include "ui/main_application.h"
+#include "ui/menu_state.h"
 
 namespace ui {
 namespace {
@@ -134,7 +134,7 @@ void FlagWatcher::DrawTop() {
     }
   }
   watcher.line_count_ = kept;
-  if (watcher.line_count_ == 0 || MainApplication::GetInstance().IsOpened()) {
+  if (watcher.line_count_ == 0 || MenuState::IsOpened()) {
     return;
   }
 

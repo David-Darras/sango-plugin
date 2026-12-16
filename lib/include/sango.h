@@ -105,6 +105,3 @@
 #include "core/utils.h"
 #include "ui/log.h"
 
-// The menu.
-#include "ui/main_application.h"
-#include "ui/painter.h"

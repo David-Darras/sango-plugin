@@ -28,7 +28,7 @@
 #include "core/native/process_manager.h"
 #include "pokemon/native/move_data.h"
 #include "system/native/graphics.h"
-#include "ui/main_application.h"
+#include "ui/menu_state.h"
 #include "battle/address.h"
 #include "pokemon/address.h"
 #include "system/address.h"
@@ -66,7 +66,7 @@ void TypeHelper::GetMoveString(MoveId move) {
 
 void TypeHelper::DrawTop() {
   if (!Battle::GetInstance().show_type_helper) return;
-  if (ui::MainApplication::GetInstance().IsOpened()) return;
+  if (ui::MenuState::IsOpened()) return;
 
   const bool is_battle = core::ProcessManager::GetInstance().IsCurrentProcess(
       address::kVtable);

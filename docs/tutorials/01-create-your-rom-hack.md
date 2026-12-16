@@ -83,12 +83,6 @@ void SetUpHack() {
   // All the Pokémon are shiny (1 chance out of 1).
   pokemon::Shiny::GetInstance().rate = pokemon::ShinyRate::k1_1;
 }
-
-// The first page of the menu: the page that the player sees first.
-void LoadHackMenu(ui::MainApplication& app, void* args) {
-  app.Add("Shiny rate", pokemon::Shiny::GetInstance().rate)
-     .Add("Always escape", battle::Battle::GetInstance().always_escape_wild);
-}
 ```
 
 `sango.h` includes the features of the library. Include it in each file of
@@ -99,7 +93,6 @@ The library calls the functions of your product (see `lib/include/hack.h`):
 | Function | When the library calls it | Without the function |
 |---|---|---|
 | `SetUpHack()` | One time, when the game starts. | The game does not change. |
-| `LoadHackMenu()` | When the player opens the menu. | The menu shows one line of text. |
 | `UpdateHack()` | One time for each frame. | Nothing more happens at each frame. |
 
 > **Note:** Write the names exactly as in the table. If a name is not correct,
@@ -138,7 +131,7 @@ The project folder now contains `myhack-release.3gx`.
 ## What you learned
 
 - `tools/new_hack.py` makes a product: a folder with a `.plgInfo` file and a `src/` folder.
-- `SetUpHack()` sets the features. `LoadHackMenu()` makes the first page of the menu.
+- `SetUpHack()` sets the features.
 - The settings of a feature are normal variables (`Shiny::GetInstance().rate`).
 - `make <name of the folder>` builds the product.
 
