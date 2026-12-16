@@ -134,4 +134,18 @@ void MainApplication::ApplyFolds(menu_callback_t load, void* args) {
   entries_count_ = static_cast<u8>(total);
 }
 
+void MainApplication::MakePieOfFolders() {
+  if (is_pie_ || is_search_page_ || is_quick_access_) return;
+  u32 total = 0;
+  u32 others = 0;
+  for (u32 i = 0; i < entries_count_; i++) {
+    if (!entries_[i].IsSelectable()) continue;
+    total++;
+    if (entries_[i].GetType() != kTypeMenu) others++;
+  }
+  // 3 to 8 buttons, and at most a quarter of them are not folders.
+  if (total < 3 || total > 8 || others * 4 > total) return;
+  is_pie_ = 1;
+}
+
 } // namespace ui

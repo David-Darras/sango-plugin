@@ -61,8 +61,9 @@ void LoadTeamPage(MainApplication& app, void* args) {
      .AddSection("Tools")
      .Add("Whole Team", LoadSaveDataWholeTeamPage)
      .WithDescription("The count, the heal, the HP and the changes of all "
-                      "the team.")
-     .Add("Shiny", LoadShinyPage);
+                      "the team.");
+  // One entry: it stays in the page, not in a folder.
+  LoadShinyPage(app, nullptr);
 }
 
 // The rules of the game for the Pokemon, and the randomizers.

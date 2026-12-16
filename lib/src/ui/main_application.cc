@@ -550,8 +550,8 @@ void MainApplication::DrawBottomPage(sys::Graphics& graphics) {
       DrawTouch(kTouchRun,
                 entry.GetType() == kTypeMenu
                     ? u"Open the page   {A}"
-                    : (needs_confirm ? u"Hold to run   (hold {A})"
-                                     : u"Run   {A}"),
+                    : (needs_confirm ? u"Hold to run   (hold {X})"
+                                     : u"Run   {X}"),
                 false);
       // The progress of the long press.
       if (needs_confirm && confirm_frames_ != 0 && confirm_index_ == index) {
@@ -1279,6 +1279,9 @@ bool MainApplication::ReadInput(sys::Controller& controller,
       input.edit = true;
     }
     if (controller.IsKeyReleased(Key::kX)) input.run = true;
+  } else if (editor == Editor::kRun && entry.GetType() != kTypeMenu &&
+             controller.IsKeyReleased(Key::kX)) {
+    input.run = true;
   }
   if (touch_long_ >= 0) {
     input.edit = true;
@@ -1322,11 +1325,12 @@ void MainApplication::ApplyConfirm(sys::Controller& controller,
       is_confirm_done_ = false;
     }
     const bool is_held =
-        controller.IsKeyDown(Key::kA) || touch_[kTouchRun].IsDown();
+        controller.IsKeyDown(Key::kA) || controller.IsKeyDown(Key::kX) ||
+        touch_[kTouchRun].IsDown();
     input.run = false;
     if (!is_held) {
       if (confirm_frames_ != 0 && !is_confirm_done_) {
-        ShowToast("Hold A (or the button) for one second to run it.");
+        ShowToast("Hold X (or the button) for one second to run it.");
       }
       confirm_frames_ = 0;
       is_confirm_done_ = false;
@@ -1679,6 +1683,54 @@ void MainApplication::UpdateList(sys::Controller& controller) {
   }
 }
 
+namespace {
+// The button of a circle of `count` buttons that is the nearest to a
+// direction (0 to 7, from up, clockwise). The buttons are the corners of a
+// regular shape: any direction points at a button.
+s32 PieButtonAt(u32 count, s32 direction) {
+  s32 best = -1;
+  f32 best_distance = 999.0f;
+  for (u32 i = 0; i < count; i++) {
+    f32 distance = 45.0f * direction - 360.0f * i / count;
+    if (distance < 0) distance = -distance;
+    if (distance > 180.0f) distance = 360.0f - distance;
+    if (distance < best_distance - 0.01f) {
+      best_distance = distance;
+      best = static_cast<s32>(i);
+    }
+  }
+  return best;
+}
+} // namespace
+
+// Puts the buttons of a circle of `count` buttons at the corners of a regular
+// shape: a triangle, a diamond, a pentagon... The first button is on top.
+// 8 buttons keep the places that fit the screen.
+void MainApplication::LayoutPie(u32 count) {
+  if (count > 8) count = 8;
+  if (pie_layout_ == count) return;
+  pie_layout_ = static_cast<u8>(count);
+  static const s16 kRadial[8][2] = {{114, 36}, {212, 66}, {220, 107},
+                                    {211, 148}, {114, 179}, {16, 148},
+                                    {8, 107},   {16, 66}};
+  if (count == 8) {
+    for (u32 i = 0; i < 8; i++) {
+      touch_[kTouchRadial0 + i].Initialize(kRadial[i][0], kRadial[i][1], 93,
+                                           25);
+    }
+    return;
+  }
+  // The center of the logo is (160, 119). The buttons are 93 x 25.
+  const f32 radius_x = count == 7 ? 112.0f : 106.0f;
+  const f32 radius_y = 71.0f;
+  for (u32 i = 0; i < count; i++) {
+    const f32 angle = 6.2831853f * i / count;
+    const s32 x = 160 + static_cast<s32>(std::lround(radius_x * std::sin(angle)));
+    const s32 y = 119 - static_cast<s32>(std::lround(radius_y * std::cos(angle)));
+    touch_[kTouchRadial0 + i].Initialize(x - 46, y - 12, 93, 25);
+  }
+}
+
 u32 MainApplication::PieCount() const {
   u32 count = 0;
   for (u32 i = 0; i < entries_count_; i++) {
@@ -1702,12 +1754,14 @@ void MainApplication::UpdatePie(sys::Controller& controller) {
   if (pie_page_ >= pages) pie_page_ = 0;
   const u32 first = pie_page_ * 8;
   const u32 count = total - first < 8 ? total - first : 8;
+  LayoutPie(count);
   s32 tapped = -1;
   s32 held = -1;
   for (u32 i = 0; i < count; i++) {
-    touch_[kTouchRadial0 + i].Update();
-    if (touch_[kTouchRadial0 + i].IsReleased()) tapped = i;
-    if (touch_[kTouchRadial0 + i].IsDown()) held = i;
+    Button& button = touch_[kTouchRadial0 + i];
+    button.Update();
+    if (button.IsReleased()) tapped = i;
+    if (button.IsDown()) held = i;
   }
   if (held >= 0) {
     // A button held: it opens the editor of its entry (an entry with a value and an action).
@@ -1759,15 +1813,16 @@ void MainApplication::UpdatePie(sys::Controller& controller) {
     // The button lights up at once. A diagonal is two keys that never go
     // down (or up) on the same frame: the button that opens is the one that
     // the arrows held for a few frames.
-    if (direction < (s32)count) {
+    const s32 target_button = PieButtonAt(count, direction);
+    if (target_button >= 0) {
       if (pie_frames_ >= kPieStableFrames) {
-        pie_stable_ = static_cast<s8>(direction);
+        pie_stable_ = static_cast<s8>(target_button);
       }
-      if (pie_armed_ != direction) {
+      if (pie_armed_ != target_button) {
         theme_.Play(theme_.next_sound);
-        pie_armed_ = static_cast<s8>(direction);
+        pie_armed_ = static_cast<s8>(target_button);
         is_picked_ = true;
-        Select(PieEntry(first + direction));
+        Select(PieEntry(first + target_button));
       }
     }
   } else if (pie_armed_ >= 0) {
@@ -1879,6 +1934,7 @@ void MainApplication::DrawPie(u32 selected) const {
   const u32 total = PieCount();
   const u32 first = (pie_page_ * 8 < total ? pie_page_ : 0) * 8;
   const u32 count = total - first < 8 ? total - first : 8;
+  const_cast<MainApplication*>(this)->LayoutPie(count);
   // The logo is first: a rectangle changes the scale of the texts.
   // The logo grows with a small bounce and fades in while the buttons turn.
   f32 logo_size = 84.0f;
@@ -1920,7 +1976,8 @@ void MainApplication::DrawPie(u32 selected) const {
       draw_dx_ = static_cast<s16>((rx * c - ry * s) * scale - rx);
       draw_dy_ = static_cast<s16>((rx * s + ry * c) * scale - ry);
     }
-    DrawTouch((TouchId)(kTouchRadial0 + i), name, (u32)entry == selected);
+    DrawTouch((TouchId)(kTouchRadial0 + i), name,
+              (u32)entry == selected);
     draw_dx_ = 0;
     draw_dy_ = 0;
   }
@@ -2311,6 +2368,7 @@ void MainApplication::BuildOpenPage() {
   c8 path[RomInfo::kPathLength];
   GetOpenPagePath(path, sizeof(path));
   HideRomEntries(path);
+  MakePieOfFolders();
 }
 
 void MainApplication::FinishLoad() {

@@ -43,8 +43,8 @@ constexpr u32 kStatusValues[] = {0, 3, 8, 16, 32, 64, 128};
 const c8* kStatusNames[] = {"None",   "Sleep",     "Poison",       "Burn",
                             "Freeze", "Paralysis", "Badly Poisoned"};
 
-// The values that the page shows. "Read Slot" fills them, "Apply To Slot"
-// writes them.
+// The values that the page shows. The page reads them from the slot, and
+// each change writes them back (ApplyToSlot).
 u8 slot = 0;
 u16 hp = 0;
 u16 max_hp = 0;
@@ -114,7 +114,6 @@ void ApplyToSlot(void*) {
     runtime.speed = speed;
     runtime.status_condition = kStatusValues[status_index];
   });
-  MainApplication::GetInstance().ShowToast("The slot has the new values.");
 }
 
 // Calculates the level, the HP maximum and the stats again from the saved data.
@@ -200,7 +199,7 @@ void AddTeamRuntimeTools(MainApplication& app) {
      .Add("Cure All Status Conditions", CureStatusOfTeam)
      .Add("Set All To 1 HP", SetAllToOneHp)
      .WithConfirm()
-     .WithDescription("All the Pokemon have 1 HP at most. Hold {A}.");
+     .WithDescription("All the Pokemon have 1 HP at most. Hold {X}.");
 }
 
 // The battle values of one Pokemon of the team: the HP, the stats and the
@@ -210,10 +209,9 @@ void LoadTeamRuntimePage(MainApplication& app, void* args) {
   slot = static_cast<u8>(reinterpret_cast<uptr>(args));
   ReadValues();
 
-  app.AddSection("Values")
-     .Add("Apply To Slot", ApplyToSlot)
-     .WithDescription("Writes the values below in the slot. A refresh "
-                      "calculates the stats again and replaces them.")
+  // Each change goes to the slot at once.
+  app.OnChange(ApplyToSlot)
+     .AddSection("Values")
      .Add("HP", hp)
      .WithBounds(0, 9999)
      .Add("Max HP", max_hp)
@@ -239,7 +237,7 @@ void LoadTeamRuntimePage(MainApplication& app, void* args) {
      .WithDescription("The slot has 1 HP: to test a move that knocks out.")
      .Add("Faint Slot", [](void*) { SetSlotHp(0); })
      .WithConfirm()
-     .WithDescription("The slot has 0 HP. Hold {A}.");
+     .WithDescription("The slot has 0 HP. Hold {X}.");
 }
 
 } // namespace ui

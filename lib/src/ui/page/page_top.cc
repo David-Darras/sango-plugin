@@ -28,12 +28,14 @@
 
 #include "battle/patch/game_extension.h"
 #include "core/native/event_manager.h"
+#include "core/patch/game_speed.h"
 #include "core/patch/studio_features.h"
 #include "core/problems.h"
 #include "savedata/native/pokemon_team.h"
 #include "savedata/native/savedata.h"
 #include "ui/main_application.h"
 #include "ui/page/pages.h"
+#include "ui/performance_overlay.h"
 
 namespace ui {
 // The first page: a circle of eight buttons, the first one on top, then
@@ -85,6 +87,8 @@ void ResetEverything(void*) {
   }
 }
 
+static const c8* kFrameRateNames[] = {"Default", "30 FPS", "60 FPS"};
+
 void OpenSearchPage(void*) { MainApplication::GetInstance().OpenSearch(); }
 
 // The plugin itself: the menu, the save slots, the diagnostics, the rules.
@@ -92,6 +96,12 @@ void LoadToolsPage(MainApplication& app, void* args) {
   app.AddSection("Menu")
      .Add("Search", OpenSearchPage)
      .Add("Plugin Theme", LoadThemePage)
+     .AddSection("Speed")
+     .Add("Show FPS", PerformanceOverlay::GetInstance().is_enabled)
+     .Add("Frame Rate", core::GameSpeed::GetInstance().frame_rate)
+     .WithArray(kFrameRateNames, SIZE(kFrameRateNames))
+     .WithDescription("Game: the engine chooses (30 frames in the field). "
+         "60 FPS is smoother, but some animations and scripts run too fast.")
      .AddSection("Save File")
      .Add("Slots", LoadSaveSlotsPage)
      .AddSection("Diagnostics")

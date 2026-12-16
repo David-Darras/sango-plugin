@@ -124,22 +124,14 @@ void LoadFiltersPage(MainApplication& app, void* args) {
                       "change the colors here.");
 }
 
-static const c8* kFrameRateNames[] = {"Default", "30 FPS", "60 FPS"};
 
-// The page Graphics: the frame rate first, then the look of the 3D scenes.
+// The graphics: a circle of five folders.
 void LoadGraphicsPage(MainApplication& app, void* args) {
-  app.AddSection("Speed")
-     .Add("Show FPS", PerformanceOverlay::GetInstance().is_enabled)
-     .Add("Frame Rate", core::GameSpeed::GetInstance().frame_rate)
-     .WithArray(kFrameRateNames, SIZE(kFrameRateNames))
-     .WithDescription("Game: the engine chooses (30 frames in the field). "
-         "60 FPS is smoother, but some animations and scripts run too fast.")
-     .AddSection("Look")
+  app.AsPie()
      .Add("Filters", LoadFiltersPage)
      .Add("Outlines", LoadOutlinesPage)
      .Add("Ambient Light", LoadAmbientLightPage)
      .Add("Diffuse Light", LoadDiffuseLightPage)
-     .AddSection("Screen")
      .Add("Screenshot", LoadScreenshotPage);
 }
 } // namespace ui

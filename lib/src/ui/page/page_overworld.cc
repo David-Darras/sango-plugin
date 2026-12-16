@@ -241,7 +241,7 @@ void LoadWorldLayoutPage(MainApplication& app, void* args) {
      .Add("Clear Tile Edits",
           [](void*) { overworld::TileEditor::ClearEdits(); })
      .WithConfirm()
-     .WithDescription("Removes all the tile edits. Hold {A} to confirm.");
+     .WithDescription("Removes all the tile edits. Hold {X} to confirm.");
 
   for (u32 i = 0; i < overworld::MapGraft::GetCount(); i++) {
     auto& request = overworld::MapGraft::GetRequest(i);
@@ -299,7 +299,7 @@ static void LoadDecorationPage(MainApplication& app, void* args) {
      .Add("Remove All", ClearDecorations)
      .WithConfirm()
      .WithDescription("Removes all the decorations that the menu placed. "
-         "Hold {A} to confirm.");
+         "Hold {X} to confirm.");
 }
 
 void LoadHiddenItemPage(MainApplication& app, void* args) {

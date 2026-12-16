@@ -620,6 +620,7 @@ void MainApplication::OpenSearchResult(u32 index) {
 // The radial menu of the pins.
 
 void MainApplication::UpdateRadial(sys::Controller& controller) {
+  LayoutPie(8);
   // The direction of the +Control Pad: up, then clockwise.
   const bool up = controller.IsKeyDown(Key::kUp);
   const bool down = controller.IsKeyDown(Key::kDown);
@@ -675,6 +676,7 @@ void MainApplication::UpdateRadial(sys::Controller& controller) {
 }
 
 void MainApplication::DrawRadial() {
+  LayoutPie(8);
   sys::Graphics::SetTextScale(0.45f, 0.45f);
   DrawLabel(6, 4, u"Pinned entries: push a direction, then release X "
                   u"or press {A}.",

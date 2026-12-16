@@ -83,7 +83,7 @@ void LoadSaveSlotsPage(MainApplication& app, void* args) {
                date[0] != '\0' ? date : "Saved");
     }
     app.Add(labels[i], LoadSlotPage, ToArgument(i))
-        .WithDescription("Press {A} to save in this slot or to load it.");
+        .WithDescription("Press {X} to save in this slot or to load it.");
   }
 }
 } // namespace ui

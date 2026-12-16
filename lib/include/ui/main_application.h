@@ -688,6 +688,10 @@ private:
   void ApplyFolds(menu_callback_t load, void* args);
   /// The page of a folder: the page of `args` with one section.
   static void LoadFoldedPage(MainApplication& app, void* args);
+  /// A page of 3 to 8 entries that are nearly all folders becomes a circle.
+  void MakePieOfFolders();
+  /// Places the buttons of a circle of `count` buttons.
+  void LayoutPie(u32 count);
   /// Starts the animation of a new page: 1 for a deeper page, -1 back.
   void StartTransition(s32 direction);
   /// Moves the animations by one frame.
@@ -1069,6 +1073,7 @@ private:
   PageItem scratch_entries_[kMaxEntries]; ///< See LoadScratch().
   PageItem* entries_; ///< page_entries_, or scratch_entries_ while indexing.
   u8 scratch_count_ = 0;
+  u8 pie_layout_ = 8; ///< The number of buttons that the places fit.
   bool right_wait_release_ = false; ///< Right opened a folder and is held.
   bool fold_requested_ = false; ///< The page called Folded().
   s8 fold_section_ = -1; ///< The section that a folder page shows.
