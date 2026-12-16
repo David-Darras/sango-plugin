@@ -225,6 +225,8 @@ const Setting kSettings[] = {
                   renderer::ModelFilter::GetInstance().trainer_filter),
     SANGO_FEATURE("graphics.environment_filter",
                   renderer::ModelFilter::GetInstance().environment_filter),
+    SANGO_FEATURE("graphics.map_filter",
+                  renderer::ModelFilter::GetInstance().map_filter),
     // Title screen.
     SANGO_FEATURE("title.top_video",
                   ui::TitleScreen::GetInstance().top_video),

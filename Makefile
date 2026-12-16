@@ -204,14 +204,16 @@ re: clean all
 
 # `make run-<product>` builds one product, installs it as the plugin the
 # emulator loads (always sango_plugin.3gx, so products never pile up) and
-# launches the game. `make relink` is `make run-overlay`.
+# launches the game. `make relink` is `make run-overlay`. It builds without
+# LTO, because the link with LTO is slow: the plugin is a bit bigger. `make
+# run-overlay LTO=1` builds as the release.
 .PHONY: relink $(addprefix run-,$(PRODUCTS))
 
 relink: run-overlay
 
 $(addprefix run-,$(PRODUCTS)): run-%:
 	@rm -f *.elf *.3gx
-	@$(MAKE) --no-print-directory $*
+	@$(MAKE) --no-print-directory LTO=$(if $(filter command line,$(origin LTO)),$(LTO),0) $*
 	@mkdir -p "$(DEST)"
 	@cp $($*_TARGET)-release.3gx "$(DEST)/sango_plugin.3gx"
 	@$(EMULATOR) $(GAME_PATH)

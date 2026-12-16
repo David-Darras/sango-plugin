@@ -264,6 +264,11 @@ static constexpr u32 kTrainingBattleBulletToken = 0x4A000000;
 static constexpr u32 kTrainingBattleGoodsPrizeToken = 0x4B000000;
 static constexpr u32 kTrainingBattleItemPrizeToken = 0x4C000000;
 static constexpr u32 kMaxTrainingBattleFiles = 1024;
+// The Contests that Sango Studio changes: the files of the archive 242 (the
+// moves, the appeals, the contestants and the gifts of the fans), not
+// compressed, and the same size.
+static constexpr u32 kContestToken = 0x4D000000;
+static constexpr u32 kMaxContestFiles = 16;
 // The fake offset of the mega evolution tables that Sango Studio writes
 // (the archive 193), not compressed.
 static constexpr u32 kMegaEvolutionToken = 0x21000000;
@@ -647,6 +652,10 @@ static OverrideSet override_sets[] = {
     {ArchiveId::kSuperTrainingItemData, u"sdmc:/sango-studio/training_battle/item_prize/index.bin",
      u"sdmc:/sango-studio/training_battle/item_prize/%d.bin", kTrainingBattleItemPrizeToken, true,
      nullptr, kMaxTrainingBattleFiles, 0, false},
+    // The Contests: the files of the archive 242.
+    {ArchiveId::kContestData, u"sdmc:/sango-studio/contest/index.bin",
+     u"sdmc:/sango-studio/contest/%d.bin", kContestToken, true,
+     nullptr, kMaxContestFiles, 0, false},
     // The layouts of the menus: one set for each archive that has some.
 #include "core/data/layout_sets.inc"
 };

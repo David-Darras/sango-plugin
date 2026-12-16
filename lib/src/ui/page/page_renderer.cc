@@ -30,10 +30,6 @@
 
 namespace ui {
 namespace {
-// The filters that only change the colors (RGB to Sepia): the first ones of the
-// list below. The trainers and the environment of a battle take only these.
-constexpr u32 kSimpleFilterCount = 15;
-
 // The color filters of the Pokemon in battle.
 const char* FILTERS[] = {
     "RGB",
@@ -111,12 +107,19 @@ void LoadFiltersPage(MainApplication& app, void* args) {
      .WithArray(FILTERS, SIZE(FILTERS))
      .WithDescription("In battle and in the menus.")
      .Add("Trainers", ctx.trainer_filter)
-     .WithArray(FILTERS, kSimpleFilterCount)
-     .WithDescription("In battle. Only the filters that change the colors.")
+     .WithArray(FILTERS, SIZE(FILTERS))
+     .WithDescription("In battle. The filters with a shine or edges only "
+                      "change the colors here.")
      .Add("Environment", ctx.environment_filter)
-     .WithArray(FILTERS, kSimpleFilterCount)
-     .WithDescription("In battle: the ground, the sky and the platforms. Only "
-                      "the filters that change the colors.");
+     .WithArray(FILTERS, SIZE(FILTERS))
+     .WithDescription("In battle: the ground, the sky and the platforms. The "
+                      "filters with a shine or edges only change the colors "
+                      "here.")
+     .Add("Map", ctx.map_filter)
+     .WithArray(FILTERS, SIZE(FILTERS))
+     .WithDescription("In the overworld: the map, the buildings and the "
+                      "characters. The filters with a shine or edges only "
+                      "change the colors here.");
 }
 
 void LoadGraphicsPage(MainApplication& app, void* args) {

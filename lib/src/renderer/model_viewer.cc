@@ -28,6 +28,7 @@
 #include "core/hook.h"
 #include "renderer/address.h"
 #include "renderer/native/h3d_model.h"
+#include "renderer/patch/model_filter.h"
 #include "renderer/patch/skeleton_editor.h"
 #include "system/native/graphics.h"
 
@@ -88,6 +89,7 @@ void ModelViewer::RemoveHook(uptr scene, H3dModel* model) {
     if (slot == model) slot = nullptr;
   }
   SkeletonEditor::OnModelRemoved(model);
+  ModelFilter::OnModelRemoved(model);
   remove_model_hook(scene, model);
 }
 

@@ -31,6 +31,7 @@
 #include "battle/patch/effect_style.h"
 #include "core/hook.h"
 #include "core/native/process_manager.h"
+#include "overworld/address.h"
 #include "overworld/patch/whos_that_pokemon.h"
 #include "renderer/native/h3d_model.h"
 #include "battle/native/graphics.h"
@@ -47,19 +48,60 @@ core::Hook<bool(uptr, H3dModel*, u32)> add_h3d_model_hook;
 core::Hook<void(Particle*, uptr, uptr, uptr, uptr)> on_particle_create_hook;
 core::Hook<void(uptr, uptr, uptr, uptr, u32, u32)> attach_buffer_hook;
 core::Hook<void(H3dModel*, s32, s32, const Color&)> set_color_hook;
-core::Hook<void(void*, H3dShaderModel*)> remove_h3d_model_hook;
 #ifdef GAME_ORAS
 core::Hook<uptr(uptr, uptr, uptr, uptr, uptr, uptr)> trainer_to_scene_hook;
 #endif
 
 /// The models of a battle that the lists of the game do not give: the parts of
 /// the trainers. They are kept when the game adds them to the scene, and
-/// forgotten when it removes them.
+/// forgotten when it removes them (ModelViewer tells ModelFilter).
 constexpr u32 kKeptModelCount = 32;
 H3dModel* kept_models[kKeptModelCount];
 u32 kept_model_count = 0;
 /// True while the game adds the parts of a trainer to the scene.
 bool is_adding_trainer = false;
+
+/// The models of the overworld scene: the map has more of them than the list of
+/// ModelViewer holds. A filter that changes is put on all of them.
+constexpr u32 kSceneModelCount = 256;
+H3dModel* scene_models[kSceneModelCount];
+u32 scene_model_count = 0;
+
+void AddSceneModel(H3dModel* model) {
+  for (u32 i = 0; i < scene_model_count; ++i) {
+    if (scene_models[i] == model) return;
+  }
+  if (scene_model_count < kSceneModelCount) {
+    scene_models[scene_model_count++] = model;
+  }
+}
+
+void RemoveSceneModel(const H3dModel* model) {
+  for (u32 i = 0; i < scene_model_count; ++i) {
+    if (scene_models[i] == model) {
+      scene_models[i] = scene_models[--scene_model_count];
+      return;
+    }
+  }
+}
+
+/// True for the filters whose colors move with the time.
+bool IsAnimated(TextureFilter filter) {
+  switch (filter) {
+    case TextureFilter::kHologram:
+    case TextureFilter::kRainbow:
+    case TextureFilter::kFoil:
+    case TextureFilter::kAura:
+    case TextureFilter::kLava:
+    case TextureFilter::kGalaxy:
+    case TextureFilter::kDisco:
+    case TextureFilter::kShadow:
+    case TextureFilter::kElectric:
+    case TextureFilter::kGhostly:
+    case TextureFilter::kMatrix: return true;
+    default: return false;
+  }
+}
 
 bool IsKept(const H3dModel* model) {
   for (u32 i = 0; i < kept_model_count; ++i) {
@@ -107,10 +149,6 @@ uptr OnTrainerToScene(uptr a, uptr b, uptr c, uptr d, uptr e, uptr f) {
 }
 #endif
 
-void OnRemoveH3dModel(void* scene, H3dShaderModel* model) {
-  Forget(reinterpret_cast<const H3dModel*>(model));
-  remove_h3d_model_hook(scene, model);
-}
 
 /// The colors of a filter, and how strong its sparks are. Several move with the
 /// time.
@@ -293,7 +331,7 @@ struct SavedModel {
   SavedMaterial* materials;
 };
 
-SavedModel saved_models[64];
+SavedModel saved_models[256];
 u32 next_saved_model = 0;
 
 template <typename T>
@@ -391,7 +429,7 @@ void PrepareModel(H3dModel* model, TextureFilter filter) {
   if (filter == TextureFilter::kNormal) return;
   if (saved == nullptr) {
     saved = &saved_models[next_saved_model];
-    next_saved_model = (next_saved_model + 1) % 64;
+    next_saved_model = (next_saved_model + 1) % 256;
   }
   delete[] saved->materials;
   saved->materials = new (std::nothrow) SavedMaterial[count];
@@ -411,7 +449,6 @@ void ModelFilter::Initialize() {
                              OnResourceAttachBufferAndSetup);
   set_color_hook.Install(address::kH3dModelSetColorConstant,
                          OnSetColorConstant);
-  remove_h3d_model_hook.Install(address::kSceneUnregister, OnRemoveH3dModel);
 #ifdef GAME_ORAS
   trainer_to_scene_hook.Install(battle::address::kTrainerPartsToScene,
                                 OnTrainerToScene);
@@ -434,7 +471,17 @@ void ModelFilter::OnSetColorConstant(H3dModel* h3d_model, s32 material, s32 no,
   set_color_hook(h3d_model, material, no, color);
 }
 
+void ModelFilter::OnModelRemoved(const H3dModel* model) {
+  Forget(model);
+  RemoveSceneModel(model);
+}
+
 void ModelFilter::Update() {
+  if (IsInOverworld()) {
+    UpdateOverworld();
+    return;
+  }
+  scene_model_count = 0;
   if (!IsInBattle()) {
     kept_model_count = 0;
     return;
@@ -484,6 +531,10 @@ bool ModelFilter::FilterOf(const H3dModel* model, TextureFilter& filter) {
   const bool is_pokemon_shader = vtable == address::kH3dPokemonShaderModelVtable;
   const ModelFilter& ctx = GetInstance();
   if (!IsInBattle()) {
+    if (IsInOverworld() && !is_pokemon_shader) {
+      filter = ctx.map_filter;
+      return true;
+    }
     // The Pokémon of the menus (the party, the PC, the Pokédex...).
     if (!is_pokemon_shader) return false;
     filter = ctx.filter;
@@ -502,11 +553,37 @@ bool ModelFilter::FilterOf(const H3dModel* model, TextureFilter& filter) {
   } else {
     return false;
   }
-  // The trainers and the environment are plain models of the game. Only the
-  // filters that change the colors: the others need the shader of the Pokémon
-  // models.
-  filter = other > TextureFilter::kSepia ? TextureFilter::kNormal : other;
+  // The trainers and the environment are plain models of the game: the filters
+  // that need the shader of the Pokémon models only change their colors.
+  filter = other;
   return true;
+}
+
+void ModelFilter::UpdateOverworld() {
+  // The colors that move are put again every third frame: the map has many
+  // models.
+  static u32 frame = 0;
+  const bool is_turn = ++frame % 3 == 0;
+  for (u32 i = 0; i < scene_model_count; ++i) {
+    H3dModel* model = scene_models[i];
+    TextureFilter filter;
+    if (!FilterOf(model, filter)) continue;
+    const SavedModel* saved = nullptr;
+    for (const SavedModel& one : saved_models) {
+      if (one.model == model) saved = &one;
+    }
+    if (saved == nullptr ? filter == TextureFilter::kNormal
+                         : saved->applied == filter
+                               && !(is_turn && IsAnimated(filter))) {
+      continue;
+    }
+    UpdateH3dModel(model);
+  }
+}
+
+bool ModelFilter::IsInOverworld() {
+  return core::ProcessManager::GetInstance().IsCurrentProcess(
+      overworld::address::kVtable);
 }
 
 bool ModelFilter::IsInBattle() {
@@ -599,6 +676,17 @@ void ModelFilter::UpdateH3dModel(H3dModel* h3d_model) {
     PrepareModel(h3d_model, filter);
     const FilterLook look = LookOf(filter);
     const Color& color = look.color[0];
+    // A plain model has no shader for the shine and the edges: these filters
+    // only give it their colors.
+    if (*(const u32*)h3d_model != address::kH3dPokemonShaderModelVtable
+        && filter >= TextureFilter::kBalloon) {
+      const bool is_second = filter == TextureFilter::kThermal
+                             || filter == TextureFilter::kStatue;
+      const Color& tint = is_second ? look.color[1] : color;
+      h3d_model->ApplyTint(tint);
+      if (tint.a < 0.99f) h3d_model->ApplyGhost(tint);
+      return;
+    }
     switch (filter) {
       case TextureFilter::kGrb:
         h3d_model->ApplyChannels(1, 0, 2, false, color, look.color[1]);
@@ -674,6 +762,10 @@ void ModelFilter::UpdateH3dModel(H3dModel* h3d_model) {
 
 bool ModelFilter::AddH3dModel(uptr scene, H3dModel* model, u32 idx) {
   if (is_adding_trainer && model != nullptr && IsInBattle()) Keep(model);
+#ifdef GAME_ORAS
+  // The list needs the hook that tells when the game removes a model (ORAS).
+  if (model != nullptr && IsInOverworld()) AddSceneModel(model);
+#endif
   ModelViewer::OnModelAdded(model);
   TextureEditor::OnModelAdded(model);
   UpdateH3dModel(model);

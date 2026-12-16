@@ -309,11 +309,15 @@ struct H3dModel {
     this->ConfigureStage(5, DOT3_RGB, PREVIOUS, COLOR, CONSTANT, COLOR);
   }
 
-  INLINE void ApplySepia(const Color& brown) {
-    this->SetFilterColor(5, brown);
+  /// The colors of the textures, multiplied by a color. It needs no shader of
+  /// the Pokémon models: it works on all the models.
+  INLINE void ApplyTint(const Color& color) {
+    this->SetFilterColor(5, color);
     this->ConfigureStage(5, MODULATE, PREVIOUS, COLOR, CONSTANT, COLOR,
                          SCALE_1);
   }
+
+  INLINE void ApplySepia(const Color& brown) { this->ApplyTint(brown); }
 
   /// Only the light of the scene (the color of the vertices), without the
   /// textures.
