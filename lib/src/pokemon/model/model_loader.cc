@@ -19,11 +19,11 @@
  * @file model_loader.cc
  * @brief Loads 3D models (Pokémon, characters, decorations) and shows them in the overworld.
  *
- * The declarations are in pokemon/patch/model_loader.h.
+ * The declarations are in pokemon/patch/model/model_loader.h.
  */
 
 #include "core/data_folder.h"
-#include "pokemon/patch/model_loader.h"
+#include "pokemon/patch/model/model_loader.h"
 
 #include <cstdio>
 
@@ -42,7 +42,7 @@
 #include "renderer/native/pokemon_model_table.h"
 #include "renderer/native/scene.h"
 #include "system/native/file.h"
-#include "core/game_file.h"
+#include "core/files/game_file.h"
 #include "ui/log.h"
 #include "overworld/address.h"
 #include "system/address.h"

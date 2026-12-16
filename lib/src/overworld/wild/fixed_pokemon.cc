@@ -20,12 +20,12 @@
  * @file fixed_pokemon.cc
  * @brief Changes the starters, the gift Pokémon and the static encounters.
  *
- * The declarations are in overworld/patch/fixed_pokemon.h.
+ * The declarations are in overworld/patch/wild/fixed_pokemon.h.
  */
 
-#include "overworld/patch/fixed_pokemon.h"
+#include "overworld/patch/wild/fixed_pokemon.h"
 
-#include "core/line_reader.h"
+#include "core/text/line_reader.h"
 #include "core/memory.h"
 #include "overworld/native/static_encounter.h"
 #include "pokemon/native/gift_pokemon_data.h"

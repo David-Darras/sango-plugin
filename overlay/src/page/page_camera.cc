@@ -21,7 +21,7 @@
  * the camera page of the battle shares (see camera_sections.h).
  */
 
-#include "overworld/patch/camera.h"
+#include "overworld/patch/player/camera.h"
 #include "ui/free_camera_application.h"
 #include "ui/main_application.h"
 #include "ui/page/pages.h"

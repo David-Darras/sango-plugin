@@ -19,10 +19,10 @@
  * @file model_replacement.cc
  * @brief Lets a product change the look of a Pokémon model.
  *
- * The declarations are in pokemon/patch/model_replacement.h.
+ * The declarations are in pokemon/patch/model/model_replacement.h.
  */
 
-#include "pokemon/patch/model_replacement.h"
+#include "pokemon/patch/model/model_replacement.h"
 #include "core/hook.h"
 #include "pokemon/patch/egg_design.h"
 #include "pokemon/patch/species_table.h"

@@ -38,7 +38,7 @@
 #include <poll.h>
 #include <sys/socket.h>
 
-#include "core/line_reader.h"
+#include "core/text/line_reader.h"
 #include "core/native/process_manager.h"
 #include "overworld/native/map_manager.h"
 #include "overworld/native/model_manager.h"

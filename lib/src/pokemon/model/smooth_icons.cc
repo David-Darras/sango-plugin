@@ -19,10 +19,10 @@
  * @file smooth_icons.cc
  * @brief Pokémon icons with 16 levels of transparency.
  *
- * The declarations are in pokemon/patch/smooth_icons.h.
+ * The declarations are in pokemon/patch/model/smooth_icons.h.
  */
 
-#include "pokemon/patch/smooth_icons.h"
+#include "pokemon/patch/model/smooth_icons.h"
 
 #include "core/hook.h"
 #include "core/utils.h"

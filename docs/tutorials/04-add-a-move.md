@@ -61,7 +61,7 @@ Make the file `myhack/src/my_moves.cc`:
 #include "battle/constant/moment_kind.h"
 #include "battle/constant/weather.h"
 #include "battle/native/controller.h"
-#include "battle/patch/game_extension.h"
+#include "battle/patch/extension/game_extension.h"
 #include "pokemon/constant/item.h"
 #include "pokemon/constant/type.h"
 #include "pokemon/native/move_data.h"

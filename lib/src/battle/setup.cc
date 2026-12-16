@@ -22,17 +22,17 @@
  * The declarations are in battle/patch/setup.h.
  */
 
-#include "pokemon/patch/following_model.h"
+#include "pokemon/patch/model/following_model.h"
 #include "battle/patch/setup.h"
 #include "pokemon/edit_pokemon.h"
 #include "pokemon/native/ability_slot.h"
 #include "battle/patch/battle.h"
-#include "battle/patch/trainer_team.h"
+#include "battle/patch/trainer/trainer_team.h"
 #include "studio/trainers.h"
 #include "studio/status.h"
 #include "core/hook.h"
-#include "overworld/patch/tall_grass.h"
-#include "overworld/patch/placed_decorations.h"
+#include "overworld/patch/wild/tall_grass.h"
+#include "overworld/patch/map/placed_decorations.h"
 #include "battle/native/config.h"
 #include "savedata/native/pokemon_team.h"
 #include "battle/address.h"

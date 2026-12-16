@@ -24,7 +24,7 @@
 
 #include "pokemon/patch/egg_design.h"
 
-#include "core/line_reader.h"
+#include "core/text/line_reader.h"
 #include "pokemon/native/poke_info.h"
 #include "core/utils.h"
 #include "system/native/file.h"

@@ -19,10 +19,10 @@
  * @file field_move.cc
  * @brief Uses the field moves from the menu.
  *
- * The declarations are in overworld/patch/field_move.h.
+ * The declarations are in overworld/patch/player/field_move.h.
  */
 
-#include "overworld/patch/field_move.h"
+#include "overworld/patch/player/field_move.h"
 #include "overworld/native/map_manager.h"
 #include "ui/menu_state.h"
 #include "core/address.h"

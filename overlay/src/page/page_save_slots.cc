@@ -22,7 +22,7 @@
 
 #include <cstdio>
 
-#include "core/patch/save_slots.h"
+#include "core/patch/files/save_slots.h"
 #include "ui/main_application.h"
 #include "ui/page/pages.h"
 

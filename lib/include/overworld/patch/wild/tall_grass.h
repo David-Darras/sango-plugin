@@ -24,7 +24,7 @@
 
 #include "common.h"
 #include "overworld/native/tile.h"
-#include "pokemon/patch/model_loader.h"
+#include "pokemon/patch/model/model_loader.h"
 
 namespace overworld {
 

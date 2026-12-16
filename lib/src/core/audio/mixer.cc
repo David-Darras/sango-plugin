@@ -20,10 +20,10 @@
  * @brief A mixing desk: one volume for the music, one for the sound effects
  *        and one for the Pokémon cries.
  *
- * The declarations are in core/patch/mixer.h.
+ * The declarations are in core/patch/audio/mixer.h.
  */
 
-#include "core/patch/mixer.h"
+#include "core/patch/audio/mixer.h"
 
 #include "core/hook.h"
 #include "system/address.h"

@@ -19,10 +19,10 @@
  * @file weather_override.cc
  * @brief Changes the weather of the overworld.
  *
- * The declarations are in overworld/patch/weather_override.h.
+ * The declarations are in overworld/patch/weather/weather_override.h.
  */
 
-#include "overworld/patch/weather_override.h"
+#include "overworld/patch/weather/weather_override.h"
 #include "randomizer/randomizer.h"
 
 #include "core/hook.h"

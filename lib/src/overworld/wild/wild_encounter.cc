@@ -19,19 +19,19 @@
  * @file wild_encounter.cc
  * @brief Lets a product change the wild Pokémon.
  *
- * The declarations are in overworld/patch/wild_encounter.h.
+ * The declarations are in overworld/patch/wild/wild_encounter.h.
  */
 
-#include "overworld/patch/wild_encounter.h"
+#include "overworld/patch/wild/wild_encounter.h"
 #include "overworld/native/common_resource.h"
 #include "overworld/native/encounter_data.h"
 #include "randomizer/randomizer.h"
 
 #include "core/hook.h"
 #include "core/native/process_manager.h"
-#include "core/problems.h"
+#include "core/debug/problems.h"
 #include "overworld/native/encounter_data.h"
-#include "overworld/patch/placed_decorations.h"
+#include "overworld/patch/map/placed_decorations.h"
 #include "overworld/native/map_manager.h"
 #include "overworld/address.h"
 #include "pokemon/address.h"

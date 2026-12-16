@@ -28,7 +28,7 @@
 #include <cstring>
 
 #include "core/heap_buffer.h"
-#include "core/text_markers.h"
+#include "core/text/text_markers.h"
 #include "script/patch/native_script.h"
 #include "system/native/file.h"
 #include "ui/log.h"

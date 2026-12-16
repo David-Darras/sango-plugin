@@ -19,20 +19,20 @@
  * @file archive.cc
  * @brief Lets a product change the files that the game reads from its archives.
  *
- * The declarations are in core/patch/archive.h.
+ * The declarations are in core/patch/files/archive.h.
  */
 
-#include "core/patch/archive.h"
+#include "core/patch/files/archive.h"
 #include <cstdlib>
 #include <cstring>
-#include "battle/patch/move_choreography.h"
-#include "battle/patch/trainer_class.h"
-#include "battle/patch/trainer_model_extension.h"
-#include "battle/patch/effect_style.h"
-#include "battle/patch/item_extension.h"
+#include "battle/patch/choreography/move_choreography.h"
+#include "battle/patch/trainer/trainer_class.h"
+#include "battle/patch/trainer/trainer_model_extension.h"
+#include "battle/patch/choreography/effect_style.h"
+#include "battle/patch/extension/item_extension.h"
 #include "renderer/patch/type_icon.h"
 #include "core/hook.h"
-#include "core/problems.h"
+#include "core/debug/problems.h"
 #include "pokemon/patch/egg_design.h"
 #include "core/utils.h"
 #include "system/native/file.h"

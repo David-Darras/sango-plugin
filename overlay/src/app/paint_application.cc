@@ -29,7 +29,7 @@
 
 #include <cstring>
 
-#include "core/game_file.h"
+#include "core/files/game_file.h"
 #include "core/heap_buffer.h"
 #include "core/utils.h"
 #include "system/native/controller.h"

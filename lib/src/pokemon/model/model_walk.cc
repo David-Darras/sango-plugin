@@ -24,10 +24,10 @@
  * legs, many legs, no leg). Each frame, it finds the line from one side of the
  * body to the other (it is at a right angle to the face), then it turns the top
  * of each leg around this line with a wave. The body leans and rolls a little
- * around the feet. The declarations are in pokemon/patch/model_walk.h.
+ * around the feet. The declarations are in pokemon/patch/model/model_walk.h.
  */
 
-#include "pokemon/patch/model_walk.h"
+#include "pokemon/patch/model/model_walk.h"
 
 #include <cmath>
 #include <cstring>

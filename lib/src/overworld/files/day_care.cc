@@ -19,10 +19,10 @@
  * @file day_care.cc
  * @brief Faster Eggs at the Day Care.
  *
- * The declarations are in overworld/patch/day_care.h.
+ * The declarations are in overworld/patch/files/day_care.h.
  */
 
-#include "overworld/patch/day_care.h"
+#include "overworld/patch/files/day_care.h"
 #include "pokemon/address.h"
 
 namespace overworld {

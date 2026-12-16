@@ -19,10 +19,10 @@
  * @file item_extension.cc
  * @brief Adds new items to the game.
  *
- * The declarations are in battle/patch/item_extension.h.
+ * The declarations are in battle/patch/extension/item_extension.h.
  */
 
-#include "battle/patch/item_extension.h"
+#include "battle/patch/extension/item_extension.h"
 #include "core/data_folder.h"
 
 #include "battle/address.h"
@@ -35,7 +35,7 @@
 #include "core/memory.h"
 #include "core/native/game_manager.h"
 #include "core/native/process_manager.h"
-#include "core/patch/archive.h"
+#include "core/patch/files/archive.h"
 #include "pokemon/address.h"
 #include "pokemon/constant/evolution_method.h"
 #include "pokemon/edit_pokemon.h"
@@ -45,7 +45,7 @@
 #include "pokemon/native/runtime_data.h"
 #include "savedata/native/pokemon_param.h"
 #include "system/address.h"
-#include "core/problems.h"
+#include "core/debug/problems.h"
 
 namespace battle {
 

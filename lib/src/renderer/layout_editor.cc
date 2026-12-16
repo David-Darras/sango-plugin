@@ -31,8 +31,8 @@
 #include <cstring>
 
 #include "core/hook.h"
-#include "core/ini.h"
-#include "core/parse_float.h"
+#include "core/text/ini.h"
+#include "core/text/parse_float.h"
 #include "core/native/process_manager.h"
 #include "core/utils.h"
 #include "renderer/address.h"

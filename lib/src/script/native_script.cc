@@ -26,7 +26,7 @@
 
 #include "core/hook.h"
 #include "core/address.h"
-#include "core/crash_report.h"
+#include "core/debug/crash_report.h"
 #include "ui/script_log.h"
 
 Coroutine* Coroutine::self_ = nullptr;

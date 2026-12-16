@@ -19,10 +19,10 @@
  * @file static_randomizer.cc
  * @brief Changes the static encounters.
  *
- * The declarations are in overworld/patch/static_randomizer.h.
+ * The declarations are in overworld/patch/wild/static_randomizer.h.
  */
 
-#include "overworld/patch/static_randomizer.h"
+#include "overworld/patch/wild/static_randomizer.h"
 #include "core/hook.h"
 #include "core/native/game_manager.h"
 #include "overworld/native/static_encounter.h"

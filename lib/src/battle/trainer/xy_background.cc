@@ -20,14 +20,14 @@
  * @brief Chooses the pieces of the background of a battle: pieces of ORAS or
  *        of Pokémon X and Y.
  *
- * The declarations are in battle/patch/xy_background.h.
+ * The declarations are in battle/patch/trainer/xy_background.h.
  */
 
-#include "battle/patch/xy_background.h"
+#include "battle/patch/trainer/xy_background.h"
 
 #include "core/constant/archive_id.h"
 #include "core/native/process_manager.h"
-#include "core/patch/archive.h"
+#include "core/patch/files/archive.h"
 #include "system/native/file.h"
 #include "ui/log.h"
 

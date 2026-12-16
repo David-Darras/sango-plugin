@@ -34,7 +34,7 @@
 #include "battle/native/pokemon.h"
 #include "battle/native/reaction_table.h"
 #include "studio/rules.h"
-#include "core/problems.h"
+#include "core/debug/problems.h"
 #include "system/native/file.h"
 
 namespace battle {

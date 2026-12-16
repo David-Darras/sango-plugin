@@ -29,9 +29,9 @@
 #include <cstring>
 
 #include "battle/address.h"
-#include "battle/patch/game_extension.h"
+#include "battle/patch/extension/game_extension.h"
 #include "studio/types.h"
-#include "core/game_file.h"
+#include "core/files/game_file.h"
 #include "core/heap_buffer.h"
 #include "core/hook.h"
 #include "pokemon/constant/type.h"

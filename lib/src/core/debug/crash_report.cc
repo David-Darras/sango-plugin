@@ -17,11 +17,11 @@
 
 /**
  * @file crash_report.cc
- * @brief The crash report. See core/crash_report.h.
+ * @brief The crash report. See core/debug/crash_report.h.
  */
 
 #include "core/data_folder.h"
-#include "core/crash_report.h"
+#include "core/debug/crash_report.h"
 
 #include <stdio.h>
 #include <string.h>

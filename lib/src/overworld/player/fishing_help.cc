@@ -20,7 +20,7 @@
  * @file fishing_help.cc
  * @brief Makes fishing easier: the fish bites at once, and it never escapes.
  *
- * The declarations are in overworld/patch/fishing_help.h.
+ * The declarations are in overworld/patch/player/fishing_help.h.
  *
  * The fishing event of the game counts frames in two numbers of its own
  * object: the wait for the bite, and the time that the player has to pull the
@@ -30,7 +30,7 @@
  * changes nothing.
  */
 
-#include "overworld/patch/fishing_help.h"
+#include "overworld/patch/player/fishing_help.h"
 
 #include <string.h>
 

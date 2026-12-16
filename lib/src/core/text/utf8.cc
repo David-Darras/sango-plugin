@@ -19,10 +19,10 @@
  * @file utf8.cc
  * @brief Changes a UTF-8 text into a UTF-16 text.
  *
- * The declarations are in core/utf8.h.
+ * The declarations are in core/text/utf8.h.
  */
 
-#include "core/utf8.h"
+#include "core/text/utf8.h"
 
 namespace core {
 

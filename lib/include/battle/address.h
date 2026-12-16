@@ -59,7 +59,7 @@ constexpr uptr kInverseBattleFlag = GAME_ADDRESS(0, 0x08152AD9);
 constexpr uptr kShowTypeIcon = GAME_ADDRESS(0, 0x0074B2DC);
 
 /// The numbers of the status conditions in the code of the battle (see
-/// battle/patch/status_reaction.h). ORAS only. The damage at the end of a turn
+/// battle/patch/extension/status_reaction.h). ORAS only. The damage at the end of a turn
 /// (the Pokémon, the condition), the stat of a Pokémon (the Pokémon, the
 /// number of the stat), then the instructions that hold a number of the game.
 constexpr uptr kCalcStatusDamage = GAME_ADDRESS(0, 0x007C5104);

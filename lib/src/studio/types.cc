@@ -28,9 +28,9 @@
 #include <cstring>
 
 #include "battle/constant/type_multiplier.h"
-#include "battle/patch/game_extension.h"
-#include "battle/patch/type_chart.h"
-#include "core/problems.h"
+#include "battle/patch/extension/game_extension.h"
+#include "battle/patch/extension/type_chart.h"
+#include "core/debug/problems.h"
 #include "pokemon/constant/type.h"
 #include "system/constant/language.h"
 #include "system/native/core.h"

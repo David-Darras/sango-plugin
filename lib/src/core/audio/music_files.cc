@@ -20,15 +20,15 @@
  * @brief Plays the music files of the SD card instead of the music files of
  *        the game, and reads the copy of the sound archive of the SD card.
  *
- * The declarations are in core/patch/music_files.h.
+ * The declarations are in core/patch/audio/music_files.h.
  */
 
-#include "core/patch/music_files.h"
+#include "core/patch/audio/music_files.h"
 #include <cstdio>
 #include <3ds.h>
 #include <cstring>
 #include "core/hook.h"
-#include "core/patch/music_lock.h"
+#include "core/patch/audio/music_lock.h"
 #include "system/address.h"
 #include "system/native/file.h"
 #include "system/native/sound.h"

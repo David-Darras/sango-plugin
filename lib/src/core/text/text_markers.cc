@@ -19,11 +19,11 @@
  * @file text_markers.cc
  * @brief The readable form of the texts of the game.
  *
- * The declarations are in core/text_markers.h.
+ * The declarations are in core/text/text_markers.h.
  */
 
-#include "core/text_markers.h"
-#include "core/utf8.h"
+#include "core/text/text_markers.h"
+#include "core/text/utf8.h"
 
 namespace core {
 

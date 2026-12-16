@@ -29,7 +29,7 @@
 #include "overworld/native/map_event_data.h"
 #include "overworld/native/static_encounter.h"
 #include "overworld/native/wild_pokemon.h"
-#include "pokemon/patch/model_loader.h"
+#include "pokemon/patch/model/model_loader.h"
 #include "script/patch/context.h"
 
 namespace overworld {

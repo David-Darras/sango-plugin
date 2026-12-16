@@ -17,17 +17,17 @@
 
 /**
  * @file frame_trace.cc
- * @brief The black box of the plugin. See core/frame_trace.h.
+ * @brief The black box of the plugin. See core/debug/frame_trace.h.
  */
 
 #include "core/data_folder.h"
-#include "core/frame_trace.h"
+#include "core/debug/frame_trace.h"
 
 #include <3ds.h>
 #include <stdio.h>
 #include <string.h>
 
-#include "core/game_file.h"
+#include "core/files/game_file.h"
 #include "core/native/event_manager.h"
 #include "core/native/process_manager.h"
 #include "core/utils.h"

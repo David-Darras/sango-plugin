@@ -19,10 +19,10 @@
  * @file ini.cc
  * @brief A small INI file on the SD card.
  *
- * The declarations are in core/ini.h.
+ * The declarations are in core/text/ini.h.
  */
 
-#include "core/ini.h"
+#include "core/text/ini.h"
 
 #include <cstdio>
 #include <cstdlib>

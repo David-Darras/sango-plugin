@@ -19,10 +19,10 @@
  * @file healer_follower.cc
  * @brief A nurse that follows the player and heals the party.
  *
- * The declarations are in overworld/patch/healer_follower.h.
+ * The declarations are in overworld/patch/player/healer_follower.h.
  */
 
-#include "overworld/patch/healer_follower.h"
+#include "overworld/patch/player/healer_follower.h"
 
 #include <cmath>
 
@@ -30,7 +30,7 @@
 #include "overworld/constant/action_command.h"
 #include "overworld/native/map_manager.h"
 #include "overworld/native/model_manager.h"
-#include "overworld/patch/map_character.h"
+#include "overworld/patch/map/map_character.h"
 #include "renderer/address.h"
 #include "savedata/native/pokemon_team.h"
 #include "script/patch/native_script.h"

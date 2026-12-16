@@ -20,12 +20,12 @@
  * @brief A short start of the battles against a trainer.
  */
 
-#include "battle/patch/short_intro.h"
+#include "battle/patch/choreography/short_intro.h"
 
 #include <algorithm>
 
 #include "battle/patch/battle.h"
-#include "battle/patch/move_choreography.h"
+#include "battle/patch/choreography/move_choreography.h"
 
 namespace battle {
 namespace {

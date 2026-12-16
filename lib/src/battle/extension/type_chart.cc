@@ -19,13 +19,13 @@
  * @file type_chart.cc
  * @brief Reads and changes the type chart.
  *
- * The declarations are in battle/patch/type_chart.h.
+ * The declarations are in battle/patch/extension/type_chart.h.
  */
 
-#include "battle/patch/type_chart.h"
+#include "battle/patch/extension/type_chart.h"
 #include <cstring>
 #include "battle/address.h"
-#include "battle/patch/game_extension.h"
+#include "battle/patch/extension/game_extension.h"
 #include "core/hook.h"
 #include "core/native/process_manager.h"
 #include "studio/writer.h"

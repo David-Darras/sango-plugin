@@ -20,7 +20,7 @@
  * @brief The Pokémon sets of the Battle Factory script: random competitive Pokémon.
  */
 
-#include "battle/patch/factory_set.h"
+#include "battle/patch/trainer/factory_set.h"
 #include "pokemon/edit_pokemon.h"
 
 #include "core/utils.h"

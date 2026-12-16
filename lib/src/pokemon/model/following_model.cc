@@ -20,7 +20,7 @@
  * @brief The Pokémon that follows the player in the overworld (a model of the first Pokémon of the party).
  */
 
-#include "pokemon/patch/following_model.h"
+#include "pokemon/patch/model/following_model.h"
 
 #include "core/native/event_manager.h"
 #include "core/native/process_manager.h"
@@ -31,8 +31,8 @@
 #include "pokemon/edit_pokemon.h"
 #include "pokemon/native/core_data.h"
 #include "pokemon/native/utils.h"
-#include "pokemon/patch/following_pokemon.h"
-#include "pokemon/patch/model_loader.h"
+#include "pokemon/patch/model/following_pokemon.h"
+#include "pokemon/patch/model/model_loader.h"
 #include "savedata/native/pokemon_team.h"
 #include "renderer/native/h3d_shader_model.h"
 #include "script/native/engine.h"

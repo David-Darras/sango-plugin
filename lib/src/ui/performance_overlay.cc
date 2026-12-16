@@ -26,7 +26,7 @@
 
 #include <3ds.h>
 
-#include "core/game_file.h"
+#include "core/files/game_file.h"
 #include "core/utils.h"
 #include "system/native/graphics.h"
 #include "ui/menu_state.h"

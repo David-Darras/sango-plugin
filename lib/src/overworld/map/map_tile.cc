@@ -19,13 +19,13 @@
  * @file map_tile.cc
  * @brief Replaces the attributes of the tiles.
  *
- * The declarations are in overworld/patch/map_tile.h.
+ * The declarations are in overworld/patch/map/map_tile.h.
  */
 
-#include "overworld/patch/map_tile.h"
+#include "overworld/patch/map/map_tile.h"
 
 #include "core/hook.h"
-#include "overworld/patch/tile_editor.h"
+#include "overworld/patch/map/tile_editor.h"
 #include "overworld/address.h"
 
 namespace overworld {

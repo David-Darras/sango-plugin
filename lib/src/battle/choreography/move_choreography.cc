@@ -19,16 +19,16 @@
  * @file move_choreography.cc
  * @brief Changes the move choreographies, or makes new ones.
  *
- * The declarations are in battle/patch/move_choreography.h.
+ * The declarations are in battle/patch/choreography/move_choreography.h.
  */
 
-#include "battle/patch/move_choreography.h"
+#include "battle/patch/choreography/move_choreography.h"
 #include <cstdlib>
 #include <cstring>
-#include "battle/patch/effect_style.h"
-#include "battle/patch/short_intro.h"
-#include "core/line_reader.h"
-#include "core/patch/archive.h"
+#include "battle/patch/choreography/effect_style.h"
+#include "battle/patch/choreography/short_intro.h"
+#include "core/text/line_reader.h"
+#include "core/patch/files/archive.h"
 #include "ui/log.h"
 
 namespace battle {

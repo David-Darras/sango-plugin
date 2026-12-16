@@ -19,12 +19,12 @@
  * @file rest_camera.cc
  * @brief Changes the camera of a battle at rest.
  *
- * The declarations are in battle/patch/rest_camera.h.
+ * The declarations are in battle/patch/choreography/rest_camera.h.
  */
 
-#include "battle/patch/rest_camera.h"
+#include "battle/patch/choreography/rest_camera.h"
 
-#include "core/line_reader.h"
+#include "core/text/line_reader.h"
 #include "core/memory.h"
 #include "ui/log.h"
 

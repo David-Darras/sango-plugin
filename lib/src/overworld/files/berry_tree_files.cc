@@ -15,9 +15,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#include "overworld/patch/berry_tree_files.h"
+#include "overworld/patch/files/berry_tree_files.h"
 
-#include "core/line_reader.h"
+#include "core/text/line_reader.h"
 #include "core/memory.h"
 #include "overworld/address.h"
 #include "overworld/native/berry_tree_location.h"

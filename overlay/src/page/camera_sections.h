@@ -24,7 +24,7 @@
 #pragma once
 
 #include "common.h"
-#include "overworld/patch/camera.h"
+#include "overworld/patch/player/camera.h"
 #include "ui/main_application.h"
 
 namespace ui {

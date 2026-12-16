@@ -19,10 +19,10 @@
  * @file trade.cc
  * @brief Changes the in-game trades.
  *
- * The declarations are in overworld/patch/trade.h.
+ * The declarations are in overworld/patch/wild/trade.h.
  */
 
-#include "overworld/patch/trade.h"
+#include "overworld/patch/wild/trade.h"
 #include "core/hook.h"
 #include "pokemon/native/trade_pokemon_data.h"
 #include "core/utils.h"

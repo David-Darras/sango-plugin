@@ -19,13 +19,13 @@
  * @file tile_editor.cc
  * @brief Changes the attributes of single tiles and saves them to the SD card.
  *
- * The declarations are in overworld/patch/tile_editor.h.
+ * The declarations are in overworld/patch/map/tile_editor.h.
  */
 
-#include "overworld/patch/tile_editor.h"
+#include "overworld/patch/map/tile_editor.h"
 #include "core/heap_buffer.h"
 #include "overworld/native/map_manager.h"
-#include "overworld/patch/map_tile.h"
+#include "overworld/patch/map/map_tile.h"
 #include <cstring>
 #include "core/native/game_manager.h"
 #include "core/native/process_manager.h"

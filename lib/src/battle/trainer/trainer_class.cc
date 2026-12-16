@@ -19,10 +19,10 @@
  * @file trainer_class.cc
  * @brief Changes the class of a trainer.
  *
- * The declarations are in battle/patch/trainer_class.h.
+ * The declarations are in battle/patch/trainer/trainer_class.h.
  */
 
-#include "battle/patch/trainer_class.h"
+#include "battle/patch/trainer/trainer_class.h"
 
 #include <cstring>
 

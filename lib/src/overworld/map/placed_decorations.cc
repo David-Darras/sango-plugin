@@ -19,10 +19,10 @@
  * @file placed_decorations.cc
  * @brief Puts Secret Base decorations on the maps of the overworld.
  *
- * The declarations are in overworld/patch/placed_decorations.h.
+ * The declarations are in overworld/patch/map/placed_decorations.h.
  */
 
-#include "overworld/patch/placed_decorations.h"
+#include "overworld/patch/map/placed_decorations.h"
 
 #include <cmath>
 
@@ -34,8 +34,8 @@
 #include "overworld/native/map_manager.h"
 #include "overworld/native/model_manager.h"
 #include "overworld/native/world_layout.h"
-#include "overworld/patch/static_randomizer.h"
-#include "overworld/patch/tile_editor.h"
+#include "overworld/patch/wild/static_randomizer.h"
+#include "overworld/patch/map/tile_editor.h"
 #include "renderer/native/h3d_shader_model.h"
 #include "script/patch/native_script.h"
 #include "ui/log.h"

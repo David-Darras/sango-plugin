@@ -19,10 +19,10 @@
  * @file run_animation.cc
  * @brief Uses the run animation when the player runs.
  *
- * The declarations are in overworld/patch/run_animation.h.
+ * The declarations are in overworld/patch/player/run_animation.h.
  */
 
-#include "overworld/patch/run_animation.h"
+#include "overworld/patch/player/run_animation.h"
 #include "core/hook.h"
 #include "core/native/process_manager.h"
 #include "overworld/native/model.h"

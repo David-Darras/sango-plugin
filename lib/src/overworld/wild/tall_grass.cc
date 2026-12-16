@@ -19,10 +19,10 @@
  * @file tall_grass.cc
  * @brief Shows 3D tall grass around the player.
  *
- * The declarations are in overworld/patch/tall_grass.h.
+ * The declarations are in overworld/patch/wild/tall_grass.h.
  */
 
-#include "overworld/patch/tall_grass.h"
+#include "overworld/patch/wild/tall_grass.h"
 
 #include <cmath>
 #include <cstring>
@@ -33,13 +33,13 @@
 #include "core/native/process_manager.h"
 #include "overworld/native/map_manager.h"
 #include "overworld/native/static_encounter.h"
-#include "overworld/patch/static_randomizer.h"
-#include "overworld/patch/wild_encounter.h"
+#include "overworld/patch/wild/static_randomizer.h"
+#include "overworld/patch/wild/wild_encounter.h"
 #include "overworld/native/model_manager.h"
 #include "overworld/native/world_layout.h"
 #include "savedata/native/pokemon_team.h"
-#include "overworld/patch/placed_decorations.h"
-#include "overworld/patch/tile_editor.h"
+#include "overworld/patch/map/placed_decorations.h"
+#include "overworld/patch/map/tile_editor.h"
 #include "renderer/native/h3d_model.h"
 #include "renderer/native/h3d_shader_model.h"
 #include "system/native/file.h"

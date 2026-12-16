@@ -23,7 +23,7 @@
  */
 
 #include "pokemon/patch/evolution.h"
-#include "battle/patch/item_extension.h"
+#include "battle/patch/extension/item_extension.h"
 #include "core/hook.h"
 #include "pokemon/patch/species_editor.h"
 #include "pokemon/patch/species_table.h"

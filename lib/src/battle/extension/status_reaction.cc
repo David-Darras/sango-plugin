@@ -19,15 +19,15 @@
  * @file status_reaction.cc
  * @brief Changes how the status conditions act in a battle.
  *
- * The declarations are in battle/patch/status_reaction.h.
+ * The declarations are in battle/patch/extension/status_reaction.h.
  */
 
-#include "battle/patch/status_reaction.h"
+#include "battle/patch/extension/status_reaction.h"
 
 #include "battle/address.h"
 #include "core/game_function.h"
 #include "core/hook.h"
-#include "core/line_reader.h"
+#include "core/text/line_reader.h"
 #include "battle/native/controller.h"
 #include "battle/native/mutation.h"
 #include "battle/native/pokemon.h"

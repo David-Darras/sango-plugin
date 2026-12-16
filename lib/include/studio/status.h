@@ -24,7 +24,7 @@
  * HP", "a healing move cures it"). They are in the file
  * `sdmc:/sango-studio/status/custom_rules.bin`. Each Pokémon of a battle gets
  * one more listener that runs these rules, with the Pokémon as owner: the
- * conditions of the rules test the status condition (see battle/patch/status_reaction.h
+ * conditions of the rules test the status condition (see battle/patch/extension/status_reaction.h
  * for the place that the condition uses).
  *
  * The layout of the file (all the numbers are little-endian):

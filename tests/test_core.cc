@@ -22,8 +22,8 @@
  */
 
 #include "core/fixed_list.h"
-#include "core/parse_float.h"
-#include "core/utf8.h"
+#include "core/text/parse_float.h"
+#include "core/text/utf8.h"
 #include "test.h"
 
 // A FixedList must stay a constant of the program: a singleton with a list

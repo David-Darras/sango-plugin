@@ -28,9 +28,9 @@
 
 #include "core/formula.h"
 #include "core/hook.h"
-#include "core/problems.h"
+#include "core/debug/problems.h"
 #include "pokemon/address.h"
-#include "core/utf8.h"
+#include "core/text/utf8.h"
 #include "pokemon/patch/shiny.h"
 #include "system/constant/language.h"
 #include "system/native/core.h"

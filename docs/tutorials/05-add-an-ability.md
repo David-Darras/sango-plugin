@@ -40,7 +40,7 @@ Make the file `myhack/src/my_abilities.cc`:
 #include "battle/native/controller.h"
 #include "battle/native/mutation.h"
 #include "battle/native/situation.h"
-#include "battle/patch/game_extension.h"
+#include "battle/patch/extension/game_extension.h"
 
 namespace myhack {
 

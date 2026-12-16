@@ -19,14 +19,14 @@
  * @file whos_that_pokemon.cc
  * @brief The mini-game "Who's that Pokémon?".
  *
- * The declarations are in overworld/patch/whos_that_pokemon.h.
+ * The declarations are in overworld/patch/wild/whos_that_pokemon.h.
  */
 
-#include "overworld/patch/whos_that_pokemon.h"
+#include "overworld/patch/wild/whos_that_pokemon.h"
 
 #include <cstring>
 
-#include "overworld/patch/map_character.h"
+#include "overworld/patch/map/map_character.h"
 #include "core/utils.h"
 #include "pokemon/edit_pokemon.h"
 #include "pokemon/patch/custom_shop.h"

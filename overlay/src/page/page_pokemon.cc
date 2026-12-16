@@ -20,11 +20,11 @@
  * @brief The menu pages of the Pokemon family.
  */
 
-#include "overworld/patch/gift_pokemon.h"
+#include "overworld/patch/wild/gift_pokemon.h"
 #include <cstring>
 #include "ui/log.h"
-#include "overworld/patch/static_randomizer.h"
-#include "overworld/patch/trade.h"
+#include "overworld/patch/wild/static_randomizer.h"
+#include "overworld/patch/wild/trade.h"
 #include "pokemon/patch/shiny.h"
 #include "pokemon/patch/item_customizer.h"
 #include "ui/main_application.h"

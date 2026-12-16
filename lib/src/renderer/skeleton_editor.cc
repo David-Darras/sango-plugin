@@ -24,7 +24,7 @@
 
 #include "renderer/patch/skeleton_editor.h"
 #include "core/data_folder.h"
-#include "pokemon/patch/model_loader.h"
+#include "pokemon/patch/model/model_loader.h"
 
 #include <cmath>
 #include <cstdio>
@@ -32,8 +32,8 @@
 #include <cstring>
 
 #include "core/hook.h"
-#include "core/ini.h"
-#include "core/parse_float.h"
+#include "core/text/ini.h"
+#include "core/text/parse_float.h"
 #include "renderer/address.h"
 #include "renderer/native/h3d_model.h"
 #include "system/native/file.h"

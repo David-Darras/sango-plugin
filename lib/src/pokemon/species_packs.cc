@@ -27,8 +27,8 @@
 #include <cstring>
 
 #include "core/hook.h"
-#include "core/patch/archive.h"
-#include "core/problems.h"
+#include "core/patch/files/archive.h"
+#include "core/debug/problems.h"
 #include "pokemon/address.h"
 #include "pokemon/patch/egg_design.h"
 #include "system/native/file.h"

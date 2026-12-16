@@ -19,10 +19,10 @@
  * @file name_file.cc
  * @brief A list of names that the plugin reads from the SD card.
  *
- * The declarations are in core/name_file.h.
+ * The declarations are in core/text/name_file.h.
  */
 
-#include "core/name_file.h"
+#include "core/text/name_file.h"
 
 #include <cstdlib>
 #include <cstring>

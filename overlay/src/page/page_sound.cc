@@ -20,9 +20,9 @@
  * @brief The menu page of the sounds and the music.
  */
 
-#include "core/patch/mixer.h"
-#include "core/patch/music_files.h"
-#include "core/patch/music_lock.h"
+#include "core/patch/audio/mixer.h"
+#include "core/patch/audio/music_files.h"
+#include "core/patch/audio/music_lock.h"
 #include "ui/page/enum_names.h"
 #include "ui/main_application.h"
 #include "system/native/sound.h"

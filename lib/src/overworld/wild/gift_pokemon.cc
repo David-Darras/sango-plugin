@@ -19,10 +19,10 @@
  * @file gift_pokemon.cc
  * @brief Changes the gift Pokémon.
  *
- * The declarations are in overworld/patch/gift_pokemon.h.
+ * The declarations are in overworld/patch/wild/gift_pokemon.h.
  */
 
-#include "overworld/patch/gift_pokemon.h"
+#include "overworld/patch/wild/gift_pokemon.h"
 #include "core/hook.h"
 #include "pokemon/native/gift_pokemon_data.h"
 #include "pokemon/native/species_data.h"

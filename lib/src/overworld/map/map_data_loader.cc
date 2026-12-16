@@ -19,13 +19,13 @@
  * @file map_data_loader.cc
  * @brief Changes the map data when the game loads it.
  *
- * The declarations are in overworld/patch/map_data_loader.h.
+ * The declarations are in overworld/patch/map/map_data_loader.h.
  */
 
-#include "overworld/patch/map_data_loader.h"
+#include "overworld/patch/map/map_data_loader.h"
 #include "core/hook.h"
-#include "overworld/patch/map_graft.h"
-#include "overworld/patch/wild_encounter.h"
+#include "overworld/patch/map/map_graft.h"
+#include "overworld/patch/wild/wild_encounter.h"
 #include "overworld/native/map_data.h"
 #include "overworld/address.h"
 

@@ -202,7 +202,7 @@ public:
   /// Changes the size of all the models.
   void ScaleModels(f32 factor);
 
-#include "battle/patch/move_choreography_steps.inc"
+#include "battle/patch/choreography/move_choreography_steps.inc"
 
   /// Returns true when the data is a valid choreography file.
   static bool Validate(const u8* data, u32 size, u32* used_size);

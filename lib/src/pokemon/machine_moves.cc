@@ -25,7 +25,7 @@
 
 #include "pokemon/patch/machine_moves.h"
 
-#include "core/line_reader.h"
+#include "core/text/line_reader.h"
 #include "core/memory.h"
 #include "pokemon/native/technical_machine_table.h"
 #include "ui/log.h"

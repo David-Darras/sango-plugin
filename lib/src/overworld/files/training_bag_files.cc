@@ -15,9 +15,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#include "overworld/patch/training_bag_files.h"
+#include "overworld/patch/files/training_bag_files.h"
 
-#include "core/line_reader.h"
+#include "core/text/line_reader.h"
 #include "core/memory.h"
 #include "overworld/address.h"
 #include "ui/log.h"

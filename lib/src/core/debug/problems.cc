@@ -19,17 +19,17 @@
  * @file problems.cc
  * @brief The problems of the ROM hack that the library finds at the start.
  *
- * The declarations are in core/problems.h.
+ * The declarations are in core/debug/problems.h.
  */
 
-#include "core/problems.h"
+#include "core/debug/problems.h"
 #include "core/data_folder.h"
 
 #include <cstdarg>
 
-#include "battle/patch/game_extension.h"
-#include "battle/patch/item_extension.h"
-#include "overworld/patch/map_character.h"
+#include "battle/patch/extension/game_extension.h"
+#include "battle/patch/extension/item_extension.h"
+#include "overworld/patch/map/map_character.h"
 #include "script/patch/native_script.h"
 #include "system/address.h"
 #include "system/native/controller.h"

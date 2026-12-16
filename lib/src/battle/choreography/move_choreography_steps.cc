@@ -22,7 +22,7 @@
  * This file is generated from the move choreography data. Do not change it by hand.
  */
 
-#include "battle/patch/move_choreography.h"
+#include "battle/patch/choreography/move_choreography.h"
 
 namespace battle {
 

@@ -19,17 +19,17 @@
  * @file player_cheats.cc
  * @brief The cheat codes of the player: Noclip and Swarm Mod.
  *
- * The declarations are in overworld/patch/player_cheats.h.
+ * The declarations are in overworld/patch/player/player_cheats.h.
  */
 
-#include "overworld/patch/player_cheats.h"
+#include "overworld/patch/player/player_cheats.h"
 #include <cmath>
 #include "core/cheat_code_manager.h"
 #include "core/patch/device_patch.h"
 #include "core/hook.h"
 #include "core/native/process_manager.h"
 #include "overworld/native/model_manager.h"
-#include "overworld/patch/pokemon_flight.h"
+#include "overworld/patch/player/pokemon_flight.h"
 #include "system/native/controller.h"
 #include "overworld/address.h"
 

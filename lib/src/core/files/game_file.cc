@@ -20,10 +20,10 @@
  * @brief Reads the files of the archives of the game into the memory of the
  *        plugin.
  *
- * The declarations are in core/game_file.h.
+ * The declarations are in core/files/game_file.h.
  */
 
-#include "core/game_file.h"
+#include "core/files/game_file.h"
 
 #include <3ds.h>
 #include <cstring>

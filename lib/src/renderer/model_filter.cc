@@ -28,11 +28,11 @@
 #include <new>
 #include "renderer/patch/model_viewer.h"
 #include "renderer/patch/texture_editor.h"
-#include "battle/patch/effect_style.h"
+#include "battle/patch/choreography/effect_style.h"
 #include "core/hook.h"
 #include "core/native/process_manager.h"
 #include "overworld/address.h"
-#include "overworld/patch/whos_that_pokemon.h"
+#include "overworld/patch/wild/whos_that_pokemon.h"
 #include "renderer/native/h3d_model.h"
 #include "battle/native/graphics.h"
 #include "renderer/native/particle.h"

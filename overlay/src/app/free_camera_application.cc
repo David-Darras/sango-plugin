@@ -29,7 +29,7 @@
 #include "core/native/process_manager.h"
 #include "core/patch/device_patch.h"
 #include "core/utils.h"
-#include "overworld/patch/camera.h"
+#include "overworld/patch/player/camera.h"
 #include "system/native/controller.h"
 #include "system/native/graphics.h"
 #include "ui/application_manager.h"

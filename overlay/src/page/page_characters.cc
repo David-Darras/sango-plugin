@@ -28,7 +28,7 @@
 
 #include "core/native/process_manager.h"
 #include "overworld/native/model_manager.h"
-#include "overworld/patch/map_character.h"
+#include "overworld/patch/map/map_character.h"
 #include "renderer/address.h"
 #include "ui/main_application.h"
 #include "ui/page/enum_names.h"

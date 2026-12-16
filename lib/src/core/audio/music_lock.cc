@@ -19,10 +19,10 @@
  * @file music_lock.cc
  * @brief A music lock: when it is on, the music of the game does not change.
  *
- * The declarations are in core/patch/music_lock.h.
+ * The declarations are in core/patch/audio/music_lock.h.
  */
 
-#include "core/patch/music_lock.h"
+#include "core/patch/audio/music_lock.h"
 
 #include "core/hook.h"
 #include "system/address.h"

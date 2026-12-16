@@ -26,7 +26,7 @@
 
 #include "common.h"
 #include "core/fixed_list.h"
-#include "core/problems.h"
+#include "core/debug/problems.h"
 #include "script/constant/script.h"
 #include "script/native/amx.h"
 #include "script/native/engine.h"

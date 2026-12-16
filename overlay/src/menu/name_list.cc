@@ -26,10 +26,10 @@
 
 #include <cstring>
 
-#include "battle/patch/game_extension.h"
-#include "battle/patch/item_extension.h"
+#include "battle/patch/extension/game_extension.h"
+#include "battle/patch/extension/item_extension.h"
 #include "core/constant/archive_id.h"
-#include "core/game_file.h"
+#include "core/files/game_file.h"
 #include "core/utils.h"
 #include "pokemon/address.h"
 #include "pokemon/native/item_data.h"

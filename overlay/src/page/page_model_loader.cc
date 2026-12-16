@@ -29,9 +29,9 @@
 
 #include "pokemon/constant/form.h"
 #include "pokemon/constant/species.h"
-#include "pokemon/patch/following_model.h"
-#include "pokemon/patch/following_pokemon.h"
-#include "pokemon/patch/model_loader.h"
+#include "pokemon/patch/model/following_model.h"
+#include "pokemon/patch/model/following_pokemon.h"
+#include "pokemon/patch/model/model_loader.h"
 #include "renderer/native/h3d_shader_model.h"
 #include "pokemon/native/core_data.h"
 #include "pokemon/edit_pokemon.h"

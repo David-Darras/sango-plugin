@@ -19,10 +19,10 @@
  * @file save_slots.cc
  * @brief Eight save slots on the SD card.
  *
- * The declarations are in core/patch/save_slots.h.
+ * The declarations are in core/patch/files/save_slots.h.
  */
 
-#include "core/patch/save_slots.h"
+#include "core/patch/files/save_slots.h"
 
 #include <3ds/os.h>
 
@@ -31,7 +31,7 @@
 
 #include "core/hook.h"
 #include "studio/save.h"
-#include "core/problems.h"
+#include "core/debug/problems.h"
 #include "overworld/native/map_manager.h"
 #include "overworld/native/model_manager.h"
 #include "plugin.h"

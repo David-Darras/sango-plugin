@@ -20,13 +20,13 @@
  * @brief Adds and changes the signs, the triggers, the warps and the
  *        characters of the map.
  *
- * The declarations are in overworld/patch/trigger_editor.h.
+ * The declarations are in overworld/patch/map/trigger_editor.h.
  */
 
-#include "overworld/patch/trigger_editor.h"
+#include "overworld/patch/map/trigger_editor.h"
 #include "core/data_folder.h"
 #include "core/heap_buffer.h"
-#include "core/line_reader.h"
+#include "core/text/line_reader.h"
 
 #include <cstdarg>
 #include <cstdio>
@@ -35,7 +35,7 @@
 #include "overworld/native/map_manager.h"
 #include "overworld/native/model_manager.h"
 #include "overworld/native/world_layout.h"
-#include "overworld/patch/placed_decorations.h"
+#include "overworld/patch/map/placed_decorations.h"
 #include "system/native/file.h"
 #include "ui/log.h"
 

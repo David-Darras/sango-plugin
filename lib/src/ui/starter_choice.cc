@@ -24,7 +24,7 @@
 
 #include "ui/patch/starter_choice.h"
 #include "core/address.h"
-#include "overworld/patch/gift_pokemon.h"
+#include "overworld/patch/wild/gift_pokemon.h"
 #include "pokemon/native/gift_pokemon_data.h"
 #include "pokemon/native/species_data.h"
 #include "pokemon/patch/shiny.h"

@@ -30,7 +30,7 @@
 #include "core/native/data_manager.h"
 #include "core/native/event_manager.h"
 #include "core/native/process_manager.h"
-#include "core/problems.h"
+#include "core/debug/problems.h"
 #include "overworld/native/map_manager.h"
 #include "overworld/native/model_manager.h"
 #include "plugin.h"

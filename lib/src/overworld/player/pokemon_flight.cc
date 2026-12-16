@@ -19,11 +19,11 @@
  * @file pokemon_flight.cc
  * @brief The player flies on the back of a flying Pokémon.
  *
- * The declarations are in overworld/patch/pokemon_flight.h.
+ * The declarations are in overworld/patch/player/pokemon_flight.h.
  */
 
-#include "pokemon/patch/following_model.h"
-#include "overworld/patch/pokemon_flight.h"
+#include "pokemon/patch/model/following_model.h"
+#include "overworld/patch/player/pokemon_flight.h"
 
 #include <cmath>
 #include <cstring>
@@ -35,8 +35,8 @@
 #include "overworld/constant/ride_offset.h"
 #include "overworld/native/map_manager.h"
 #include "overworld/native/model_manager.h"
-#include "overworld/patch/player_cheats.h"
-#include "overworld/patch/wild_encounter.h"
+#include "overworld/patch/player/player_cheats.h"
+#include "overworld/patch/wild/wild_encounter.h"
 #include "pokemon/constant/form.h"
 #include "renderer/address.h"
 #include "renderer/native/h3d_shader_model.h"

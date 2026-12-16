@@ -27,7 +27,7 @@
 #include <3ds.h>
 #include <cstring>
 
-#include "core/game_file.h"
+#include "core/files/game_file.h"
 #include "system/address.h"
 
 namespace ui {

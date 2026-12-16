@@ -25,7 +25,7 @@
 #ifdef SANGO_INGAME_EDITORS
 
 #include "ui/tile_editor_application.h"
-#include "overworld/patch/tile_editor.h"
+#include "overworld/patch/map/tile_editor.h"
 
 #include "core/utils.h"
 #include "overworld/native/model_manager.h"

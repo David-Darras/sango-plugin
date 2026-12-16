@@ -22,7 +22,7 @@
 
 #include <cstdio>
 
-#include "battle/patch/game_extension.h"
+#include "battle/patch/extension/game_extension.h"
 #include "ui/main_application.h"
 
 namespace ui {

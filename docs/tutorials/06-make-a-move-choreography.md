@@ -44,7 +44,7 @@ Make the file `myhack/src/my_animations.cc`:
  * @brief The move choreographies of my ROM hack.
  */
 
-#include "battle/patch/move_choreography.h"
+#include "battle/patch/choreography/move_choreography.h"
 
 namespace myhack {
 namespace {

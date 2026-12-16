@@ -37,7 +37,7 @@ your values:
 #include "overworld/constant/facing.h"
 #include "overworld/constant/map.h"
 #include "overworld/constant/model.h"
-#include "overworld/patch/map_character.h"
+#include "overworld/patch/map/map_character.h"
 #include "pokemon/constant/item.h"
 #include "script/patch/native_script.h"
 

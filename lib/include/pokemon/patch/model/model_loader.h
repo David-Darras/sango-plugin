@@ -28,7 +28,7 @@
 #include "pokemon/constant/form.h"
 #include "pokemon/constant/gender.h"
 #include "pokemon/constant/species.h"
-#include "pokemon/patch/model_walk.h"
+#include "pokemon/patch/model/model_walk.h"
 
 namespace renderer {
 struct H3dResource;

@@ -19,16 +19,16 @@
  * @file idle_effect.cc
  * @brief Shows an effect on a Pokémon while it waits in a battle.
  *
- * The declarations are in battle/patch/idle_effect.h.
+ * The declarations are in battle/patch/choreography/idle_effect.h.
  */
 
-#include "battle/patch/idle_effect.h"
+#include "battle/patch/choreography/idle_effect.h"
 
 #include "battle/address.h"
 #include "core/data_folder.h"
 #include "core/game_function.h"
 #include "core/hook.h"
-#include "core/line_reader.h"
+#include "core/text/line_reader.h"
 #include "core/memory.h"
 #include "ui/log.h"
 

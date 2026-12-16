@@ -24,7 +24,7 @@
 
 #include "pokemon/patch/species_editor.h"
 
-#include "core/problems.h"
+#include "core/debug/problems.h"
 #include "pokemon/native/evolution_data.h"
 #include "pokemon/native/movepool.h"
 #include "pokemon/native/species_data.h"

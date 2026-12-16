@@ -16,9 +16,9 @@
  */
 
 
-#include "overworld/patch/hidden_item_files.h"
+#include "overworld/patch/files/hidden_item_files.h"
 
-#include "core/line_reader.h"
+#include "core/text/line_reader.h"
 #include "overworld/native/hidden_item.h"
 #include "ui/log.h"
 

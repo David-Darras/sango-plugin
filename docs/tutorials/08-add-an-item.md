@@ -68,7 +68,7 @@ Make the file `myhack/src/my_new_items.cc` (`my_items.cc` is a file of your own,
 #include "battle/native/controller.h"
 #include "battle/native/mutation.h"
 #include "battle/native/situation.h"
-#include "battle/patch/item_extension.h"
+#include "battle/patch/extension/item_extension.h"
 #include "pokemon/native/item_data.h"
 
 namespace myhack {

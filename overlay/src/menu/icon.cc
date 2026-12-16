@@ -30,9 +30,9 @@
 #include <cstring>
 
 #include "core/constant/archive_id.h"
-#include "core/game_file.h"
-#include "battle/patch/game_extension.h"
-#include "battle/patch/item_extension.h"
+#include "core/files/game_file.h"
+#include "battle/patch/extension/game_extension.h"
+#include "battle/patch/extension/item_extension.h"
 #include "core/heap_buffer.h"
 #include "pokemon/constant/type.h"
 #include "pokemon/patch/species_packs.h"

@@ -24,7 +24,7 @@
 
 #include "common.h"
 #include "pokemon/constant/species.h"
-#include "pokemon/patch/model_loader.h"
+#include "pokemon/patch/model/model_loader.h"
 
 namespace overworld {
 

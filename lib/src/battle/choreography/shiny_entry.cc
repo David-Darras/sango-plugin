@@ -19,12 +19,12 @@
  * @file shiny_entry.cc
  * @brief A bigger star effect when a shiny Pokémon comes out of its Poke Ball.
  *
- * The declarations are in battle/patch/shiny_entry.h.
+ * The declarations are in battle/patch/choreography/shiny_entry.h.
  */
 
-#include "battle/patch/shiny_entry.h"
+#include "battle/patch/choreography/shiny_entry.h"
 
-#include "battle/patch/move_choreography.h"
+#include "battle/patch/choreography/move_choreography.h"
 
 namespace battle {
 

@@ -19,10 +19,10 @@
  * @file world_overlay.cc
  * @brief Marks on the 3D world of the overworld.
  *
- * The declarations are in overworld/patch/world_overlay.h.
+ * The declarations are in overworld/patch/map/world_overlay.h.
  */
 
-#include "overworld/patch/world_overlay.h"
+#include "overworld/patch/map/world_overlay.h"
 
 #include "core/hook.h"
 #include "core/native/process_manager.h"
@@ -30,9 +30,9 @@
 #include "overworld/native/map_manager.h"
 #include "overworld/native/model_manager.h"
 #include "overworld/native/world_layout.h"
-#include "overworld/patch/map_character.h"
-#include "overworld/patch/tile_editor.h"
-#include "overworld/patch/trigger_editor.h"
+#include "overworld/patch/map/map_character.h"
+#include "overworld/patch/map/tile_editor.h"
+#include "overworld/patch/map/trigger_editor.h"
 #include "renderer/address.h"
 #include "system/native/graphics.h"
 #include "ui/menu_state.h"

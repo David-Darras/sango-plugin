@@ -69,12 +69,12 @@
 
 // Battle: new moves, abilities, types and items, trainer teams, animations.
 #include "battle/patch/battle.h"
-#include "battle/patch/game_extension.h"
-#include "battle/patch/item_extension.h"
-#include "battle/patch/move_choreography.h"
+#include "battle/patch/extension/game_extension.h"
+#include "battle/patch/extension/item_extension.h"
+#include "battle/patch/choreography/move_choreography.h"
 #include "battle/patch/setup.h"
-#include "battle/patch/trainer_team.h"
-#include "battle/patch/type_chart.h"
+#include "battle/patch/trainer/trainer_team.h"
+#include "battle/patch/extension/type_chart.h"
 
 // Pokémon: species data, shiny rate, Mega Evolutions, shops, items, models.
 #include "pokemon/edit_pokemon.h"
@@ -82,15 +82,15 @@
 #include "pokemon/patch/custom_shop.h"
 #include "pokemon/patch/item_customizer.h"
 #include "pokemon/patch/mega_evolution.h"
-#include "pokemon/patch/model_replacement.h"
+#include "pokemon/patch/model/model_replacement.h"
 #include "pokemon/patch/shiny.h"
 
 // Overworld: wild Pokémon, characters, weather, camera.
-#include "overworld/patch/camera.h"
-#include "overworld/patch/map_character.h"
+#include "overworld/patch/player/camera.h"
+#include "overworld/patch/map/map_character.h"
 #include "overworld/patch/overworld.h"
-#include "overworld/patch/weather_override.h"
-#include "overworld/patch/wild_encounter.h"
+#include "overworld/patch/weather/weather_override.h"
+#include "overworld/patch/wild/wild_encounter.h"
 
 // Save data: the flags and the variables of the ROM hack.
 #include "savedata/patch/hack_save.h"
@@ -101,7 +101,7 @@
 
 // Tools: hooks, random numbers, music, log.
 #include "core/hook.h"
-#include "core/patch/music_lock.h"
+#include "core/patch/audio/music_lock.h"
 #include "core/utils.h"
 #include "ui/log.h"
 

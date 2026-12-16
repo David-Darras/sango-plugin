@@ -19,10 +19,10 @@
  * @file map_character.cc
  * @brief Adds characters with C++ scripts to the maps.
  *
- * The declarations are in overworld/patch/map_character.h.
+ * The declarations are in overworld/patch/map/map_character.h.
  */
 
-#include "overworld/patch/map_character.h"
+#include "overworld/patch/map/map_character.h"
 #include "core/hook.h"
 #include "core/native/process_manager.h"
 #include "overworld/native/character_placement.h"
@@ -32,11 +32,11 @@
 #include "overworld/native/warp_event.h"
 #include "overworld/native/world_layout.h"
 #include "overworld/constant/position_kind.h"
-#include "overworld/patch/map_graft.h"
-#include "overworld/patch/placed_decorations.h"
-#include "overworld/patch/trigger_editor.h"
+#include "overworld/patch/map/map_graft.h"
+#include "overworld/patch/map/placed_decorations.h"
+#include "overworld/patch/map/trigger_editor.h"
 #include "ui/log.h"
-#include "core/problems.h"
+#include "core/debug/problems.h"
 #include "overworld/address.h"
 #include "system/address.h"
 

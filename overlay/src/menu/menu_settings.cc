@@ -31,7 +31,7 @@
 #include <cstdlib>
 #include <cstring>
 
-#include "core/ini.h"
+#include "core/text/ini.h"
 #include "core/data_folder.h"
 #include "system/native/file.h"
 #include "ui/main_application.h"

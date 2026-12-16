@@ -19,15 +19,15 @@
  * @file weather_states.cc
  * @brief Makes the weather of the overworld change by itself.
  *
- * The declarations are in overworld/patch/weather_states.h.
+ * The declarations are in overworld/patch/weather/weather_states.h.
  */
 
-#include "overworld/patch/weather_states.h"
+#include "overworld/patch/weather/weather_states.h"
 
 #include "core/native/process_manager.h"
 #include "core/utils.h"
 #include "overworld/native/weather_manager.h"
-#include "overworld/patch/weather_override.h"
+#include "overworld/patch/weather/weather_override.h"
 
 namespace overworld {
 

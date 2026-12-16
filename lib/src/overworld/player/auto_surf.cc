@@ -19,10 +19,10 @@
  * @file auto_surf.cc
  * @brief The player surfs without the Surf menu.
  *
- * The declarations are in overworld/patch/auto_surf.h.
+ * The declarations are in overworld/patch/player/auto_surf.h.
  */
 
-#include "overworld/patch/auto_surf.h"
+#include "overworld/patch/player/auto_surf.h"
 #include "core/hook.h"
 #include "core/native/game_manager.h"
 #include "overworld/address.h"

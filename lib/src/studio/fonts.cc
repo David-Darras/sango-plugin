@@ -1,7 +1,7 @@
 #include "studio/fonts.h"
 #include <cstring>
 #include "studio/rules.h"
-#include "core/problems.h"
+#include "core/debug/problems.h"
 #include "system/native/file.h"
 
 namespace core {

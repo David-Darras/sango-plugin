@@ -20,17 +20,17 @@
  * @brief Shows the 3D models of the trainers of Pokémon X and Y in the battles
  *        of ORAS.
  *
- * The declarations are in battle/patch/trainer_model_extension.h.
+ * The declarations are in battle/patch/trainer/trainer_model_extension.h.
  */
 
-#include "battle/patch/trainer_model_extension.h"
+#include "battle/patch/trainer/trainer_model_extension.h"
 
 #include "battle/address.h"
 #include "battle/patch/setup.h"
 #include "core/constant/archive_id.h"
 #include "core/game_function.h"
 #include "core/hook.h"
-#include "core/patch/archive.h"
+#include "core/patch/files/archive.h"
 #include "ui/log.h"
 
 namespace battle {

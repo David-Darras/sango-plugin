@@ -20,9 +20,9 @@
 #include <3ds/svc.h>
 
 #include "battle/native/config.h"
-#include "battle/patch/type_chart.h"
+#include "battle/patch/extension/type_chart.h"
 #include "overworld/native/encounter_data.h"
-#include "overworld/patch/wild_encounter.h"
+#include "overworld/patch/wild/wild_encounter.h"
 #include "pokemon/constant/ability.h"
 #include "pokemon/constant/species.h"
 #include "pokemon/constant/type.h"

@@ -19,10 +19,10 @@
  * @file following_pokemon.cc
  * @brief The movement of a Pokémon that follows the player in the overworld.
  *
- * The declarations are in pokemon/patch/following_pokemon.h.
+ * The declarations are in pokemon/patch/model/following_pokemon.h.
  */
 
-#include "pokemon/patch/following_pokemon.h"
+#include "pokemon/patch/model/following_pokemon.h"
 
 #include <cmath>
 

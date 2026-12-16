@@ -27,8 +27,8 @@
 #include "ui/type_chart_application.h"
 
 #include "battle/constant/type_multiplier.h"
-#include "battle/patch/game_extension.h"
-#include "battle/patch/type_chart.h"
+#include "battle/patch/extension/game_extension.h"
+#include "battle/patch/extension/type_chart.h"
 #include "core/utils.h"
 #include "pokemon/constant/type.h"
 #include "system/native/controller.h"

@@ -28,7 +28,7 @@
 #include <cstdlib>
 #include <cstring>
 
-#include "core/ini.h"
+#include "core/text/ini.h"
 
 namespace ui {
 namespace {

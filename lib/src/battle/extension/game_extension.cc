@@ -19,20 +19,20 @@
  * @file game_extension.cc
  * @brief Adds new moves and new abilities to the game.
  *
- * The declarations are in battle/patch/game_extension.h.
+ * The declarations are in battle/patch/extension/game_extension.h.
  */
 
-#include "battle/patch/game_extension.h"
+#include "battle/patch/extension/game_extension.h"
 #include "battle/patch/dynamax.h"
 #include "randomizer/randomizer.h"
 #include "core/data_folder.h"
-#include "battle/patch/item_extension.h"
-#include "battle/patch/type_chart.h"
-#include "battle/patch/trainer_class.h"
+#include "battle/patch/extension/item_extension.h"
+#include "battle/patch/extension/type_chart.h"
+#include "battle/patch/trainer/trainer_class.h"
 #include "studio/trainers.h"
 #include "studio/status.h"
-#include "battle/patch/trainer_model_extension.h"
-#include "battle/patch/move_choreography.h"
+#include "battle/patch/trainer/trainer_model_extension.h"
+#include "battle/patch/choreography/move_choreography.h"
 #include "pokemon/patch/custom_shop.h"
 #include "studio/formulas.h"
 
@@ -46,7 +46,7 @@
 #include "battle/address.h"
 #include "pokemon/address.h"
 #include "system/address.h"
-#include "core/problems.h"
+#include "core/debug/problems.h"
 #include "ui/log.h"
 
 namespace battle {

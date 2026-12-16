@@ -23,7 +23,7 @@
 #pragma once
 
 #include "common.h"
-#include "pokemon/patch/model_loader.h"
+#include "pokemon/patch/model/model_loader.h"
 
 /// The models of the page of the model loader (a character and a Pokémon). The
 /// update below removes them when the scene changes.

@@ -31,8 +31,8 @@
 #include "overworld/native/model_manager.h"
 #include "overworld/native/weather_manager.h"
 #include "overworld/native/world_layout.h"
-#include "overworld/patch/tile_editor.h"
-#include "overworld/patch/trigger_editor.h"
+#include "overworld/patch/map/tile_editor.h"
+#include "overworld/patch/map/trigger_editor.h"
 #include "system/native/graphics.h"
 #include "ui/menu_state.h"
 

@@ -19,17 +19,17 @@
  * @file ground.cc
  * @brief Brings a Pokémon that flies down to the ground in a battle.
  *
- * The declarations are in battle/patch/ground.h.
+ * The declarations are in battle/patch/choreography/ground.h.
  */
 
-#include "battle/patch/ground.h"
+#include "battle/patch/choreography/ground.h"
 
 #include <cstring>
 
 #include "battle/native/base_model.h"
 #include "battle/patch/battle.h"
 #include "battle/patch/dynamax.h"
-#include "battle/patch/idle_effect.h"
+#include "battle/patch/choreography/idle_effect.h"
 #include "core/memory.h"
 #include "renderer/patch/skeleton_editor.h"
 #include "ui/log.h"

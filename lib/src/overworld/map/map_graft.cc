@@ -19,10 +19,10 @@
  * @file map_graft.cc
  * @brief Joins maps together and adds warps between them.
  *
- * The declarations are in overworld/patch/map_graft.h.
+ * The declarations are in overworld/patch/map/map_graft.h.
  */
 
-#include "overworld/patch/map_graft.h"
+#include "overworld/patch/map/map_graft.h"
 #include "core/hook.h"
 #include "core/native/game_manager.h"
 #include "core/native/process_manager.h"

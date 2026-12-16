@@ -35,7 +35,7 @@
 #pragma once
 
 #include "common.h"
-#include "core/problems.h"
+#include "core/debug/problems.h"
 
 namespace core {
 
