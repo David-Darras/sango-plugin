@@ -278,6 +278,11 @@ static constexpr u32 kMegaEvolutionToken = 0x21000000;
 // character). The files have the bytes of the files of the archives.
 static constexpr u32 kPlayerIconToken = 0x1F000000;
 static constexpr u32 kSoaringModelToken = 0x1E000000;
+// The sky map with its islands, ship and birds (the archive 251) and the
+// effects of the flight (the archive 253) that Sango Studio replaces. The files
+// have the bytes of the files of the archives (compressed).
+static constexpr u32 kSoaringFieldToken = 0x4E000000;
+static constexpr u32 kSoaringEffectToken = 0x4F000000;
 static constexpr u32 kIntroToken = 0x1D000000;
 // The title screen that Sango Studio changes: the models of the scene (the
 // archive 152, compressed as in the archive) and the two sequences that play
@@ -504,6 +509,14 @@ static OverrideSet override_sets[] = {
      u"sdmc:/sango-studio/player/soaring_model/index.bin",
      u"sdmc:/sango-studio/player/soaring_model/%d.bin", kSoaringModelToken, true,
      soaring_model_entries, 4, 0, false},
+    // The sky map with its islands, ship and birds: four files.
+    {ArchiveId::kSoaringOverworld, u"sdmc:/sango-studio/soaring/field/index.bin",
+     u"sdmc:/sango-studio/soaring/field/%d.bin", kSoaringFieldToken, true,
+     nullptr, 4, 0, false},
+    // The effects of the flight: two files.
+    {ArchiveId::kSoaringEffect, u"sdmc:/sango-studio/soaring/effect/index.bin",
+     u"sdmc:/sango-studio/soaring/effect/%d.bin", kSoaringEffectToken, true,
+     nullptr, 2, 0, false},
     // The pack of the introduction: one file.
     {ArchiveId::kIntroMovie, u"sdmc:/sango-studio/player/intro/index.bin",
      u"sdmc:/sango-studio/player/intro/%d.bin", kIntroToken, true,
