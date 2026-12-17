@@ -28,7 +28,6 @@
 #include "ui/menu_state.h"
 #include "ui/name_list.h"
 #include "ui/page/pages.h"
-#include "ui/painter.h"
 
 static void EveryFrame() {
   plugin::UpdateFrame();
@@ -59,7 +58,6 @@ void Initialize() {
   RegisterMenu();
 
   auto& menu = ui::MainApplication::GetInstance();
-  menu.SetPainter(ui::MainAppPainter::GetInstance());
   menu.Open(ui::LoadTopPage);
   plugin::OpenApplication(menu);
   plugin::Start(EveryFrame);

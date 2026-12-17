@@ -188,10 +188,10 @@ void MainApplication::DrawTop(sys::Graphics& graphics) {
 
   // Everything is on the bottom screen: the top screen shows the game. Only
   // the filter shows its results here.
-  if (painter_->ShowBottom() && !is_filtering_) return;
+  if (!is_filtering_) return;
 
-  painter_->DrawPageBackground(*this);
-  painter_->DrawPageItems(*this);
+  DrawPageBackground();
+  DrawPageItems();
 }
 
 void MainApplication::InitializeTouch() {
@@ -434,11 +434,10 @@ void MainApplication::DrawTouch(TouchId id, const c16* label, bool is_active,
 }
 
 void MainApplication::DrawBottom(sys::Graphics& graphics) {
-  DrawBottomPage(graphics);
+  DrawBottomPage();
   if (!IsOpened() && is_minimized_ && sys::Graphics::CanDraw()) DrawIcon();
   // The message is over everything, even when the page has no entry.
-  if (IsOpened() && !IsWalking() && painter_->ShowBottom() &&
-      toast_frames_ != 0) {
+  if (IsOpened() && !IsWalking() && toast_frames_ != 0) {
     DrawToast();
   }
 }
@@ -457,10 +456,8 @@ void MainApplication::DrawToast() const {
   DrawLabel(x < 14 ? 14 : x, 208, toast_, text);
 }
 
-void MainApplication::DrawBottomPage(sys::Graphics& graphics) {
-  painter_->DrawBottomOverlay(graphics);
-
-  if (!IsOpened() || !painter_->ShowBottom()) return;
+void MainApplication::DrawBottomPage() {
+  if (!IsOpened()) return;
 
   // The opening and the closing fade the screen: 100 % transparent at the
   // first frame.
@@ -769,8 +766,6 @@ void MainApplication::SetWalking(bool is_walking) {
 }
 
 void MainApplication::ReadTouch(const PageItem& entry, Input& input) {
-  if (!painter_->ShowBottom()) return;
-
   const Editor editor = GetEditor(entry);
   const u8 index = GetSelectedIndex();
   if (editor != editor_ || index != touch_index_) {
@@ -1158,7 +1153,7 @@ void MainApplication::UpdateHelp(sys::Controller& controller) {
 // true when the search built the page again: the frame ends here.
 bool MainApplication::UpdateBottomEditor(PageItem& entry, Editor editor,
                                          u8 index) {
-  if (painter_->ShowBottom()) {
+  {
     if (editor == Editor::kText) {
       keyboard_.Update();
       // The search shows its results while the player types.
@@ -1371,7 +1366,7 @@ bool MainApplication::RunAction(Input& input, PageItem& entry,
   }
   if (input.back) {
     // In an editor, Back goes to the list of the page.
-    if (!UsesList() && painter_->ShowBottom()) {
+    if (!UsesList()) {
       theme_.Play(theme_.next_sound);
       is_list_view_ = true;
       list_seen_ = 0xFFFF;
@@ -2565,25 +2560,14 @@ bool MainApplication::AreKeysReleased(sys::Controller& controller) {
   return res;
 }
 
-u32 Painter::GetCursor(MainApplication& app) { return app.GetContext().cursor; }
-
-u32 Painter::GetOffset(MainApplication& app) { return app.GetContext().offset; }
-
-u32 Painter::GetDisplayCount(MainApplication& app) {
-  return app.GetContext().display_count;
-}
-
-PageItem& Painter::GetEntry(MainApplication& app, u32 index) {
-  return app.entries_[index];
-}
-
 // The logo behind the lines of the top screen (400 x 240).
 static void DrawWatermark() {
   constexpr s32 kSide = 64;
   DrawLogo((400 - kSide) / 2, (240 - kSide) / 2, kSide, 0.8f);
 }
 
-void MainAppPainter::DrawPageBackground(MainApplication& app) {
+void MainApplication::DrawPageBackground() {
+  MainApplication& app = *this;
   if (app.IsWalking()) {
     // The game stays visible behind the page.
     Color color = app.theme_.background_color;
@@ -2612,7 +2596,8 @@ static void DrawRowText(s32 x, s32 y, const c16* text, Color color,
   }
 }
 
-void MainAppPainter::DrawPageItems(MainApplication& app) {
+void MainApplication::DrawPageItems() {
+  MainApplication& app = *this;
   // The filter shows its results in place of the page.
   if (app.is_filtering_) {
     app.DrawFilterResults();

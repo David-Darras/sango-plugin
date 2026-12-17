@@ -166,7 +166,7 @@ void MainApplication::PasteValue(u32 index) {
 // The menu of an entry.
 
 void MainApplication::OpenContext() {
-  if (entries_count_ == 0 || !painter_->ShowBottom()) return;
+  if (entries_count_ == 0) return;
   theme_.Play(theme_.next_sound);
   is_context_open_ = true;
   context_cursor_ = kContextCopy;

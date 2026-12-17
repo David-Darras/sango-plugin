@@ -40,7 +40,6 @@ typedef void (*menu_callback_t)(ui::MainApplication& app, void* args);
 #include "ui/item_category.h"
 #include "ui/name_list.h"
 #include "ui/page_item.h"
-#include "ui/painter.h"
 #include "ui/theme.h"
 #include "ui/widget/color_picker.h"
 #include "ui/widget/keyboard.h"
@@ -98,8 +97,6 @@ public:
   /// The frames of the animation of a page and of the opening and closing
   /// of the menu (the title, the buttons and the circle come in).
   static constexpr u8 kPieAnimFrames = 9;
-  friend class Painter;
-  friend class MainAppPainter;
 
   STATIC_INLINE MainApplication& GetInstance() { return instance_; }
 
@@ -139,7 +136,7 @@ public:
   /// True when the open menu draws over the top screen (the old top list, or
   /// the results of a filter). A page on the bottom screen leaves the game.
   bool CoversTopScreen() const {
-    return IsOpened() && !(painter_->ShowBottom() && !is_filtering_);
+    return IsOpened() && is_filtering_;
   }
   /// Walk mode: the game gets the buttons. L + R go back to the menu.
   void StartWalking() { SetWalking(true); }
@@ -159,11 +156,6 @@ public:
    * @param message The message (UTF-8). The menu keeps a copy.
    */
   void ShowToast(const c8* message);
-
-  /// Sets the object that draws the menu.
-  void SetPainter(Painter& painter) {
-    painter_ = &painter;
-  }
 
   /**
    * @brief Shows a text for each value of the last entry (0 = first text).
@@ -876,6 +868,10 @@ private:
   void UpdateFilter(sys::Controller& controller);
   /// Draws the results of the filter on the top screen.
   void DrawFilterResults();
+  /// Draws the background of the page on the top screen.
+  void DrawPageBackground();
+  /// Draws the entries of the page on the top screen.
+  void DrawPageItems();
   /// Draws the keyboard of the filter on the bottom screen.
   void DrawFilterKeyboard(const PageItem& entry);
   /// Runs the OnChange() function of the entry at `index`, when there is one.
@@ -888,7 +884,7 @@ private:
   void InitializeTouch();
   /// True while the bottom screen shows the list of the page (the top screen
   /// shows the game). A touch on a line runs it or opens its editor.
-  bool UsesList() const { return is_list_view_ && painter_->ShowBottom(); }
+  bool UsesList() const { return is_list_view_; }
   /// Updates the list of the bottom screen: the stylus scrolls it and touches
   /// its lines, the buttons move in it.
   void UpdateList(sys::Controller& controller);
@@ -1002,7 +998,7 @@ private:
   /// Reads Min, Max, Hex and the slider of the numpad.
   void ReadNumberTouch(const PageItem& entry, Input& input);
   /// Draws the bottom screen of the menu (without the message).
-  void DrawBottomPage(sys::Graphics& graphics);
+  void DrawBottomPage();
   /// Draws the message of ShowToast() over the page: a box that is easy to see.
   void DrawToast() const;
   /// Draws the state of the game at the bottom of the bottom screen.
@@ -1213,6 +1209,5 @@ private:
   u8 flash_frames_ = 0;
 
   Theme& theme_;
-  Painter* painter_ = nullptr;
 };
 } // namespace ui

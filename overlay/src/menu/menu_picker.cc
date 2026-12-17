@@ -434,7 +434,7 @@ void MainApplication::RunFilter(const PageItem& entry) {
 
 void MainApplication::UpdateFilter(sys::Controller& controller) {
   const PageItem& entry = GetSelectedEntry();
-  if (painter_->ShowBottom()) keyboard_.Update();
+  keyboard_.Update();
 
   // The results change while the player types.
   const c16* typed = keyboard_.GetInput();

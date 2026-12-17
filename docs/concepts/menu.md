@@ -41,7 +41,7 @@ on the next line.
 The menu does not use SELECT, HOME, ZL or ZR: SELECT and START are the same
 button on some consoles, and ZL / ZR do not exist on a standard 3DS.
 
-The bottom screen (`ui::MainAppPainter`) shows:
+The bottom screen shows:
 
 - the path of the open pages and the description of the selected entry.
   On the first page, the path line shows the name, the version and the
@@ -367,10 +367,9 @@ plays an error sound and returns `true`.
 
 ## The look of the menu
 
-A **painter** (`ui::Painter`) draws the menu. The overlay uses
-`ui::MainAppPainter`. A product can have its own painter with a different look.
-
-To change the look, make a class that inherits `ui::Painter`.
+`ui::MainApplication` draws the menu: `DrawPageBackground()` and
+`DrawPageItems()` draw the top screen, `DrawBottomPage()` draws the bottom
+screen. To change the look, change these functions and the theme.
 
 **Keep the number of texts small.** Each `DrawText()` adds many commands to
 the command list of the GPU, and this list has a fixed size: about 100 texts
