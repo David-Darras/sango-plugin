@@ -133,16 +133,14 @@ void LoadPlayerPage(MainApplication& app, void* args) {
   app.AddSection("Motion")
      .Add("Motion", selected_motion)
      .WithArray(motion_names, SIZE(motion_names))
-     .WithCallback(PlaySelectedMotion)
-     .WithDescription("Select a motion with {A}, then press {X}: the menu "
-                      "closes and the player plays it.")
+     .Add("Play Motion", PlaySelectedMotion)
+     .WithDescription("Closes the menu and plays the motion on the player.")
      .AddSection("Effect")
      .Add("Effect", selected_effect)
      .WithArray(kEffectNames, SIZE(kEffectNames))
-     .WithCallback(PlaySelectedEffect)
-     .WithDescription("Select an effect with {A}, then press {X}: the menu "
-                      "closes and the player plays it. The effects of the "
-                      "moves last about 1.5 seconds.");
+     .Add("Play Effect", PlaySelectedEffect)
+     .WithDescription("Closes the menu and plays the effect on the player. "
+                      "The effects of the moves last about 1.5 seconds.");
 #endif
 }
 } // namespace ui

@@ -80,6 +80,9 @@ static void ApplyFollower(void* arg) {
 // The folder of the characters and the Pokemon that follow the player.
 static void LoadFollowersPage(MainApplication& app, void* args) {
   auto& swarm = overworld::PlayerCheats::GetInstance();
+#ifdef GAME_ORAS
+  app.OnChange(ApplyFollower);
+#endif
   app.Add("Swarm Mod", CheatCodeId::kSwarmMod)
      .Add("Swarm Radius", swarm.radius)
      .Add("Swarm Rotation Speed", swarm.theta_speed)
@@ -90,9 +93,6 @@ static void LoadFollowersPage(MainApplication& app, void* args) {
       .Add("Healer Character", overworld::HealerFollower::GetInstance().model)
       .WithArray(kModelNames, SIZE(kModelNames))
       .Add("Following Pokemon", FollowingPokemonSwitch())
-#ifdef GAME_ORAS
-      .WithCallback(ApplyFollower)
-#endif
       .WithDescription("Your first Pokemon walks behind you. Off when "
           "Flight or Ride is on.")
 #endif
@@ -102,9 +102,9 @@ static void LoadFollowersPage(MainApplication& app, void* args) {
 #ifdef GAME_ORAS
 // The folder of the flight on a Pokemon.
 static void LoadFlightPage(MainApplication& app, void* args) {
-  app.Add("Fly On A Pokemon",
+  app.OnChange(overworld::PokemonFlight::ApplyFlight)
+     .Add("Fly On A Pokemon",
           overworld::PokemonFlight::GetInstance().is_enabled)
-     .WithCallback(overworld::PokemonFlight::ApplyFlight)
      .WithDescription("L + R: take off or land. R up, L down.")
      .AddSpecies("Flying Pokemon",
                  overworld::PokemonFlight::GetInstance().species)
@@ -119,9 +119,9 @@ static void LoadFlightPage(MainApplication& app, void* args) {
 
 // The folder of the ride on a Pokemon.
 static void LoadRidePage(MainApplication& app, void* args) {
-  app.Add("Ride A Pokemon",
+  app.OnChange(overworld::PokemonFlight::ApplyRide)
+     .Add("Ride A Pokemon",
           overworld::PokemonFlight::GetInstance().is_ride_enabled)
-     .WithCallback(overworld::PokemonFlight::ApplyRide)
      .WithDescription("L + R: get on or off.")
      .AddSpecies("Riding Pokemon",
                  overworld::PokemonFlight::GetInstance().ride_species)

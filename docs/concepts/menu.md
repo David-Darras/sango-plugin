@@ -241,7 +241,6 @@ These functions change the last entry that you added:
 | `WithBounds(min, max)` | Sets the minimum and the maximum value. |
 | `WithMin(min)`, `WithMax(max)` | Sets one limit. |
 | `WithArray(texts, count)` | Shows a text for each value (0 = first text). |
-| `WithCallback(function)` | Runs the function when the player presses **A** on the entry. |
 | `WithReadOnly()` | The player cannot change the value. |
 | `WithFactor(factor)` | Changes the step of a decimal value. |
 | `WithRefresh()` | Builds the page again when the value changes. |

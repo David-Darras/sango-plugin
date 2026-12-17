@@ -549,15 +549,7 @@ void PageItem::GetValueText(c16* buffer) const {
 }
 
 void PageItem::GetNameText(c16* buffer) const {
-  // The icon of the button that runs the function: X. A switch has none: A
-  // only turns it on and off.
-  const c16* prefix = u"";
-  if (callback_ != nullptr && type_ != kTypeMenu && type_ != kTypeBoolean &&
-      type_ != kTypeCheatCode) {
-    prefix = u"\uE002";
-  }
-  core::Utils::Format(buffer, u"%ls%s", prefix,
-                      name_ != nullptr ? name_ : "");
+  core::Utils::Format(buffer, u"%s", name_ != nullptr ? name_ : "");
 }
 
 void PageItem::GetDisplayValue(c16* buffer) const {

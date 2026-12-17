@@ -229,16 +229,16 @@ void LoadSaveDataWholeTeamPage(MainApplication& app, void*) {
           [](void*) { ChangeTeam(BatchChange::kLevel100); })
      .WithConfirm()
      .WithDescription("All the Pokemon of the team (not the Eggs). Undo "
-                      "cannot cancel it: hold {X}.")
+                      "cannot cancel it: hold {A}.")
      .Add("All Shiny", [](void*) { ChangeTeam(BatchChange::kShiny); })
      .WithConfirm()
-     .WithDescription("All the Pokemon of the team become shiny. Hold {X}.")
+     .WithDescription("All the Pokemon of the team become shiny. Hold {A}.")
      .Add("All IVs To 31", [](void*) { ChangeTeam(BatchChange::kMaxIvs); })
      .WithConfirm()
-     .WithDescription("The six IVs of all the team. Hold {X}.")
+     .WithDescription("The six IVs of all the team. Hold {A}.")
      .Add("Clear All EVs", [](void*) { ChangeTeam(BatchChange::kClearEvs); })
      .WithConfirm()
-     .WithDescription("The six EVs of all the team go to 0. Hold {X}.");
+     .WithDescription("The six EVs of all the team go to 0. Hold {A}.");
   AddTeamRuntimeTools(app);
 }
 
@@ -260,16 +260,16 @@ static void LoadWholeBoxPage(MainApplication& app, void*) {
      .Add("All To Level 100", [](void*) { ChangeBox(BatchChange::kLevel100); })
      .WithConfirm()
      .WithDescription("All the Pokemon of this box (not the Eggs). Undo "
-                      "cannot cancel it: hold {X}.")
+                      "cannot cancel it: hold {A}.")
      .Add("All Shiny", [](void*) { ChangeBox(BatchChange::kShiny); })
      .WithConfirm()
-     .WithDescription("All the Pokemon of this box become shiny. Hold {X}.")
+     .WithDescription("All the Pokemon of this box become shiny. Hold {A}.")
      .Add("All IVs To 31", [](void*) { ChangeBox(BatchChange::kMaxIvs); })
      .WithConfirm()
-     .WithDescription("The six IVs of all the box. Hold {X}.")
+     .WithDescription("The six IVs of all the box. Hold {A}.")
      .Add("Clear All EVs", [](void*) { ChangeBox(BatchChange::kClearEvs); })
      .WithConfirm()
-     .WithDescription("The six EVs of all the box go to 0. Hold {X}.");
+     .WithDescription("The six EVs of all the box go to 0. Hold {A}.");
 }
 
 // Adds Copy Pokemon and Paste Pokemon.
@@ -281,7 +281,7 @@ static void AddClipboard(MainApplication& app) {
      .Add("Paste Pokemon", PastePokemon)
      .WithConfirm()
      .WithDescription(has_clipboard
-                          ? "Hold {X}: puts the copy in this slot. The Pokemon "
+                          ? "Hold {A}: puts the copy in this slot. The Pokemon "
                             "of the slot goes away, Undo cannot bring it back."
                           : "Copy a Pokemon first.");
 }
@@ -1000,13 +1000,13 @@ void LoadSaveDataSettingsPage(MainApplication& app, void* args) {
   auto& settings = savedata::Settings::GetInstance();
   auto& misc = savedata::Misc::GetInstance();
 
-  app.AddSection("Game")
+  app.OnChange(OnUpdateLanguage)
+     .AddSection("Game")
      .Add("Text Speed", &settings.core, 0, 2)
      .WithArray(TEXT_SPEED, SIZE(TEXT_SPEED))
      .Add("Language", &settings.core, 4, 4)
      .WithArray(kLanguageNames, SIZE(kLanguageNames))
      .WithIcons(IconKind::kLanguage)
-     .WithCallback(OnUpdateLanguage)
      .Add("Button Mode", &settings.core, 13, 2)
      .WithArray(BUTTON_MODE, SIZE(BUTTON_MODE))
      .AddSection("Battle")

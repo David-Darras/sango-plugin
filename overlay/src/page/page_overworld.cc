@@ -96,10 +96,10 @@ void LoadWeatherPage(MainApplication& app, void* args) {
     auto& manager = overworld::WeatherManager::GetInstance();
 #ifdef GAME_XY
     forced_weather = static_cast<u8>(manager.GetCurrentWeather());
-    app.Add("Weather", forced_weather)
+    app.OnChange(ApplyForcedWeather)
+       .Add("Weather", forced_weather)
        .WithArray(WEATHERS, SIZE(WEATHERS))
-       .WithBounds(0, SIZE(WEATHERS) - 1)
-       .WithCallback(ApplyForcedWeather);
+       .WithBounds(0, SIZE(WEATHERS) - 1);
 #else
     app.Add("Current Weather", manager.GetRequestedWeather())
        .WithArray(WEATHERS, SIZE(WEATHERS))
@@ -241,7 +241,7 @@ void LoadWorldLayoutPage(MainApplication& app, void* args) {
      .Add("Clear Tile Edits",
           [](void*) { overworld::TileEditor::ClearEdits(); })
      .WithConfirm()
-     .WithDescription("Removes all the tile edits. Hold {X} to confirm.");
+     .WithDescription("Removes all the tile edits. Hold {A} to confirm.");
 
   for (u32 i = 0; i < overworld::MapGraft::GetCount(); i++) {
     auto& request = overworld::MapGraft::GetRequest(i);
@@ -293,13 +293,11 @@ void ClearDecorations(void*) { overworld::PlacedDecorations::Clear(); }
 static void LoadDecorationPage(MainApplication& app, void* args) {
   app.Add("Decoration", selected_decoration)
      .WithArray(DECORATION_NAMES, SIZE(DECORATION_NAMES))
-     .WithCallback(PlaceSelectedDecoration)
-     .WithDescription("Select a decoration with {A}, then press {X} to place it in "
-         "front of the player.")
+     .Add("Place In Front Of Player", PlaceSelectedDecoration)
      .Add("Remove All", ClearDecorations)
      .WithConfirm()
      .WithDescription("Removes all the decorations that the menu placed. "
-         "Hold {X} to confirm.");
+         "Hold {A} to confirm.");
 }
 
 void LoadHiddenItemPage(MainApplication& app, void* args) {
@@ -515,13 +513,12 @@ void LoadLocationPage(MainApplication& app, void* args) {
      .AddSection("Teleport To")
      .Add("Map", target_map)
      .WithArray(kMapNames, GetMapNameCount())
-     .WithCallback(Teleport)
-     .WithDescription("Press {X} to teleport to this map and to the tile "
-         "below.")
      .Add("Tile X", target_tile.x)
      .Add("Tile Z", target_tile.z)
      .Add("Height", target_tile.y)
-     .Add("Use My Place", UseCurrentPlace);
+     .Add("Use My Place", UseCurrentPlace)
+     .Add("Teleport", Teleport)
+     .WithDescription("Goes to the map and to the tile above.");
 }
 
 // The first circle follows the drawing of the screens: the top, then

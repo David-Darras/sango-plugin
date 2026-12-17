@@ -295,10 +295,10 @@ void MainApplication::DrawHelp(Editor editor) {
       u"Up / Down: entry. {L} / {R}: section.",
       u"On a grid of values, {L} / {R}: page of the grid.",
       u"Left / Right: change the value. Hold: faster.",
-      u"{A}: open, switch or choose a value. {X}: run. {B}: back.",
+      u"{A}: open, run, switch or choose a value. {B}: back.",
       u"{Y}: filter a grid. Hold {Y}: copy, paste, reset.",
       u"Pin (bottom screen): add to the quick access.",
-      u"{X}: run the action of an entry that has a value too.",
+      u"{X}: the pinned entries in a circle.",
       u"{L} + {R}, or Walk: the game gets the buttons.",
       u"Undo (top right): cancel the last changes.",
       u"Reset: value of the page opening. Hold: see it.",
@@ -325,7 +325,7 @@ void MainApplication::DrawHelp(Editor editor) {
       editor_line = u"Press {A} or Left / Right, or touch On / Off.";
       break;
     case Editor::kRun:
-      editor_line = u"Press {X} to run. Some actions run only after you hold {X} one second.";
+      editor_line = u"Press {A} to run. Some actions run only after you hold {A} one second.";
       break;
     default:
       break;

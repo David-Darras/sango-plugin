@@ -60,7 +60,7 @@ void LoadTeamPage(MainApplication& app, void* args) {
 
 // The rules of the game for the Pokemon, and the randomizers.
 void LoadPokemonPage(MainApplication& app, void* args) {
-  app
+  app.OnChange(AppStatus::Apply)
      .AddSection("Randomizers")
      .Add("Randomize Gift Pokemon",
           overworld::GiftPokemon::GetInstance().randomize_species)
@@ -73,7 +73,6 @@ void LoadPokemonPage(MainApplication& app, void* args) {
      .AddSection("Rules")
      .Add("No EV Limit", pokemon::ItemCustomizer::GetInstance().remove_limit)
      .Add("Summary Editor", AppStatus::GetInstance().is_enabled)
-     .WithCallback(AppStatus::Apply)
      .WithDescription("On: the summary screen of the party has the Pokemon "
                       "editor ({Y} starts it). Off: the summary screen is the "
                       "one of the game.")

@@ -167,12 +167,6 @@ public:
     return *this;
   }
 
-  /// Runs a function when the player changes or selects the last entry.
-  MainApplication& WithCallback(callback_t callback) {
-    entries_[entries_count_ - 1].WithCallback(callback);
-    return *this;
-  }
-
   /// Builds the page again when the value of the last entry changes.
   MainApplication& WithRefresh() {
     entries_[entries_count_ - 1].WithRefresh();
@@ -956,7 +950,6 @@ private:
     bool pin = false;
     bool filter = false; ///< Opens the filter of a grid of values (Y).
     bool run = false;
-    bool edit = false; ///< Opens the editor of an entry that has an action too (A, a long touch).
     bool apply = false; ///< Applies the numpad or the keyboard.
     bool search = false;
     bool undo = false;
@@ -981,9 +974,7 @@ private:
                     Editor editor, u8 index, Input& input);
   bool RunAction(Input& input, PageItem& entry, const PageItem& selected,
                  Editor editor, u8 index);
-  /// True for an entry that has a value and an action (the cry, the music): X or a tap runs the action, A or a long
-  /// touch opens the editor that chooses the value.
-  static bool HasValueAction(const PageItem& entry, Editor editor);
+  /// Changes the value of the entry, or runs its action.
   bool ChangeEntry(const Input& input, PageItem& entry,
                    const PageItem& selected, Editor editor, u8 index);
 

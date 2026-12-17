@@ -212,19 +212,18 @@ void AddModelEntries(MainApplication& app, overworld::Model& model) {
   auto& own_resource = model.GetModelResource();
   app.Add("Model", own_resource.model_id)
      .WithArray(kModelNames, SIZE(kModelNames))
-     .WithCallback(ApplyModel)
-     .WithDescription("Loads the map again. Every character with the same "
-                      "model code changes.")
      .Add("Use Outfit", own_resource.uses_outfit)
      .WithBounds(0, 1)
-     .WithCallback(ApplyModel);
+     .Add("Apply Model", ApplyModel)
+     .WithDescription("Loads the map again. Every character with the same "
+                      "model code changes.");
 #else
   auto& manager = ModelManager::GetInstance();
   const u32 resource_index = FindResource(model);
   if (resource_index < ModelManager::kMaxModels) {
     app.Add("Model", manager.GetResource(resource_index).model_id)
        .WithArray(kModelNames, SIZE(kModelNames))
-       .WithCallback(RefreshMap)
+       .Add("Apply Model", RefreshMap)
        .WithDescription("Loads the map again. Every character with the same "
                         "model code changes.");
   }
@@ -261,8 +260,7 @@ void LoadCharactersPage(MainApplication& app, void* args) {
   const u32 resource_index = FindResource(model);
 #endif
   app.Add("Animation", character_animation)
-     .WithCallback(PlayCharacterAnimation)
-     .WithDescription("Select an animation with {A}, then press {X} to play it.");
+     .Add("Play Animation", PlayCharacterAnimation);
 
   // The page changes the position and the scale: it moves the character on
   // the screen too (see ApplyCharacterChanges()).
@@ -337,18 +335,14 @@ void LoadCharactersPage(MainApplication& app, void* args) {
     auto& resource = manager.GetResource(resource_index);
     app.AddSection("Appearance")
        .Add("Hitbox Width", resource.width)
-       .WithCallback(RefreshMap)
-       .WithDescription("The width in tiles. Press {X} to load the map again.")
+       .WithDescription("The width in tiles.")
        .Add("Hitbox Depth", resource.depth)
-       .WithCallback(RefreshMap)
        .Add("Shadow", resource.shadow_kind)
-       .WithCallback(RefreshMap)
        .Add("Footprints", resource.footprint_kind)
-       .WithCallback(RefreshMap)
        .Add("Reflection", resource.reflection_kind)
-       .WithCallback(RefreshMap)
        .Add("Outline", resource.outline_kind)
-       .WithCallback(RefreshMap);
+       .Add("Load The Map Again", RefreshMap)
+       .WithDescription("The game reads the appearance when the map loads.");
   }
 #endif
 }
