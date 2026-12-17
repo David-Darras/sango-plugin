@@ -431,7 +431,8 @@ public:
 
   /// Shows the page as a circle: the logo in the middle and one button for
   /// each entry (8 at most for each circle), the first one on top, then clockwise. Call it
-  /// before the entries. Use it for the pages that only open other pages.
+  /// before the entries. A circle holds only folders (entries that open a
+  /// page): the switches and the values go in a folder.
   /// More than 8 entries make several circles: L and R change the circle.
   MainApplication& AsPie() {
     if (!is_indexing_) is_pie_ = 1;

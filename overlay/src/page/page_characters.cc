@@ -188,11 +188,13 @@ void SelectPlayer(void*) {
 }
 
 #ifdef GAME_XY
+Model* skin_model = nullptr; ///< The character that AddModelEntries() shows.
+
 // The draw code reads the copy of the model resource of the character, not the
 // list. Copy the change into the list too, then load the map again.
 void ApplyModel(void*) {
   auto& manager = ModelManager::GetInstance();
-  Model& model = GetSelectedModel();
+  Model& model = *skin_model;
   const u32 resource_index = FindResource(model);
   if (resource_index < ModelManager::kMaxModels) {
     auto& resource = manager.GetResource(resource_index);
@@ -203,6 +205,31 @@ void ApplyModel(void*) {
 }
 #endif
 } // namespace
+
+void AddModelEntries(MainApplication& app, overworld::Model& model) {
+#ifdef GAME_XY
+  skin_model = &model;
+  auto& own_resource = model.GetModelResource();
+  app.Add("Model", own_resource.model_id)
+     .WithArray(kModelNames, SIZE(kModelNames))
+     .WithCallback(ApplyModel)
+     .WithDescription("Loads the map again. Every character with the same "
+                      "model code changes.")
+     .Add("Use Outfit", own_resource.uses_outfit)
+     .WithBounds(0, 1)
+     .WithCallback(ApplyModel);
+#else
+  auto& manager = ModelManager::GetInstance();
+  const u32 resource_index = FindResource(model);
+  if (resource_index < ModelManager::kMaxModels) {
+    app.Add("Model", manager.GetResource(resource_index).model_id)
+       .WithArray(kModelNames, SIZE(kModelNames))
+       .WithCallback(RefreshMap)
+       .WithDescription("Loads the map again. Every character with the same "
+                        "model code changes.");
+  }
+#endif
+}
 
 void LoadCharactersPage(MainApplication& app, void* args) {
   app.Folded();
@@ -229,26 +256,9 @@ void LoadCharactersPage(MainApplication& app, void* args) {
 
   Model& model = GetSelectedModel();
   app.AddSection("Look");
+  AddModelEntries(app, model);
+#ifndef GAME_XY
   const u32 resource_index = FindResource(model);
-#ifdef GAME_XY
-  auto& own_resource = model.GetModelResource();
-  app.Add("Model", own_resource.model_id)
-     .WithArray(kModelNames, SIZE(kModelNames))
-     .WithCallback(ApplyModel)
-     .WithDescription("Loads the map again. Every character with the same "
-                      "model code changes.")
-     .Add("Use Outfit", own_resource.uses_outfit)
-     .WithBounds(0, 1)
-     .WithCallback(ApplyModel);
-  (void)resource_index;
-#else
-  if (resource_index < ModelManager::kMaxModels) {
-    app.Add("Model", manager.GetResource(resource_index).model_id)
-       .WithArray(kModelNames, SIZE(kModelNames))
-       .WithCallback(RefreshMap)
-       .WithDescription("Loads the map again. Every character with the same "
-                        "model code changes.");
-  }
 #endif
   app.Add("Animation", character_animation)
      .WithCallback(PlayCharacterAnimation)

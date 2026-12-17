@@ -16,8 +16,8 @@
  */
 
 /**
- * @file page_cheats.cc
- * @brief The menu page Play: the helpers of the player. What the player uses
+ * @file page_gameplay.cc
+ * @brief The menu page Gameplay: the helpers of the game. What the player uses
  *        most is at the top. The rest is in folders.
  */
 
@@ -39,46 +39,30 @@
 #include "ui/page/pages.h"
 
 namespace ui {
-#ifdef GAME_ORAS
-static const c8* kStepFrames[] = {"1", "2", "3", "4", "5",
-                                  "6", "7", "8", "12"};
-#endif
-
-
 static const c8* kEncounterModeNames[] = {"Normal", "Never", "Always"};
 
-// The folder of the movement of the player.
-static void LoadMovementPage(MainApplication& app, void* args) {
-  auto& swarm = overworld::PlayerCheats::GetInstance();
-  (void)swarm;
-  app
+// The folder of the wild Pokemon: how often they appear, how often they are
+// shiny, and the helpers of the grass and of the fishing.
+static void LoadEncountersPage(MainApplication& app, void* args) {
+  app.AddSection("Wild Pokemon")
+     .Add("Encounter Mode", overworld::WildEncounter::GetInstance().mode)
+     .WithArray(kEncounterModeNames, SIZE(kEncounterModeNames))
+     .WithDescription("Normal: the game decides. Never: no wild Pokemon. "
+         "Always: a wild Pokemon at each step in the grass.")
+     .AddSection("Shiny");
+  LoadShinyPage(app, nullptr);
 #ifdef GAME_ORAS
-     .Add("No Collision", swarm.no_collision)
-     .Add("Walk Frames Per Tile", swarm.walk_frames)
-     .WithArray(kStepFrames, SIZE(kStepFrames))
-     .Add("Run Frames Per Tile", swarm.run_frames)
-     .WithArray(kStepFrames, SIZE(kStepFrames))
-#endif
-     .Add("Auto Surf", overworld::AutoSurf::GetInstance().is_enabled)
-     .WithDescription("Surf starts when you walk into water.")
-     .Add("Run Animation", overworld::RunAnimation::GetInstance().enabled)
-     .WithDescription("Walk animation, faster, for a model with no run "
-                      "animation (else T-pose).");
-}
-
-#ifdef GAME_ORAS
-// The folder of the fishing and of the grass.
-static void LoadFishingGrassPage(MainApplication& app, void* args) {
-  app.Add("Fishing: Instant Bite",
-          overworld::FishingHelp::GetInstance().instant_bite)
-     .Add("Fishing: Fish Never Escapes",
-          overworld::FishingHelp::GetInstance().never_escapes)
+  app.AddSection("Grass")
      .Add("Tall Grass Everywhere",
           overworld::TallGrass::GetInstance().everywhere)
      .WithDescription("Plain grass on the free tiles around you (3 "
-                      "tiles). Battles use the grass table of the zone.");
-}
+         "tiles). Battles use the grass table of the zone.")
+     .AddSection("Fishing")
+     .Add("Instant Bite", overworld::FishingHelp::GetInstance().instant_bite)
+     .Add("Fish Never Escapes",
+          overworld::FishingHelp::GetInstance().never_escapes);
 #endif
+}
 
 #ifdef GAME_ORAS
 // The switch of the Pokemon that follows: it turns the flight and the ride off.
@@ -100,16 +84,17 @@ static void LoadFollowersPage(MainApplication& app, void* args) {
      .Add("Swarm Radius", swarm.radius)
      .Add("Swarm Rotation Speed", swarm.theta_speed)
 #ifdef GAME_ORAS
-     .Add("Healer Follower", overworld::HealerFollower::GetInstance().is_enabled)
-     .WithDescription("A character follows you and heals the team.")
-     .Add("Healer Character", overworld::HealerFollower::GetInstance().model)
-     .WithArray(kModelNames, SIZE(kModelNames))
-     .Add("Following Pokemon", FollowingPokemonSwitch())
+      .Add("Healer Follower",
+           overworld::HealerFollower::GetInstance().is_enabled)
+      .WithDescription("A character follows you and heals the team.")
+      .Add("Healer Character", overworld::HealerFollower::GetInstance().model)
+      .WithArray(kModelNames, SIZE(kModelNames))
+      .Add("Following Pokemon", FollowingPokemonSwitch())
 #ifdef GAME_ORAS
-     .WithCallback(ApplyFollower)
+      .WithCallback(ApplyFollower)
 #endif
-     .WithDescription("Your first Pokemon walks behind you. Off when "
-                      "Flight or Ride is on.")
+      .WithDescription("Your first Pokemon walks behind you. Off when "
+          "Flight or Ride is on.")
 #endif
       ;
 }
@@ -117,7 +102,8 @@ static void LoadFollowersPage(MainApplication& app, void* args) {
 #ifdef GAME_ORAS
 // The folder of the flight on a Pokemon.
 static void LoadFlightPage(MainApplication& app, void* args) {
-  app.Add("Fly On A Pokemon", overworld::PokemonFlight::GetInstance().is_enabled)
+  app.Add("Fly On A Pokemon",
+          overworld::PokemonFlight::GetInstance().is_enabled)
      .WithCallback(overworld::PokemonFlight::ApplyFlight)
      .WithDescription("L + R: take off or land. R up, L down.")
      .AddSpecies("Flying Pokemon",
@@ -133,46 +119,48 @@ static void LoadFlightPage(MainApplication& app, void* args) {
 
 // The folder of the ride on a Pokemon.
 static void LoadRidePage(MainApplication& app, void* args) {
-  app.Add("Ride A Pokemon", overworld::PokemonFlight::GetInstance().is_ride_enabled)
+  app.Add("Ride A Pokemon",
+          overworld::PokemonFlight::GetInstance().is_ride_enabled)
      .WithCallback(overworld::PokemonFlight::ApplyRide)
      .WithDescription("L + R: get on or off.")
      .AddSpecies("Riding Pokemon",
                  overworld::PokemonFlight::GetInstance().ride_species)
      .WithBounds(1, static_cast<u32>(SpeciesId::kCount) - 1)
-     .Add("Ride Pokemon Size", overworld::PokemonFlight::GetInstance().ride_scale)
+     .Add("Ride Pokemon Size",
+          overworld::PokemonFlight::GetInstance().ride_scale)
      .WithFactor(0.05f)
      .Add("Ride Speed", overworld::PokemonFlight::GetInstance().ride_speed)
      .WithFactor(0.25f)
      .Add("Ride Height", overworld::PokemonFlight::GetInstance().ride_height)
      .WithFactor(2.0f)
-     .Add("Ride Leg Spread", overworld::PokemonFlight::GetInstance().ride_spread)
+     .Add("Ride Leg Spread",
+          overworld::PokemonFlight::GetInstance().ride_spread)
      .WithFactor(0.1f)
      .Add("Ride Back", overworld::PokemonFlight::GetInstance().ride_back)
      .WithFactor(2.0f);
 }
 #endif
 
-// The page Play. The favorites are the helpers that the player changes all
-// the time: they are not in a folder.
-void LoadPlayPage(MainApplication& app, void* args) {
-  app.AddSection("Favorites")
-     .Add("Game Speed", core::GameSpeed::GetInstance().game_speed)
+// The folder of the helpers that the player changes all the time.
+static void LoadFavoritesPage(MainApplication& app, void* args) {
+  static const c8* kFrameRateNames[] = {"Default", "30 FPS", "60 FPS"};
+
+  app.Add("Game Speed", core::GameSpeed::GetInstance().game_speed)
      .WithBounds(1, 6)
-     .Add("Wild Encounters", overworld::WildEncounter::GetInstance().mode)
-     .WithArray(kEncounterModeNames, SIZE(kEncounterModeNames));
-  LoadShinyPage(app, nullptr);
-  app.Add("Instant Egg Hatch",
+     .Add("Frame Rate", core::GameSpeed::GetInstance().frame_rate)
+     .WithArray(kFrameRateNames, SIZE(kFrameRateNames))
+     .Add("Instant Egg Hatch",
           overworld::DayCare::GetInstance().instant_egg_hatch)
-     .Add("Noclip", CheatCodeId::kNoclip)
-     .WithDescription("Fly through walls. D-pad moves, R up, L down, "
-                      "L + R let go: back to the ground.")
      .Add("Skip Key Presses", core::ScriptSkips::GetInstance().no_key_press)
-     .Add("Skip Cutscenes", core::ScriptSkips::GetInstance().no_cutscene)
-     .AddSection("Folders")
-     .Add("Movement", LoadMovementPage)
-#ifdef GAME_ORAS
-     .Add("Fishing And Grass", LoadFishingGrassPage)
-#endif
+     .Add("Skip Cutscenes", core::ScriptSkips::GetInstance().no_cutscene);
+}
+
+// The page Gameplay: a circle of folders.
+void LoadGameplayPage(MainApplication& app, void* args) {
+  app.AsPie()
+     .Add("Favorites", LoadFavoritesPage)
+     .Add("Player", LoadPlayerPage)
+     .Add("Encounters", LoadEncountersPage)
      .Add("Followers", LoadFollowersPage)
 #ifdef GAME_ORAS
      .Add("Flight", LoadFlightPage)

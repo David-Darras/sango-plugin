@@ -16,7 +16,7 @@
  */
 
 /**
- * @file page_renderer.cc
+ * @file page_graphics.cc
  * @brief The menu pages of the Renderer family.
  */
 

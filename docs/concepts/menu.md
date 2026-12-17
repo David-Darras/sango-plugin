@@ -103,7 +103,7 @@ Katakana, Kanji, the icons of the game... It starts with the current text.
 ```cpp
 void LoadMyPage(ui::MainApplication& app, void* args) {
   app.AddQuickAccess()   // The pinned entries.
-     .AddSection("Play")
+     .AddSection("Gameplay")
      .Add("Game Speed", core::GameSpeed::GetInstance().game_speed)
      .WithDescription("1 is the normal speed.")
      .AddSection("Advanced")
@@ -197,7 +197,7 @@ menu_key_1 = None
 
 [pins]
 pin1 = Battle > Settings > [Display] Type Helper
-pin2 = [Play] Game Speed
+pin2 = [Gameplay] Game Speed
 ```
 
 The colors are `RRGGBBAA` in hexadecimal. `[menu]` also keeps `sounds`

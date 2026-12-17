@@ -36,7 +36,7 @@ namespace ui {
 void LoadShinyPage(MainApplication& app, void* args) {
   auto& shiny = pokemon::Shiny::GetInstance();
 
-  app.Add("Custom Shiny Chance", shiny.is_enabled)
+  app.Add("Change Shiny Chance", shiny.is_enabled)
      .WithDescription("Off: the chance of the game (1 out of 4096).")
      .Add("Shiny Chance (%)", shiny.percent)
      .WithFactor(0.001f)

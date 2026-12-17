@@ -26,14 +26,18 @@
 #pragma once
 #include "common.h"
 
+namespace overworld {
+struct Model;
+}
+
 namespace ui {
 class MainApplication;
 
 // The top page: one entry for each family below, then the quick access.
 void LoadTopPage(MainApplication& app, void* args);
-/// The helpers of the player: the favorites at the top, then one folder for
-/// the movement, the fishing, the followers, the flight, the ride and the sound.
-void LoadPlayPage(MainApplication& app, void* args);
+/// The helpers of the game: the favorites at the top, then one folder for
+/// the player, the encounters, the followers, the flight and the ride.
+void LoadGameplayPage(MainApplication& app, void* args);
 /// The party, the boxes, the shiny rate and the tools for the team.
 void LoadTeamPage(MainApplication& app, void* args);
 /// The bag, the money and the Berry trees.
@@ -56,6 +60,12 @@ void LoadSaveDataTrainerPage(MainApplication& app, void* args);
 
 // The characters: the player and the people of the map, all the same.
 void LoadCharactersPage(MainApplication& app, void* args);
+
+/// Adds the model entries of a character (its model, and its outfit in X and Y).
+void AddModelEntries(MainApplication& app, overworld::Model& model);
+
+// The player: its model, its motions and its effects.
+void LoadPlayerPage(MainApplication& app, void* args);
 
 void LoadOverworldCameraPage(MainApplication& app, void* args);
 

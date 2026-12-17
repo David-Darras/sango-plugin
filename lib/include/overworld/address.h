@@ -101,6 +101,9 @@ constexpr uptr kCallStaticEncounter = GAME_ADDRESS(0, 0x0077D0C4);
 /// Starts a trainer battle (game manager, parameter). The parameter has 16
 /// bytes: see page_battle.cc. ORAS only.
 constexpr uptr kStartTrainerBattle = GAME_ADDRESS(0, 0x003DA09C);
+/// Starts a script of the game as an event (game manager, script id, the
+/// character that talks or null, then four parameters). ORAS only.
+constexpr uptr kStartScript = GAME_ADDRESS(0, 0x003DC114);
 constexpr uptr kTradePokemon = GAME_ADDRESS(0x0073D180, 0x0074AC64);
 constexpr uptr kFlyCheck = GAME_ADDRESS(0, 0x003EF8C4);
 constexpr uptr kSimulateButtonPress = GAME_ADDRESS(0x006D7A74, 0x00715C48);

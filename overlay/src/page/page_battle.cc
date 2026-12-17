@@ -667,8 +667,17 @@ void LoadTrainerBattlePage(MainApplication& app, void* args) {
 }
 #endif
 
+#ifdef GAME_ORAS
+// The two switches that the player needs in a battle.
+static void LoadBattleEscapePage(MainApplication& app, void* args) {
+  auto& ctx = battle::Battle::GetInstance();
+  app.Add("Run From Trainers", ctx.escape_from_trainers)
+     .Add("Always Run From Wild", ctx.always_escape_wild);
+}
+#endif
+
 // Settings, then the battles that the player can start now, then the editor
-// of the battle that runs (Live Battle).
+// of the battle that runs (Live Battle). A circle holds only folders.
 void LoadBattlePage(MainApplication& app, void* args) {
   app.AsPie()
      .Add("Settings", LoadBattleSettingsPage)
@@ -676,10 +685,7 @@ void LoadBattlePage(MainApplication& app, void* args) {
 #ifdef GAME_ORAS
      .Add("Trainer Battle", LoadTrainerBattlePage)
      .Add("Static Encounters", LoadStaticEncounterPage)
-     // The two switches that the player needs in a battle: a button of the
-     // circle turns each one on or off.
-     .Add("Run From Trainers", battle::Battle::GetInstance().escape_from_trainers)
-     .Add("Always Run From Wild", battle::Battle::GetInstance().always_escape_wild)
+     .Add("Escape", LoadBattleEscapePage)
 #endif
      .Add("Live Battle", LoadBattleLivePage);
 }
