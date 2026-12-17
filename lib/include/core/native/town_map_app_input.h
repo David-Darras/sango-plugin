@@ -45,6 +45,7 @@ struct TownMapAppInput {
   u8 _1;
   MapId map_id;
   u16 pokemon_index;
+  static constexpr u32 kResultFly = 2; ///< The player chose a place to fly to.
 };
 #endif
 

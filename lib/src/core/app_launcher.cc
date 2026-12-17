@@ -121,8 +121,10 @@ void AppLauncher::TownMapCallback(uptr* data, GameManager* manager) {
 #else
 void AppLauncher::TownMapCallback(uptr* data, GameManager* manager) {
   auto* input = (TownMapAppInput*)data[1];
-  input->result = 2;
-  input->pokemon_index = 0;
+  // The player chose a place: the first Pokemon of the team flies. When the
+  // player closes the map (B), the result stays as it is and the game does
+  // what it does after a normal close.
+  if (input->result == TownMapAppInput::kResultFly) input->pokemon_index = 0;
   core::GameFunction<void(uptr*, void*)>::Call(
       address::kTownMapCallback, data, manager);
 }
