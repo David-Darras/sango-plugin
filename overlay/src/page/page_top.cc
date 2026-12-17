@@ -64,6 +64,9 @@ void LoadDatabasePage(MainApplication& app, void* args) {
 
 void ResetEverything(void*) {
   const s32 removed = core::StudioFeatures::ResetAll();
+  // The menu itself: the theme, the shortcuts, the files of the editors.
+  MainApplication::GetInstance().ResetSettings();
+  PerformanceOverlay::GetInstance().is_enabled = false;
   if (removed < 0) {
     MainApplication::GetInstance().ShowToast("The SD card does not answer.");
   } else {
@@ -94,7 +97,9 @@ void LoadToolsPage(MainApplication& app, void* args) {
      .AddSection("Reset")
      .Add("Reset Everything", ResetEverything)
      .WithConfirm()
-     .WithDescription("Removes every file of Sango Studio on the SD card "
-         "and takes every feature back to the game. The folder plugin stays.");
+     .WithDescription("Removes every file of Sango Studio on the SD card, "
+         "takes every feature back to the game, and takes the theme, the "
+         "shortcuts and the editors back to their first state. The logs stay. "
+         "The save slots go too.");
 }
 } // namespace ui

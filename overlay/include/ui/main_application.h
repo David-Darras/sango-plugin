@@ -755,6 +755,14 @@ private:
   /// Writes sdmc:/sango-studio/plugin/menu.ini when a setting changed.
   void SaveSettings();
 
+public:
+  /// Takes the theme, the shortcuts and the recent values back to their first
+  /// state, writes menu.ini again, and removes the files of the editors
+  /// (layouts.ini, skeleton.ini) and the images of the background.
+  void ResetSettings();
+
+private:
+
   /// Keeps the old value of an entry before a change (kMaxUndo changes).
   void SaveUndo(const PageItem& entry, u32 index);
   /// Keeps `size` bytes at `data` for Undo. The entry gives the name.

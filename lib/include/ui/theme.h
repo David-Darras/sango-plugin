@@ -36,10 +36,12 @@ struct Theme {
   Color unselected_text_color = Color{0.11f, 0.125f, 0.188f, 1};
   Color selected_text_color = Color{0.31f, 0.275f, 0.898f, 1};
 
-  u16 open_sound = 7;
-  u16 close_sound = 8;
-  u16 confirm_sound = 1;
-  u16 next_sound = 4;
+  // The numbers are places in the list "Sound Effect" of the page Sound:
+  // System 1, System 2, Decide 4, System 68 and System 4.
+  u16 open_sound = 18;
+  u16 close_sound = 19;
+  u16 confirm_sound = 102;
+  u16 next_sound = 98;
   u16 error_sound = 21;
 
   u8 keys[3] = {};
@@ -73,6 +75,25 @@ struct Theme {
     kEmerald,
     kHighContrast, ///< Black, white and yellow: easy to read.
   };
+
+  /// Takes every setting back to its first value (keep it in step with the
+  /// values above).
+  void Reset() {
+    ApplyPreset(Preset::kDefault);
+    open_sound = 18;
+    close_sound = 19;
+    confirm_sound = 102;
+    next_sound = 98;
+    error_sound = 21;
+    keys[0] = keys[1] = keys[2] = 0;
+    text_shadow = true;
+    animations = true;
+    background_image = true;
+    background_image_opacity = 1.0f;
+    sounds = true;
+    fast_delay = 45;
+    walk_opacity = 0.25f;
+  }
 
   /// Sets the three colors of a ready-made look.
   void ApplyPreset(Preset preset) {

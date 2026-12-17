@@ -44,20 +44,20 @@ static const c8* kEncounterModeNames[] = {"Normal", "Never", "Always"};
 // The folder of the wild Pokemon: how often they appear, how often they are
 // shiny, and the helpers of the grass and of the fishing.
 static void LoadEncountersPage(MainApplication& app, void* args) {
-  app.AddSection("Wild Pokemon")
-     .Add("Encounter Mode", overworld::WildEncounter::GetInstance().mode)
+  app.Add("Encounter Mode", overworld::WildEncounter::GetInstance().mode)
      .WithArray(kEncounterModeNames, SIZE(kEncounterModeNames))
      .WithDescription("Normal: the game decides. Never: no wild Pokemon. "
-         "Always: a wild Pokemon at each step in the grass.")
-     .AddSection("Shiny");
-  LoadShinyPage(app, nullptr);
+         "Always: a wild Pokemon at each step in the grass.");
 #ifdef GAME_ORAS
-  app.AddSection("Grass")
-     .Add("Tall Grass Everywhere",
+  app.Add("Tall Grass Everywhere",
           overworld::TallGrass::GetInstance().everywhere)
      .WithDescription("Plain grass on the free tiles around you (3 "
-         "tiles). Battles use the grass table of the zone.")
-     .AddSection("Fishing")
+         "tiles). Battles use the grass table of the zone.");
+#endif
+  app.AddSection("Shiny");
+  LoadShinyPage(app, nullptr);
+#ifdef GAME_ORAS
+  app.AddSection("Fishing")
      .Add("Instant Bite", overworld::FishingHelp::GetInstance().instant_bite)
      .Add("Fish Never Escapes",
           overworld::FishingHelp::GetInstance().never_escapes);
@@ -82,21 +82,20 @@ static void LoadFollowersPage(MainApplication& app, void* args) {
   auto& swarm = overworld::PlayerCheats::GetInstance();
 #ifdef GAME_ORAS
   app.OnChange(ApplyFollower);
+  app.Add("Following Pokemon", FollowingPokemonSwitch())
+     .WithDescription("Your first Pokemon walks behind you. Off when "
+         "Flight or Ride is on.")
+     .AddSection("Healer Follower")
+     .Add("Is Enabled",
+          overworld::HealerFollower::GetInstance().is_enabled)
+     .WithDescription("A character follows you and heals the team.")
+     .Add("Character", overworld::HealerFollower::GetInstance().model)
+     .WithArray(kModelNames, SIZE(kModelNames));
 #endif
-  app.Add("Swarm Mod", CheatCodeId::kSwarmMod)
-     .Add("Swarm Radius", swarm.radius)
-     .Add("Swarm Rotation Speed", swarm.theta_speed)
-#ifdef GAME_ORAS
-      .Add("Healer Follower",
-           overworld::HealerFollower::GetInstance().is_enabled)
-      .WithDescription("A character follows you and heals the team.")
-      .Add("Healer Character", overworld::HealerFollower::GetInstance().model)
-      .WithArray(kModelNames, SIZE(kModelNames))
-      .Add("Following Pokemon", FollowingPokemonSwitch())
-      .WithDescription("Your first Pokemon walks behind you. Off when "
-          "Flight or Ride is on.")
-#endif
-      ;
+  app.AddSection("Swarm")
+      .Add("Mod", CheatCodeId::kSwarmMod)
+     .Add("Radius", swarm.radius)
+     .Add("Rotation Speed", swarm.theta_speed);
 }
 
 #ifdef GAME_ORAS

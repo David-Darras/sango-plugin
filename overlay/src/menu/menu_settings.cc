@@ -181,6 +181,19 @@ void MainApplication::LoadSettings() {
   SaveSettings();
 }
 
+void MainApplication::ResetSettings() {
+  theme_.Reset();
+  pin_count_ = 0;
+  for (u32 kind = 0; kind < kValueKindCount; kind++) {
+    value_recent_counts_[kind] = 0;
+  }
+  SaveSettings();
+  sys::File::Delete(SANGO_DATA_PATH(u"layouts.ini"));
+  sys::File::Delete(SANGO_DATA_PATH(u"skeleton.ini"));
+  sys::File::Delete(SANGO_DATA_PATH(u"menu_top.tga"));
+  sys::File::Delete(SANGO_DATA_PATH(u"menu_bottom.tga"));
+}
+
 void MainApplication::SaveSettings() {
   // The first call (from LoadSettings) only measures the settings.
   static bool is_first_call = true;
