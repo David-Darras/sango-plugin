@@ -44,6 +44,8 @@ namespace {
 core::Hook<u32(StereoCamera*, bool)> update_matrices_hook;
 core::Hook<Mtx34*(Mtx34*, Vec3*, Vec3*, Vec3*)> update_look_at_hook;
 core::Hook<u32(uptr, Vec3*, f32*, Facing*, u8*)> get_player_movement_hook;
+core::Hook<void(StereoCamera*, const Vec3*)> set_position_hook;
+core::Hook<void(StereoCamera*, const Vec3*)> set_target_hook;
 } // namespace
 
 void Camera::Initialize() {
@@ -53,6 +55,55 @@ void Camera::Initialize() {
                               UpdateLookAtHook);
   get_player_movement_hook.Install(address::kGetPlayerMovement,
                                    GetPlayerMovement, address::kVtable);
+  set_position_hook.Install(renderer::address::kCameraSetPosition,
+                            SetPositionHook);
+  set_target_hook.Install(renderer::address::kCameraSetTarget, SetTargetHook);
+}
+
+bool Camera::IsOverworldCamera(StereoCamera* camera) {
+  if (camera == nullptr ||
+      !core::ProcessManager::GetInstance().IsCurrentProcess(address::kVtable)) {
+    return false;
+  }
+  auto* renderer = Renderer::GetInstance();
+  return renderer != nullptr && renderer->GetStereoCamera() == camera;
+}
+
+Vec3 Camera::GetFreeTarget() const {
+  return {pos.x + std::cos(rot.y) * std::cos(rot.x),
+          pos.y + std::sin(rot.x),
+          pos.z + std::sin(rot.y) * std::cos(rot.x)};
+}
+
+void Camera::SetPositionHook(StereoCamera* camera, const Vec3* position) {
+  auto& ctx = GetInstance();
+  // The first frame of the free camera sets `pos`: the camera of the game
+  // must stay as it is until then.
+  if (ctx.overworld_state == CameraState::kFree &&
+      ctx.overworld_old_state == CameraState::kFree &&
+      IsOverworldCamera(camera)) {
+    ctx.game_position = *position;
+    ctx.game_camera = camera;
+    ctx.has_game_camera = true;
+    set_position_hook(camera, &ctx.pos);
+    return;
+  }
+  set_position_hook(camera, position);
+}
+
+void Camera::SetTargetHook(StereoCamera* camera, const Vec3* target) {
+  auto& ctx = GetInstance();
+  if (ctx.overworld_state == CameraState::kFree &&
+      ctx.overworld_old_state == CameraState::kFree &&
+      IsOverworldCamera(camera)) {
+    ctx.game_target = *target;
+    ctx.game_camera = camera;
+    ctx.has_game_camera = true;
+    const Vec3 free_target = ctx.GetFreeTarget();
+    set_target_hook(camera, &free_target);
+    return;
+  }
+  set_target_hook(camera, target);
 }
 
 u32 Camera::GetPlayerMovement(uptr self, Vec3* dir_vec, f32* speed,
@@ -156,6 +207,17 @@ Mtx34* Camera::UpdateLookAtHook(Mtx34* output, Vec3* pos, Vec3* up,
       is_battle ? ctx.battle_old_state : ctx.overworld_old_state;
 
   if (state != old_state) {
+    // The free camera stops: the camera of the game gets back what the game
+    // wanted. Without this it would stay at the place of the free camera
+    // until the game moves its camera.
+    if (!is_battle && old_state == CameraState::kFree && ctx.has_game_camera &&
+        IsOverworldCamera(ctx.game_camera)) {
+      set_position_hook(ctx.game_camera, &ctx.game_position);
+      set_target_hook(ctx.game_camera, &ctx.game_target);
+    }
+    if (!is_battle && old_state == CameraState::kFree) {
+      ctx.has_game_camera = false;
+    }
     if (state == CameraState::kFree) {
       ctx.pos = *pos;
       f32 dx = target->x - pos->x;
@@ -201,17 +263,8 @@ Mtx34* Camera::UpdateLookAtHook(Mtx34* output, Vec3* pos, Vec3* up,
       break;
 
     case CameraState::kFree: {
-      Vec3 forward = {
-          std::cos(ctx.rot.y) * std::cos(ctx.rot.x),
-          std::sin(ctx.rot.x),
-          std::sin(ctx.rot.y) * std::cos(ctx.rot.x)
-      };
-
       *pos = ctx.pos;
-      *target = {
-          ctx.pos.x + forward.x, ctx.pos.y + forward.y,
-          ctx.pos.z + forward.z
-      };
+      *target = ctx.GetFreeTarget();
       *up = {0.0f, 1.0f, 0.0f};
       break;
     }

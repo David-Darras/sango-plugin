@@ -59,6 +59,9 @@ constexpr uptr kSceneStereoDraw = GAME_ADDRESS(0, 0x003896D4);
 constexpr uptr kCameraGetMatrices = GAME_ADDRESS(0, 0x004CBDD4);
 constexpr uptr kStereoCameraUpdateMatrices = GAME_ADDRESS(0x003609A8, 0x00377C10);
 constexpr uptr kStereoCameraUpdateLookAt = GAME_ADDRESS(0x00148FD8, 0x001483DC);
+/// Set the position and the target of a camera. The camera of the overworld calls them each frame. XY: not found yet.
+constexpr uptr kCameraSetPosition = GAME_ADDRESS(0, 0x003934DC);
+constexpr uptr kCameraSetTarget = GAME_ADDRESS(0, 0x00393530);
 constexpr uptr kStereoCameraSetProjectionMatrix = GAME_ADDRESS(0x0037CE5C, 0x003939CC);
 constexpr uptr kModelPlayAnimation = GAME_ADDRESS(0x003DB040, 0x003FB1B4);
 /// XY: not verified (a vtable slot, 3 candidates).

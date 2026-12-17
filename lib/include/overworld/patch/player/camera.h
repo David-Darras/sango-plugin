@@ -66,12 +66,27 @@ struct Camera : public CameraSettings {
 
   CameraContext active_context = CameraContext::kNone;
 
+  /// The position and the target that the game wanted for its camera while the free camera was on (see `SetPositionHook`). They go back
+  /// to the camera when the free camera stops.
+  Vec3 game_position;
+  Vec3 game_target;
+  bool has_game_camera = false;
+  StereoCamera* game_camera = nullptr;
+
   static void Initialize();
 
 private:
   static u32 GetPlayerMovement(uptr self, Vec3* dir_vec, f32* speed,
                                Facing* dir, u8* x);
   static u32 UpdateMatricesHook(StereoCamera* stereo_camera, bool update);
+  /// While the free camera is on, the camera of the game takes the position and the target of the free camera: the game decides from
+  /// its camera which characters it draws, so they must follow the view.
+  static void SetPositionHook(StereoCamera* camera, const Vec3* position);
+  static void SetTargetHook(StereoCamera* camera, const Vec3* target);
+  /// True for the camera that draws the overworld.
+  static bool IsOverworldCamera(StereoCamera* camera);
+  /// The target of the free camera: its position, then the direction that it looks at.
+  Vec3 GetFreeTarget() const;
   static Mtx34* UpdateLookAtHook(Mtx34* output, Vec3* pos, Vec3* up,
                                  Vec3* target);
 };
