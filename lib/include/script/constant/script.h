@@ -338,6 +338,7 @@ enum class ScriptId : u16 {
   kWhosThatPokemon = 30510,
   kHealerFollower = 30511,
   kPlayerShow = 30512, ///< The motions and the effects of the Player page.
+  kGameApps = 30513, ///< The shops and the demos of the Apps page.
   kRemotePlayer0 = 30520, ///< The online players. See net::RemoteAvatars.
   kRemotePlayer1 = 30521,
   kRemotePlayer2 = 30522,

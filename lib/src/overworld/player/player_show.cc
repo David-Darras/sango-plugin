@@ -55,11 +55,14 @@ void PlayerShow::PlayEffect(PlayerEffect effect) {
   Start();
 }
 
-void PlayerShow::Start() {
+void PlayerShow::Start() { StartScript(ScriptId::kPlayerShow); }
+
+void PlayerShow::StartScript(ScriptId id) {
+  if (address::kStartScript == 0) return;
   core::GameFunction<void*(core::GameManager*, u32, void*, u32, u32, u32,
                            u32)>::Call(
       address::kStartScript, &core::GameManager::GetInstance(),
-      static_cast<u32>(ScriptId::kPlayerShow), nullptr, 0, 0, 0, 0);
+      static_cast<u32>(id), nullptr, 0, 0, 0, 0);
 }
 
 void PlayerShow::Animate(script::Context& script, ActionCommand command) {

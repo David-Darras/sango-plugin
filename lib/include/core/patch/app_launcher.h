@@ -36,7 +36,9 @@ class AppLauncher {
 public:
   static void Initialize();
   /// Opens an application at the next frame of the overworld menu.
-  void TriggerApp(AppId id);
+  /// The applications about a Pokemon (Move Reminder, Move Deleter, Move Tutor)
+  /// use the Pokemon at `team_slot` (0 is the first).
+  void TriggerApp(AppId id, u32 team_slot = 0);
   /// Opens the Town Map in Fly mode.
   static void DoFly();
 
@@ -49,5 +51,6 @@ private:
 
   bool open_app = false;
   AppId app_id = AppId::kBox;
+  u32 team_slot = 0;
 };
 } // namespace core

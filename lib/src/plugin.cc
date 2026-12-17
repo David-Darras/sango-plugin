@@ -77,6 +77,7 @@
 #include "overworld/patch/map/map_tile.h"
 #include "overworld/patch/wild/tall_grass.h"
 #include "overworld/patch/player/healer_follower.h"
+#include "overworld/patch/player/game_apps.h"
 #include "overworld/patch/player/player_show.h"
 #include "overworld/patch/map/placed_decorations.h"
 #include "overworld/patch/wild/whos_that_pokemon.h"
@@ -164,6 +165,7 @@ void InitializeEngine() {
   overworld::WhosThatPokemon::Initialize();
   overworld::HealerFollower::Initialize();
   overworld::PlayerShow::Initialize();
+  overworld::GameApps::Initialize();
 #endif
   battle::Setup::Initialize();
   renderer::ModelFilter::Initialize();

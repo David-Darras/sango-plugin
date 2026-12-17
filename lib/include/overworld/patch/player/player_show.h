@@ -71,6 +71,10 @@ public:
   /// Plays one effect (the exclamation mark, the Red Orb...).
   static void PlayEffect(PlayerEffect effect);
 
+  /// Starts the script of the library with this id, as an event of the game.
+  /// Use it after the menu closes. ORAS only: X and Y do nothing.
+  static void StartScript(ScriptId id);
+
 private:
   static void Run(script::Context& script);
   static void Start();

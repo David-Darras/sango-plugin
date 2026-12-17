@@ -59,6 +59,15 @@ constexpr uptr kOffsetMenuRequestFlags = GAME_CONSTANT(0xA4, 0xB0);
 constexpr u32 kRequestPokemonList = 5;
 /// The move that the move tutor teaches when the menu opens it.
 constexpr MoveId kTutorMove = MoveId::kAquaJet;
+
+// The Pokemon at a place of the team. An empty place gives the first Pokemon.
+savedata::PokemonParam* GetTeamPokemon(u32 slot) {
+  auto& team = savedata::PokemonTeam::GetInstance();
+  if (slot >= savedata::PokemonTeam::kMaxSlots || team.pokemons[slot] == nullptr) {
+    slot = 0;
+  }
+  return team.pokemons[slot];
+}
 } // namespace
 
 void AppLauncher::Initialize() {
@@ -71,8 +80,9 @@ void AppLauncher::Initialize() {
                                  overworld::address::kVtable);
 }
 
-void AppLauncher::TriggerApp(AppId id) {
+void AppLauncher::TriggerApp(AppId id, u32 slot) {
   app_id = id;
+  team_slot = slot;
   open_app = true;
   ui::MenuState::ForceClose();
 }
@@ -143,20 +153,20 @@ void AppLauncher::CallAppHook(uptr self, GameManager* manager) {
   switch (ctx.app_id) {
     case AppId::kMoveTutor: {
       auto* input = (MoveAppInput*)READ32(self + kOffsetInput);
-      input->pokemon = savedata::PokemonTeam::GetInstance().pokemons[0];
+      input->pokemon = GetTeamPokemon(ctx.team_slot);
       input->move_id = kTutorMove;
       WRITE32(self + kOffsetCallback, (uptr)MoveTutorCallback);
       break;
     }
     case AppId::kMoveDeleter: {
       auto* input = (MoveAppInput*)READ32(self + kOffsetInput);
-      input->pokemon = savedata::PokemonTeam::GetInstance().pokemons[0];
+      input->pokemon = GetTeamPokemon(ctx.team_slot);
       WRITE32(self + kOffsetCallback, (uptr)MoveDeleterCallback);
       break;
     }
     case AppId::kMoveReminder: {
       auto* input = (MoveAppInput*)READ32(self + kOffsetInput);
-      input->pokemon = savedata::PokemonTeam::GetInstance().pokemons[0];
+      input->pokemon = GetTeamPokemon(ctx.team_slot);
       break;
     }
     case AppId::kBox: {
