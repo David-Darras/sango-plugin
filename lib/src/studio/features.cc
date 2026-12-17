@@ -317,7 +317,8 @@ const Setting kSettings[] = {
     SANGO_FEATURE("battle.player_model",
                   battle::TrainerModelExtension::GetInstance().player_model),
     // Pokémon.
-    SANGO_FEATURE("pokemon.shiny_rate", pokemon::Shiny::GetInstance().rate),
+    SANGO_FEATURE("pokemon.shiny_custom", pokemon::Shiny::GetInstance().is_enabled),
+    SANGO_FEATURE("pokemon.shiny_percent", pokemon::Shiny::GetInstance().percent),
     SANGO_FEATURE("pokemon.summary_editor",
                   ui::AppStatus::GetInstance().is_enabled),
     SANGO_FEATURE("pokemon.instant_egg_hatch",

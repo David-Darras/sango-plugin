@@ -158,10 +158,8 @@ void LoadPlayPage(MainApplication& app, void* args) {
   app.AddSection("Favorites")
      .Add("Game Speed", core::GameSpeed::GetInstance().game_speed)
      .WithBounds(1, 6)
-     .WithDescription("1 is the normal speed.")
      .Add("Wild Encounters", overworld::WildEncounter::GetInstance().mode)
-     .WithArray(kEncounterModeNames, SIZE(kEncounterModeNames))
-     .WithDescription("Normal, never, or at each step.");
+     .WithArray(kEncounterModeNames, SIZE(kEncounterModeNames));
   LoadShinyPage(app, nullptr);
   app.Add("Instant Egg Hatch",
           overworld::DayCare::GetInstance().instant_egg_hatch)

@@ -97,7 +97,8 @@ void RegisterAbilities();
 }
 
 void SetUpHack() {
-  pokemon::Shiny::GetInstance().rate = pokemon::ShinyRate::k1_1;
+  pokemon::Shiny::GetInstance().is_enabled = true;
+  pokemon::Shiny::GetInstance().percent = 100.0f;
   myhack::RegisterMoves();
   myhack::RegisterAbilities();
 }

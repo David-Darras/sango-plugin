@@ -34,20 +34,14 @@
 
 namespace ui {
 void LoadShinyPage(MainApplication& app, void* args) {
-  static const c8* SHINY_RATES[] = {"Off", "1/1", "1/2", "1/4", "1/8", "1/16",
-                                    "1/32", "1/64", "1/128", "1/256", "1/512",
-                                    "1/1024", "1/2048", "1/4096", "1/8192",
-                                    "1/16384", "1/32768", "1/65536", "1/131072",
-                                    "1/262144", "1/524288", "1/1048576"};
-  static_assert(
-      SIZE(SHINY_RATES) == static_cast<u32>(pokemon::ShinyRate::kCount),
-      "one label per ShinyRate");
-
   auto& shiny = pokemon::Shiny::GetInstance();
 
-  app.Add("Shiny Rate", shiny.rate)
-     .WithArray(SHINY_RATES, SIZE(SHINY_RATES))
-     .WithBounds(0, SIZE(SHINY_RATES) - 1);
+  app.Add("Custom Shiny Chance", shiny.is_enabled)
+     .WithDescription("Off: the chance of the game (1 out of 4096).")
+     .Add("Shiny Chance (%)", shiny.percent)
+     .WithFactor(0.001f)
+     .WithBounds(0, 100)
+     .WithDescription("100 is always shiny. 0.002 is 2 out of 100000.");
 }
 
 // The Pokemon of the player: the party and the boxes of the save file, then

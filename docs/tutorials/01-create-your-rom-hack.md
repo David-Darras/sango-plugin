@@ -81,7 +81,8 @@ Open `myhack/src/entrypoint.cc` and replace its contents with this code:
 // The library calls this function one time, when the game starts.
 void SetUpHack() {
   // All the Pokémon are shiny (1 chance out of 1).
-  pokemon::Shiny::GetInstance().rate = pokemon::ShinyRate::k1_1;
+  pokemon::Shiny::GetInstance().is_enabled = true;
+  pokemon::Shiny::GetInstance().percent = 100.0f;
 }
 ```
 
@@ -132,7 +133,7 @@ The project folder now contains `myhack-release.3gx`.
 
 - `tools/new_hack.py` makes a product: a folder with a `.plgInfo` file and a `src/` folder.
 - `SetUpHack()` sets the features.
-- The settings of a feature are normal variables (`Shiny::GetInstance().rate`).
+- The settings of a feature are normal variables (`Shiny::GetInstance().percent`).
 - `make <name of the folder>` builds the product.
 
 ## Next steps

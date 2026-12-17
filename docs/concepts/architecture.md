@@ -121,7 +121,8 @@ The `entrypoint.cc` file of a product looks like this:
 #include "sango.h"
 
 void SetUpHack() {                 // Your settings and callbacks.
-  pokemon::Shiny::GetInstance().rate = pokemon::ShinyRate::k1_8;
+  pokemon::Shiny::GetInstance().is_enabled = true;
+  pokemon::Shiny::GetInstance().percent = 12.5f;
 }
 
 void UpdateHack() {                // Your code for each frame.

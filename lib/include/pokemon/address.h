@@ -49,6 +49,9 @@ constexpr uptr kCalcNatureCorrection = GAME_ADDRESS(0x00168C20, 0x00169024);
 constexpr uptr kNaturePowerTransform = GAME_ADDRESS(0x0039D2C4, 0x003B41B0);
 constexpr uptr kUtilsToShiny = GAME_ADDRESS(0x00168B68, 0x00168F6C);
 constexpr uptr kUtilsToNormal = GAME_ADDRESS(0x00168BC8, 0x00168FCC);
+/// The function that turns the starting settings of a new Pokémon into exact values. It draws the
+/// shiny value, and it repeats the draw more times when the player has the Shiny Charm.
+constexpr uptr kResolveStartSettings = GAME_ADDRESS(0x0014F600, 0x0014EC00);
 constexpr uptr kGetSpeciesName = GAME_ADDRESS(0x00399BB8, 0x003B08F8);
 /// The function of the Pokémon icons that gives the file of the archive 91 for
 /// a species, a form, a sex and an egg flag. XY: not known.

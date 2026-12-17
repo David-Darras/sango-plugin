@@ -56,7 +56,6 @@
 #include "pokemon/constant/item.h"
 #include "pokemon/constant/move.h"
 #include "pokemon/constant/nature.h"
-#include "pokemon/constant/shiny_rate.h"
 #include "pokemon/constant/type.h"
 #include "script/constant/script.h"
 

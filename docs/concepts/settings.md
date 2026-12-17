@@ -18,7 +18,8 @@ Each feature with settings has a `...Settings` structure. The feature inherits i
 ```cpp
 // lib/include/pokemon/patch/shiny.h
 struct ShinySettings {
-  ShinyRate rate = ShinyRate::kOff;
+  bool is_enabled = false;
+  f32 percent = 100.0f / 4096.0f;
 };
 
 struct Shiny : public ShinySettings {
@@ -35,13 +36,14 @@ work data of the feature are in the feature itself.
 In your product, set a setting like a normal variable:
 
 ```cpp
-pokemon::Shiny::GetInstance().rate = pokemon::ShinyRate::k1_16;
+pokemon::Shiny::GetInstance().is_enabled = true;
+pokemon::Shiny::GetInstance().percent = 6.25f;
 ```
 
 In a menu page, give the setting to `app.Add`:
 
 ```cpp
-app.Add("Shiny rate", pokemon::Shiny::GetInstance().rate);
+app.Add("Shiny Chance (%)", pokemon::Shiny::GetInstance().percent);
 ```
 
 ## Add settings to a feature

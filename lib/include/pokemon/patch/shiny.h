@@ -25,25 +25,26 @@
 #include <type_traits>
 
 #include "common.h"
-#include "pokemon/constant/shiny_rate.h"
 
 namespace pokemon {
 
 /// The settings of pokemon::Shiny.
 struct ShinySettings {
-  ShinyRate rate = ShinyRate::kOff; ///< The shiny rate. kOff: the rate of the game.
+  bool is_enabled = false; ///< True: the chance is `percent`. False: the chance of the game.
+  /// The chance of a shiny Pokémon, in percent: 100 is always, 0.002 is 2 out of 100000. The
+  /// smallest chance is 0.0001. The default is the chance of the game (1 out of 4096).
+  f32 percent = 100.0f / 4096.0f;
 };
 static_assert(std::is_standard_layout<ShinySettings>::value,
               "ShinySettings must have standard layout");
 
-/// Changes the chance that a Pokémon is shiny.
+/// Changes the chance that a new Pokémon is shiny.
+///
+/// The plugin chooses the shiny state only when the game creates a Pokémon. The saved shiny value
+/// then follows the rule of the game, so a Pokémon never changes state when the setting changes.
+/// The Shiny Charm does not add draws when a custom chance is active.
 struct Shiny : public ShinySettings {
   MAKE_SINGLETON(Shiny)
-
-  /// A shiny value that is always shiny.
-  static constexpr u32 kForcedShiny = 0xFFFFFFFEu;
-  /// A shiny value that is never shiny.
-  static constexpr u32 kForcedNormal = 0xFFFFFFFFu;
 
   static void Initialize();
 
@@ -52,20 +53,18 @@ struct Shiny : public ShinySettings {
 
   /// Sets the chance of a shiny Pokémon with an exact number: `threshold` out of 65536 (0 never, 65536
   /// always, 16 is the chance of the game: 1 out of 4096). kGameThreshold keeps the chance of the game.
-  /// The setting `rate` has priority when it is not kOff. Sango Studio uses it (see
+  /// The setting `is_enabled` has priority when it is true. Sango Studio uses it (see
   /// studio/formulas.h).
   static void SetThreshold(u32 threshold);
 
   /// Returns true when the chance of a shiny Pokémon is not the chance of the game.
   static bool IsCustom();
 
-  /// Draws once with the current chance (the setting `rate`, the number of SetThreshold() or the
+  /// Draws once with the current chance (the setting `percent`, the number of SetThreshold() or the
   /// chance of the game). Returns true for a shiny Pokémon.
   static bool Roll();
 
 private:
-  static u32 ToShinyHook(u32 id, u32 pid);
-  static u32 ToNormalHook(u32 id, u32 pid);
-  static bool IsShinyHook(u32 id, u32 pid);
+  static void StartSettingsHook(void* out, const void* in);
 };
 } // namespace pokemon
