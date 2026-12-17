@@ -149,10 +149,10 @@ static void LoadFavoritesPage(MainApplication& app, void* args) {
      .WithBounds(1, 6)
      .Add("Frame Rate", core::GameSpeed::GetInstance().frame_rate)
      .WithArray(kFrameRateNames, SIZE(kFrameRateNames))
-     .Add("Instant Egg Hatch",
-          overworld::DayCare::GetInstance().instant_egg_hatch)
      .Add("Skip Key Presses", core::ScriptSkips::GetInstance().no_key_press)
-     .Add("Skip Cutscenes", core::ScriptSkips::GetInstance().no_cutscene);
+     .Add("Skip Cutscenes", core::ScriptSkips::GetInstance().no_cutscene)
+     .Add("Instant Egg Hatch",
+          overworld::DayCare::GetInstance().instant_egg_hatch);
 }
 
 // The page Gameplay: a circle of folders.
@@ -163,8 +163,8 @@ void LoadGameplayPage(MainApplication& app, void* args) {
      .Add("Encounters", LoadEncountersPage)
      .Add("Followers", LoadFollowersPage)
 #ifdef GAME_ORAS
-     .Add("Flight", LoadFlightPage)
-     .Add("Ride", LoadRidePage)
+      .Add("Flight", LoadFlightPage)
+      .Add("Ride", LoadRidePage)
 #endif
       ;
 }

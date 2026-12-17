@@ -93,12 +93,10 @@ u32 selected_effect = 0;
 
 void PlaySelectedMotion(void*) {
   overworld::PlayerShow::PlayMotion(kMotions[selected_motion].command);
-  MainApplication::GetInstance().ForceClose();
 }
 
 void PlaySelectedEffect(void*) {
   overworld::PlayerShow::PlayEffect(static_cast<PlayerEffect>(selected_effect));
-  MainApplication::GetInstance().ForceClose();
 }
 } // namespace
 #endif
@@ -123,10 +121,7 @@ void LoadPlayerPage(MainApplication& app, void* args) {
      .WithArray(kStepFrames, SIZE(kStepFrames))
 #endif
      .Add("Auto Surf", overworld::AutoSurf::GetInstance().is_enabled)
-     .WithDescription("Surf starts when you walk into water.")
-     .Add("Run Animation", overworld::RunAnimation::GetInstance().enabled)
-     .WithDescription("Walk animation, faster, for a model with no run "
-                      "animation (else T-pose).");
+     .WithDescription("Surf starts when you walk into water.");
 
 #ifdef GAME_ORAS
   for (u32 i = 0; i < SIZE(kMotions); i++) motion_names[i] = kMotions[i].name;

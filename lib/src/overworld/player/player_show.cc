@@ -35,12 +35,14 @@ void PlayerShow::Initialize() {
 }
 
 bool PlayerShow::IsAvailable() {
+  // A script that the game stopped (a map change) never ends: free the lock.
+  if (!core::ProcessManager::IsOverworldActive()) GetInstance().is_busy_ = false;
   return address::kStartScript != 0 &&
          core::ProcessManager::IsOverworldActive();
 }
 
 void PlayerShow::PlayMotion(ActionCommand motion) {
-  if (!IsAvailable()) return;
+  if (!IsAvailable() || IsBusy()) return;
   auto& ctx = GetInstance();
   ctx.is_effect_ = false;
   ctx.motion_ = motion;
@@ -48,14 +50,17 @@ void PlayerShow::PlayMotion(ActionCommand motion) {
 }
 
 void PlayerShow::PlayEffect(PlayerEffect effect) {
-  if (!IsAvailable()) return;
+  if (!IsAvailable() || IsBusy()) return;
   auto& ctx = GetInstance();
   ctx.is_effect_ = true;
   ctx.effect_ = effect;
   Start();
 }
 
-void PlayerShow::Start() { StartScript(ScriptId::kPlayerShow); }
+void PlayerShow::Start() {
+  GetInstance().is_busy_ = true;
+  StartScript(ScriptId::kPlayerShow);
+}
 
 void PlayerShow::StartScript(ScriptId id) {
   if (address::kStartScript == 0) return;
@@ -82,6 +87,7 @@ void PlayerShow::Run(script::Context& script) {
   } else {
     Animate(script, ctx.motion_);
   }
+  ctx.is_busy_ = false;
 }
 
 void PlayerShow::RunEffect(script::Context& script, PlayerEffect effect) {

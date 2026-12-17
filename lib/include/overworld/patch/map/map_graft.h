@@ -96,13 +96,14 @@ public:
   static void OffsetPlacement(CharacterPlacement* placement, s32 dx, s32 dz);
   static void OffsetEvents(MapEventData* events, s32 dx, s32 dz);
   static void OffsetSettings(MapSettings& settings, s32 dx, s32 dz);
+  /// Returns the settings of all the maps of the game (536 entries).
+  static MapSettings* GetSettingsTable();
 
 private:
   struct File;
   struct Pristine;
   struct BlockRect;
 
-  static MapSettings* GetSettingsTable();
   void WarpThrough(u32 index);
   void UpdateLinks();
   void TryLinks(MapId from, Facing side, MapId into);

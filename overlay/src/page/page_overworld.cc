@@ -453,28 +453,53 @@ void UseCurrentPlace(void*) {
   MainApplication::GetInstance().Refresh();
 }
 
-// Sends the player to the destination.
-void Teleport(void*) {
+// Sends the player to a place of a map. The position is in world units.
+// Keeps the other fields of the position of the player (scale, rotation) and
+// changes only the coordinates.
+void GoTo(u32 map, f32 x, f32 y, f32 z) {
   auto& main_app = MainApplication::GetInstance();
   if (main_app.CheckProcess(overworld::address::kVtable)) return;
 
-  // Keeps the other fields of the position of the player (scale, rotation) and
-  // changes only the coordinates. The game wants the world: the center of the
-  // tile, in units.
   overworld::Position position =
       overworld::ModelManager::GetInstance().GetPlayer().world_pos;
-  position.coords.x = (target_tile.x + 0.5f) * kUnitsPerTile;
-  position.coords.y = target_tile.y * kUnitsPerHeight;
-  position.coords.z = (target_tile.z + 0.5f) * kUnitsPerTile;
-  overworld::MapManager::ChangeMap(static_cast<overworld::MapId>(target_map),
+  position.coords.x = x;
+  position.coords.y = y;
+  position.coords.z = z;
+  overworld::MapManager::ChangeMap(static_cast<overworld::MapId>(map),
                                    position, overworld::Facing::kUp, false,
                                    false);
   main_app.ForceClose();
 }
+
+// Sends the player to the destination. The game wants the world: the center
+// of the tile, in units.
+void Teleport(void*) {
+  GoTo(target_map, (target_tile.x + 0.5f) * kUnitsPerTile,
+       target_tile.y * kUnitsPerHeight, (target_tile.z + 0.5f) * kUnitsPerTile);
+}
+
+#ifndef GAME_XY
+// The towns and the cities where Fly lands: the maps of the game that are
+// numbered 6 to 22, and the Battle Resort. The place is the one that the game
+// uses for Fly: it is in the settings of the map.
+constexpr u16 kFlySpotMaps[] = {6,  7,  8,  9,  10, 11, 12, 13, 14,
+                                15, 16, 17, 18, 19, 20, 21, 22, 210};
+const c8* fly_spot_names[SIZE(kFlySpotMaps)];
+u32 fly_spot = 0;
+
+void GoToFlySpot(void*) {
+  const overworld::MapSettings* table =
+      overworld::MapGraft::GetSettingsTable();
+  if (table == nullptr) return;
+  const u16 map = kFlySpotMaps[fly_spot];
+  const overworld::MapSettings& settings = table[map];
+  GoTo(map, static_cast<f32>(settings.fly_x), static_cast<f32>(settings.fly_y),
+       static_cast<f32>(settings.fly_z));
+}
+#endif
 } // namespace
 
 void LoadLocationPage(MainApplication& app, void* args) {
-  app.Folded();
   if (app.CheckProcess(overworld::address::kVtable)) return;
 
   // The first time, the destination is the place of the player.
@@ -489,6 +514,24 @@ void LoadLocationPage(MainApplication& app, void* args) {
   auto& map_manager = overworld::MapManager::GetInstance();
   auto& player = overworld::ModelManager::GetInstance().GetPlayer();
 
+  app.AddSection("Teleport To");
+#ifndef GAME_XY
+  for (u32 i = 0; i < SIZE(kFlySpotMaps); i++) {
+    fly_spot_names[i] = kMapNames[kFlySpotMaps[i]];
+  }
+  app.Add("Fly Spot", fly_spot)
+     .WithArray(fly_spot_names, SIZE(fly_spot_names))
+     .Add("Go To Fly Spot", GoToFlySpot)
+     .WithDescription("Goes to the place where Fly lands in the town.");
+#endif
+  app.Add("Map", target_map)
+     .WithArray(kMapNames, GetMapNameCount())
+     .Add("Tile X", target_tile.x)
+     .Add("Tile Z", target_tile.z)
+     .Add("Height", target_tile.y)
+     .Add("Use My Place", UseCurrentPlace)
+     .Add("Teleport", Teleport)
+     .WithDescription("Goes to the map and to the tile above.");
   app.AddSection("Current Place")
      .Add("Reload Map", RefreshMap)
      .Add("Map", map_manager.GetMapId())
@@ -509,16 +552,7 @@ void LoadLocationPage(MainApplication& app, void* args) {
      .Add("World Height", player.world_pos.coords.y)
      .WithReadOnly()
      .WithDescription("The position of the player in world units. A block "
-         "has 720 x 720 units.")
-     .AddSection("Teleport To")
-     .Add("Map", target_map)
-     .WithArray(kMapNames, GetMapNameCount())
-     .Add("Tile X", target_tile.x)
-     .Add("Tile Z", target_tile.z)
-     .Add("Height", target_tile.y)
-     .Add("Use My Place", UseCurrentPlace)
-     .Add("Teleport", Teleport)
-     .WithDescription("Goes to the map and to the tile above.");
+         "has 720 x 720 units.");
 }
 
 // The first circle follows the drawing of the screens: the top, then

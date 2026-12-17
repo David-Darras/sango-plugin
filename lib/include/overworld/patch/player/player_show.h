@@ -65,6 +65,10 @@ public:
   /// Returns true when the game can play the motions and the effects.
   static bool IsAvailable();
 
+  /// Returns true from the start of a motion or an effect until it ends. A new
+  /// one does not start in this time.
+  static bool IsBusy() { return GetInstance().is_busy_; }
+
   /// Plays one movement of the player (a bow, a happy jump...).
   static void PlayMotion(ActionCommand motion);
 
@@ -83,6 +87,7 @@ private:
   static void Animate(script::Context& script, ActionCommand command);
 
   bool is_effect_ = false;
+  bool is_busy_ = false;
   ActionCommand motion_ = ActionCommand::kNone;
   PlayerEffect effect_ = PlayerEffect::kExclamationMark;
 };
