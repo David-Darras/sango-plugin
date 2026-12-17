@@ -119,9 +119,14 @@ void LoadFiltersPage(MainApplication& app, void* args) {
                       "here.")
      .Add("Map", ctx.map_filter)
      .WithArray(FILTERS, SIZE(FILTERS))
-     .WithDescription("In the overworld: the map, the buildings and the "
-                      "characters. The filters with a shine or edges only "
-                      "change the colors here.");
+     .WithDescription("In the overworld: the map and the buildings. The "
+                      "filters with a shine or edges only change the colors "
+                      "here.")
+     .Add("Characters", ctx.character_filter)
+     .WithArray(FILTERS, SIZE(FILTERS))
+     .WithDescription("In the overworld: the player and the characters. The "
+                      "filters with a shine or edges only change the colors "
+                      "here.");
 }
 
 

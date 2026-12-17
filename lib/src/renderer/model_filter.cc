@@ -32,6 +32,8 @@
 #include "core/hook.h"
 #include "core/native/process_manager.h"
 #include "overworld/address.h"
+#include "overworld/native/model_manager.h"
+#include "system/native/graphics.h"
 #include "overworld/patch/wild/whos_that_pokemon.h"
 #include "renderer/native/h3d_model.h"
 #include "battle/native/graphics.h"
@@ -82,6 +84,88 @@ void RemoveSceneModel(const H3dModel* model) {
       scene_models[i] = scene_models[--scene_model_count];
       return;
     }
+  }
+}
+
+/// The models of the characters of the overworld: the player and the people. The game keeps the
+/// pointer to the model of a character in the objects of the character, one or two levels deep.
+H3dModel* character_models[kSceneModelCount];
+u32 character_model_count = 0;
+/// The number of scene models at the last search.
+u32 searched_scene_count = 0xFFFFFFFFu;
+u32 scene_bloom[32];
+
+u32 BloomBit(uptr pointer) { return (pointer >> 4) & 1023u; }
+
+bool IsSceneModel(uptr word) {
+  const u32 bit = BloomBit(word);
+  if ((scene_bloom[bit >> 5] & (1u << (bit & 31))) == 0) return false;
+  for (u32 i = 0; i < scene_model_count; ++i) {
+    if (reinterpret_cast<uptr>(scene_models[i]) == word) return true;
+  }
+  return false;
+}
+
+void AddCharacterModel(uptr word) {
+  for (u32 i = 0; i < character_model_count; ++i) {
+    if (reinterpret_cast<uptr>(character_models[i]) == word) return;
+  }
+  if (character_model_count < kSceneModelCount) {
+    character_models[character_model_count++] = reinterpret_cast<H3dModel*>(word);
+  }
+}
+
+/// Looks for the scene models in the words of an object, and in the objects that it points to.
+void SearchObject(const void* object, u32 size) {
+  if (object == nullptr) return;
+  const uptr* words = static_cast<const uptr*>(object);
+  const u32 count = size / sizeof(uptr);
+  for (u32 i = 0; i < count; ++i) {
+    const uptr word = words[i];
+    if ((word & 3) != 0 || !sys::Graphics::IsDataAddress(word)) continue;
+    if (IsSceneModel(word)) {
+      AddCharacterModel(word);
+      continue;
+    }
+    if (!sys::Graphics::IsDataAddress(word + 0x100)) continue;
+    const uptr* deep = reinterpret_cast<const uptr*>(word);
+    for (u32 j = 0; j < 64; ++j) {
+      if ((deep[j] & 3) == 0 && IsSceneModel(deep[j])) AddCharacterModel(deep[j]);
+    }
+  }
+}
+
+bool IsCharacterModel(const H3dModel* model) {
+  for (u32 i = 0; i < character_model_count; ++i) {
+    if (character_models[i] == model) return true;
+  }
+  return false;
+}
+
+/// Searches the characters again when the models of the scene change. The characters are added
+/// a little after their models, so the search waits 10 frames.
+void RefreshCharacterModels() {
+  static u32 waited = 0;
+  if (searched_scene_count == scene_model_count) {
+    waited = 0;
+    return;
+  }
+  if (++waited < 10) return;
+  waited = 0;
+  searched_scene_count = scene_model_count;
+  character_model_count = 0;
+  memset(scene_bloom, 0, sizeof(scene_bloom));
+  for (u32 i = 0; i < scene_model_count; ++i) {
+    const u32 bit = BloomBit(reinterpret_cast<uptr>(scene_models[i]));
+    scene_bloom[bit >> 5] |= 1u << (bit & 31);
+  }
+  overworld::ModelManager* manager = overworld::ModelManager::GetInstanceOrNull();
+  if (manager == nullptr) return;
+  for (u32 i = 0; i < overworld::ModelManager::kMaxModels; ++i) {
+    overworld::Model& character = manager->GetModel(i);
+    if (!character.IsUsed()) continue;
+    SearchObject(character.GetDrawModelOrNull(), sizeof(overworld::DrawModel));
+    SearchObject(&character, overworld::Model::kSize);
   }
 }
 
@@ -474,6 +558,12 @@ void ModelFilter::OnSetColorConstant(H3dModel* h3d_model, s32 material, s32 no,
 void ModelFilter::OnModelRemoved(const H3dModel* model) {
   Forget(model);
   RemoveSceneModel(model);
+  for (u32 i = 0; i < character_model_count; ++i) {
+    if (character_models[i] == model) {
+      character_models[i] = character_models[--character_model_count];
+      break;
+    }
+  }
 }
 
 void ModelFilter::Update() {
@@ -482,6 +572,8 @@ void ModelFilter::Update() {
     return;
   }
   scene_model_count = 0;
+  character_model_count = 0;
+  searched_scene_count = 0xFFFFFFFFu;
   if (!IsInBattle()) {
     kept_model_count = 0;
     return;
@@ -532,7 +624,7 @@ bool ModelFilter::FilterOf(const H3dModel* model, TextureFilter& filter) {
   const ModelFilter& ctx = GetInstance();
   if (!IsInBattle()) {
     if (IsInOverworld() && !is_pokemon_shader) {
-      filter = ctx.map_filter;
+      filter = IsCharacterModel(model) ? ctx.character_filter : ctx.map_filter;
       return true;
     }
     // The Pokémon of the menus (the party, the PC, the Pokédex...).
@@ -564,6 +656,7 @@ void ModelFilter::UpdateOverworld() {
   // models.
   static u32 frame = 0;
   const bool is_turn = ++frame % 3 == 0;
+  RefreshCharacterModels();
   for (u32 i = 0; i < scene_model_count; ++i) {
     H3dModel* model = scene_models[i];
     TextureFilter filter;

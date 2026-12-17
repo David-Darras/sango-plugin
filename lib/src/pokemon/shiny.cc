@@ -27,6 +27,7 @@
 #include "core/hook.h"
 #include "core/utils.h"
 #include "pokemon/address.h"
+#include "ui/log.h"
 
 namespace pokemon {
 
@@ -54,12 +55,18 @@ void Shiny::Initialize() {
 }
 
 bool Shiny::IsCustom() {
-  return GetInstance().is_enabled || threshold != kGameThreshold;
+  return IsPercentCustom() || threshold != kGameThreshold;
+}
+
+bool Shiny::IsPercentCustom() {
+  const Shiny& shiny = GetInstance();
+  // A chance that is not the one of the game counts as a choice, even when the switch is off.
+  return shiny.is_enabled || shiny.percent != kGamePercent;
 }
 
 bool Shiny::Roll() {
   const Shiny& shiny = GetInstance();
-  if (shiny.is_enabled) {
+  if (IsPercentCustom()) {
     // One draw out of 1000000: a step of 0.0001 percent.
     f32 percent = shiny.percent;
     if (percent < 0.0f) percent = 0.0f;
@@ -79,8 +86,13 @@ void Shiny::StartSettingsHook(void* out, const void* in) {
     // the setting changes later.
     u32* request = reinterpret_cast<u32*>(
         reinterpret_cast<u8*>(const_cast<void*>(in)) + kRequestOffset);
-    if (request[0] == kRequestLow && request[1] == kRequestRandom)
+    if (request[0] == kRequestLow && request[1] == kRequestRandom) {
       request[1] = Roll() ? kRequestShiny : kRequestNotShiny;
+      ui::Log::Print(u"shiny: the request is changed to %u", request[1]);
+    } else {
+      // Another request (a fixed value of a script, a gift...): the plugin keeps it.
+      ui::Log::Print(u"shiny: the request %08X %08X is kept", request[0], request[1]);
+    }
   }
   start_settings_hook(out, in);
 }

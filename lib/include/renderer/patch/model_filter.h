@@ -39,8 +39,10 @@ struct ModelFilterSettings {
   TextureFilter trainer_filter = TextureFilter::kNormal;
   /// The platforms and the environment of a battle.
   TextureFilter environment_filter = TextureFilter::kNormal;
-  /// The overworld: the map, the buildings and the characters.
+  /// The overworld: the map and the buildings.
   TextureFilter map_filter = TextureFilter::kNormal;
+  /// The overworld: the player and the characters.
+  TextureFilter character_filter = TextureFilter::kNormal;
 };
 static_assert(std::is_standard_layout<ModelFilterSettings>::value,
               "ModelFilterSettings must have standard layout");

@@ -35,6 +35,8 @@ struct ShinySettings {
   /// smallest chance is 0.0001. The default is the chance of the game (1 out of 4096).
   f32 percent = 100.0f / 4096.0f;
 };
+/// The chance of the game, in percent: 1 out of 4096.
+constexpr f32 kGamePercent = 100.0f / 4096.0f;
 static_assert(std::is_standard_layout<ShinySettings>::value,
               "ShinySettings must have standard layout");
 
@@ -59,6 +61,10 @@ struct Shiny : public ShinySettings {
 
   /// Returns true when the chance of a shiny Pokémon is not the chance of the game.
   static bool IsCustom();
+
+  /// Returns true when the setting `percent` is used: the switch is on, or the percent is not the
+  /// chance of the game.
+  static bool IsPercentCustom();
 
   /// Draws once with the current chance (the setting `percent`, the number of SetThreshold() or the
   /// chance of the game). Returns true for a shiny Pokémon.
