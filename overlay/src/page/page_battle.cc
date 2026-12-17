@@ -667,8 +667,8 @@ void LoadTrainerBattlePage(MainApplication& app, void* args) {
 }
 #endif
 
-// Settings, then the battles that the player can start now. The editor of
-// the battle that runs is in Sango Studio and in the test tools: not here.
+// Settings, then the battles that the player can start now, then the editor
+// of the battle that runs (Live Battle).
 void LoadBattlePage(MainApplication& app, void* args) {
   app.AsPie()
      .Add("Settings", LoadBattleSettingsPage)
@@ -681,6 +681,6 @@ void LoadBattlePage(MainApplication& app, void* args) {
      .Add("Run From Trainers", battle::Battle::GetInstance().escape_from_trainers)
      .Add("Always Run From Wild", battle::Battle::GetInstance().always_escape_wild)
 #endif
-      ;
+     .Add("Live Battle", LoadBattleLivePage);
 }
 } // namespace ui

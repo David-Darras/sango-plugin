@@ -212,7 +212,7 @@ enum class ArchiveId : u32 {
   kHmDigEffect = 166,
   kFont = 167,
   kFriendEntry = 168, ///< One friend of the Friend Safari list.
-  kOverworldNonStayAnimation = 169,
+  kOverworldSpecialMotion = 169, ///< The motions that characters play in some scenes.
   kRegulation = 170,
   kBattleVideoSave = 171, ///< The graphics of the Battle Video recorder.
   kGrammar = 172, ///< The tables of the articles of each language.

@@ -283,6 +283,11 @@ static constexpr u32 kSoaringModelToken = 0x1E000000;
 // have the bytes of the files of the archives (compressed).
 static constexpr u32 kSoaringFieldToken = 0x4E000000;
 static constexpr u32 kSoaringEffectToken = 0x4F000000;
+// The special motions of the characters of the overworld (the archive 169): the
+// motions that a scene gives to its characters (ladders, gym puzzles, laughs).
+// The files have the bytes of the files of the archive (compressed). A small
+// token: this archive is small, and the token is valid only in it.
+static constexpr u32 kSpecialMotionToken = 0x37000000;
 static constexpr u32 kIntroToken = 0x1D000000;
 // The title screen that Sango Studio changes: the models of the scene (the
 // archive 152, compressed as in the archive) and the two sequences that play
@@ -517,6 +522,11 @@ static OverrideSet override_sets[] = {
     {ArchiveId::kSoaringEffect, u"sdmc:/sango-studio/soaring/effect/index.bin",
      u"sdmc:/sango-studio/soaring/effect/%d.bin", kSoaringEffectToken, true,
      nullptr, 2, 0, false},
+    // The special motions of the characters: one file for each scene.
+    {ArchiveId::kOverworldSpecialMotion,
+     u"sdmc:/sango-studio/overworld/special_motion/index.bin",
+     u"sdmc:/sango-studio/overworld/special_motion/%d.bin", kSpecialMotionToken,
+     true, nullptr, 64, 0, false},
     // The pack of the introduction: one file.
     {ArchiveId::kIntroMovie, u"sdmc:/sango-studio/player/intro/index.bin",
      u"sdmc:/sango-studio/player/intro/%d.bin", kIntroToken, true,
