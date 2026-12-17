@@ -45,6 +45,7 @@ core::Hook<u32(u32, u32, u32)> get_background_music_hook;
 void Overworld::Initialize() {
   get_background_music_hook.Install(address::kGetOverworldBackgroundMusic,
                                     GetBackgroundMusic);
+  DayCare::Initialize();
 }
 
 void Overworld::PatchLoad() {
@@ -53,7 +54,6 @@ void Overworld::PatchLoad() {
   feat.on_overworld_load.Emit();
   battle::Battle::ApplyPermadeath();
 
-  DayCare::PatchLoad();
   BerryTreeFiles::PatchLoad();
   TrainingBagFiles::PatchLoad();
   FixedPokemon::Update();

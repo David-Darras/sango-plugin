@@ -23,30 +23,32 @@
  */
 
 #include "overworld/patch/files/day_care.h"
+
+#include "core/game_function.h"
+#include "core/hook.h"
 #include "pokemon/address.h"
+#include "savedata/native/pokemon_param.h"
 
 namespace overworld {
 namespace {
-/// The egg hatches at the next step: "b". The game: "beq".
-constexpr u32 kEggHatchInstant = core::arm::B(7);
-constexpr u32 kEggHatchOriginal =
-    core::arm::WithCondition(core::arm::kEqual, core::arm::B(7));
+core::Hook<u32(savedata::PokemonParam*)> get_training_friendship_hook;
+
+/// The game checks the eggs of the party at each step: an egg hatches when
+/// its training friendship (the steps that it has left) is 0. The hook gives
+/// 0 for an egg, so the egg hatches at the next step.
+u32 GetTrainingFriendshipHook(savedata::PokemonParam* pokemon) {
+  if (DayCare::GetInstance().instant_egg_hatch &&
+      core::GameFunction<u32(savedata::PokemonParam*, u32)>::Call(
+          pokemon::address::kIsEgg, pokemon, 0) != 0) {
+    return 0;
+  }
+  return get_training_friendship_hook(pokemon);
+}
 } // namespace
 
-void DayCare::PatchLoad() {
-  auto& day_care = GetInstance();
-  if (pokemon::address::kEggHatch) {
-    WRITE32(pokemon::address::kEggHatch,
-            day_care.instant_egg_hatch ? kEggHatchInstant : kEggHatchOriginal);
-  }
+void DayCare::Initialize() {
+  get_training_friendship_hook.Install(
+      pokemon::address::kGetTrainingFriendship, GetTrainingFriendshipHook);
 }
-
-void DayCare::ApplyEggHatch(void*) {
-  SAFE_WRITE32(
-      pokemon::address::kEggHatch,
-      GetInstance().instant_egg_hatch ? kEggHatchInstant : kEggHatchOriginal
-  );
-}
-
 
 } // namespace overworld

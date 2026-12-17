@@ -93,7 +93,11 @@ constexpr uptr kPokedexFormTable = GAME_ADDRESS(0x0054BB34, 0x0058C4A4);
 constexpr uptr kPokedexGetFormIndex = GAME_ADDRESS(0, 0x004EB37C);
 constexpr uptr kCheckEggHatching = GAME_ADDRESS(0x006D7BAC, 0x00715D8C);
 constexpr uptr kDayCareUpdate = GAME_ADDRESS(0, 0x007111F8);
-constexpr uptr kEggHatch = GAME_ADDRESS(0x006D7D14, 0x00715EF0);
+/// The training friendship of a Pokémon (the steps that an egg has left before it hatches). The check of the eggs reads it: an egg
+/// hatches when it is 0. XY: not found yet.
+constexpr uptr kGetTrainingFriendship = GAME_ADDRESS(0, 0x004D224C);
+/// True for an egg (the second parameter 0: only a legal egg). XY: not found yet.
+constexpr uptr kIsEgg = GAME_ADDRESS(0, 0x004D3024);
 constexpr uptr kEggGeneration = GAME_ADDRESS(0, 0x00711364);
 constexpr uptr kDayCareMaxExp = GAME_ADDRESS(0x00438DBC, 0x00465A34);
 /// XY: not verified (4 branches).

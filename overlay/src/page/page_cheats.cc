@@ -163,7 +163,6 @@ void LoadPlayPage(MainApplication& app, void* args) {
   LoadShinyPage(app, nullptr);
   app.Add("Instant Egg Hatch",
           overworld::DayCare::GetInstance().instant_egg_hatch)
-     .WithCallback(overworld::DayCare::ApplyEggHatch)
      .Add("Noclip", CheatCodeId::kNoclip)
      .WithDescription("Fly through walls. D-pad moves, R up, L down, "
                       "L + R let go: back to the ground.")

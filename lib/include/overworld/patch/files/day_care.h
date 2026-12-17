@@ -26,15 +26,16 @@
 
 namespace overworld {
 
-/// Makes the Eggs hatch at once, .
+/// Makes the eggs hatch at the next step. While it is on, the game sees an egg
+/// as an egg that has no steps left. ORAS only.
 class DayCare {
   MAKE_SINGLETON(DayCare)
 
 public:
   bool instant_egg_hatch = false;
 
-  static void PatchLoad();
-  static void ApplyEggHatch(void*);
+  /// Installs the hook.
+  static void Initialize();
 };
 
 } // namespace overworld
