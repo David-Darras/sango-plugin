@@ -48,7 +48,7 @@ constexpr u32 kWriteInterval = 20;
 struct State {
   u32 frame;
   u32 command_bytes[2]; ///< The command list after the top / bottom screen.
-  u32 texts_at[2]; ///< Texts + shadows of the frame after each screen.
+  u32 texts_at[2]; ///< Texts of the frame after each screen.
   u32 rects_at[2];
   u32 peak_command_bytes[2];
   u32 peak_texts;
@@ -74,14 +74,14 @@ void FrameTrace::OnScreenDrawn(bool is_top) {
   state.command_bytes[index] = sys::Graphics::GetCommandBytes();
   Raise(state.peak_command_bytes[index], state.command_bytes[index]);
   const sys::Graphics::TextBudget& budget = sys::Graphics::GetTextBudget();
-  state.texts_at[index] = budget.texts + budget.shadows;
+  state.texts_at[index] = budget.texts;
   state.rects_at[index] = budget.rects;
 }
 
 void FrameTrace::EndFrame() {
   state.frame++;
   const sys::Graphics::TextBudget& budget = sys::Graphics::GetTextBudget();
-  Raise(state.peak_texts, budget.texts + budget.shadows);
+  Raise(state.peak_texts, budget.texts);
   Raise(state.peak_rects, budget.rects);
 
   if (!is_enabled || !ui::MenuState::IsOpened()) return;
@@ -116,17 +116,17 @@ void FrameTrace::EndFrame() {
       "frame %lu (menu open %lu)\n"
       "menu: %s\n"
       "process: %s | event: %s\n"
-      "this frame: texts %lu + shadows %lu, rects %lu\n"
-      "peak: texts+shadows %lu, rects %lu\n"
-      "after top screen: texts+shadows %lu, rects %lu\n"
-      "after bottom screen: texts+shadows %lu, rects %lu\n"
+      "this frame: texts %lu, rects %lu\n"
+      "peak: texts %lu, rects %lu\n"
+      "after top screen: texts %lu, rects %lu\n"
+      "after bottom screen: texts %lu, rects %lu\n"
       "command list now (bytes): top %lu, bottom %lu\n"
       "command list peak (bytes): top %lu, bottom %lu\n"
       "free now (KB): linear %lu, heap %lu, device %lu\n"
       "free lowest (KB): linear %lu, heap %lu, device %lu\n",
       (unsigned long)state.frame, (unsigned long)state.opened_frames, where,
       process_name, event_name, (unsigned long)budget.texts,
-      (unsigned long)budget.shadows, (unsigned long)budget.rects,
+      (unsigned long)budget.rects,
       (unsigned long)state.peak_texts, (unsigned long)state.peak_rects,
       (unsigned long)state.texts_at[0], (unsigned long)state.rects_at[0],
       (unsigned long)state.texts_at[1], (unsigned long)state.rects_at[1],

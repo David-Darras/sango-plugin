@@ -111,7 +111,7 @@ The menu of the plugin is on the top screen.
 | **X** | Sets the value that you typed on the bottom screen (overlay only). |
 | **L + R** | Walk mode: the game gets the buttons and the menu stays on the screen. L + R again goes back to the menu. |
 
-You can change the button that opens the menu: **Plugin Theme > Key 1, Key 2, Key 3**.
+You can change the button that opens the menu: **Plugin > Menu Settings > Menu Button**.
 
 Some pages work only in one part of the game.
 For example, the **Overworld** page works only when the player walks in the overworld.

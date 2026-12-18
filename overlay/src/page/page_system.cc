@@ -27,6 +27,7 @@
 #include "core/debug/crash_report.h"
 #include "core/debug/frame_trace.h"
 #include "core/patch/game_speed.h"
+#include "studio/features.h"
 #include "studio/files.h"
 #include "core/debug/problems.h"
 #include "ui/page/pages.h"
@@ -34,7 +35,6 @@
 #include "ui/script_log.h"
 #include "ui/tile_info.h"
 #include "ui/performance_overlay.h"
-#include "ui/patch/keyboard_patch.h"
 
 namespace ui {
 namespace {
@@ -104,8 +104,7 @@ void LoadProblemsPage(MainApplication& app, void* args) {
 
 // What the top screen shows while the player plays.
 static void LoadSystemInfoPage(MainApplication& app, void* args) {
-  app.Add("Performance Overlay",
-          PerformanceOverlay::GetInstance().is_enabled)
+  app.Add("Show FPS", PerformanceOverlay::GetInstance().is_enabled)
      .Add("Flag Watcher", FlagWatcher::GetInstance().is_enabled)
      .WithDescription("Shows at the top-left of the top screen the event "
                       "flags and the script variables that change, for "
@@ -136,21 +135,40 @@ static void LoadSystemDiagnosticsPage(MainApplication& app, void* args) {
                       "or a freeze, read the file to see where it stopped.");
 }
 
-// The options of the game itself.
-static void LoadSystemGamePage(MainApplication& app, void* args) {
-  app.Add("Freeze The Game In The Menu",
-          core::GameSpeed::GetInstance().freeze_in_menu)
-     .Add("Free Keyboard", KeyboardPatch::GetInstance().is_enabled)
-     .WithDescription("L and R turn the pages of all the characters in the "
-                      "keyboard of the game, and it takes every word. It "
-                      "applies the next time the keyboard opens.");
+// Takes the features, the menu settings and the files of Sango Studio back to
+// their first state.
+static void ResetEverything(void*) {
+  const s32 removed = core::StudioFeatures::ResetAll();
+  // The menu itself: the look, the shortcuts, the files of the editors.
+  MainApplication::GetInstance().ResetSettings();
+  PerformanceOverlay::GetInstance().is_enabled = false;
+  if (removed < 0) {
+    MainApplication::GetInstance().ShowToast("The SD card does not answer.");
+  } else {
+    MainApplication::GetInstance().ShowToast("Reset done. Restart the game.");
+  }
 }
 
-void LoadSystemPage(MainApplication& app, void* args) {
-  app.AsPie()
-     .Add("On-Screen Info", LoadSystemInfoPage)
+static void OpenSearchPage(void*) {
+  MainApplication::GetInstance().OpenSearch();
+}
+
+// The tools of the menu: the search and the reset.
+static void LoadUtilsPage(MainApplication& app, void* args) {
+  app.Add("Search", OpenSearchPage)
+     .Add("Reset Everything", ResetEverything)
+     .WithConfirm()
+     .WithDescription("Removes every file of Sango Studio on the SD card, "
+         "takes every feature back to the game, and takes the menu settings, "
+         "the shortcuts and the editors back to their first state. The logs "
+         "stay. The save slots go too.");
+}
+
+void AddPluginFolders(MainApplication& app) {
+  app.Add("On-Screen Info", LoadSystemInfoPage)
      .Add("Diagnostics", LoadSystemDiagnosticsPage)
-     .Add("Game Options", LoadSystemGamePage)
-     .Add("Game Time", LoadGameTimePage);
+     .Add("Game Time", LoadGameTimePage)
+     .Add("Log", LoadLogPage)
+     .Add("Utils", LoadUtilsPage);
 }
 } // namespace ui

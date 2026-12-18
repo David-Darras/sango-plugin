@@ -26,7 +26,7 @@ on the next line.
 
 | Button | What it does |
 |---|---|
-| **START** | Opens and closes the menu (the Plugin Theme page can change it). |
+| **START** | Opens and closes the menu (Plugin > Menu Settings can change it). |
 | **Up / Down** | Selects an entry. Hold the button to go faster. A new press at the end of the page goes back to the start. |
 | **L / R** | Goes to the previous / next section. A page without sections moves one screen. On a grid of values (species, items, moves...): previous / next page of the grid. |
 | **Left / Right** | Changes the value. Hold the button: a number changes 10 times faster. |
@@ -174,26 +174,23 @@ automatically for the entries of type page.
 - **The values are in a column** on the top screen: the eyes find them
   faster. A long name keeps its value on the same line.
 - **Short animations** (about 100 ms) show where the cursor goes and if a
-  page opens or closes. The Plugin Theme page can stop them.
+  page opens or closes.
 
 ## The settings file
 
-The menu keeps its settings in `sdmc:/sango-studio/plugin/menu.ini`: the effects, the
-colors, the sounds, the buttons that open the menu, the pinned entries and
+The menu keeps its settings in `sdmc:/sango-studio/plugin/menu.ini`: the look, the
+sounds, the buttons that open the menu, the pinned entries and
 the recent values. The menu reads the file when the game starts, and writes
 it when the menu closes, only when a setting changed. The player can change
 the file in a text editor:
 
 ```ini
 [menu]
-text_shadow = 0
-animations = 1
+dark = 0
+sounds = 1
 
 [theme]
-background = 000000BF
-text = FFFFFFFF
-selected_text = FF1A80FF
-menu_key_1 = None
+menu_key_1 = Start
 
 [pins]
 pin1 = Battle > Settings > [Display] Type Helper
@@ -373,32 +370,15 @@ screen. To change the look, change these functions and the theme.
 **Keep the number of texts small.** Each `DrawText()` adds many commands to
 the command list of the GPU, and this list has a fixed size: about 100 texts
 in one frame (both screens) make the game crash. `sys::Graphics` counts the
-texts of each frame: it stops the shadows at 80 texts (`kShadowLimit`; the shadows are off by
-default: the page Plugin Theme turns them on) and
-the texts at 88 (`kTextLimit`). To use few texts, draw one text for a full
+texts of each frame: it stops the texts at 88 (`kTextLimit`). To use few texts, draw one text for a full
 line: `sys::Graphics::AppendSpaces()` adds spaces up to a width, then
 `AppendText()` adds the next column. The menu draws each row of keys like
 this. Use it only for short gaps: each space adds a small error. Draw a button with one rectangle, not
 `DrawRectStroke()` (four rectangles).
 
-**Accessibility.** Plugin Theme has the High Contrast look (black, white,
-yellow), Menu Sounds (On / Off) and Fast Scroll Delay (the frames before a
-held button goes faster).
-
-**Background images.** The menu shows `sdmc:/sango-studio/plugin/menu_top.tga` and
-`sdmc:/sango-studio/plugin/menu_bottom.tga` behind its pages (Plugin Theme > Background
-Image). Save them as TGA without compression (24 or 32 bits): 400 x 240
-pixels for the top screen, 320 x 240 for the bottom screen. A smaller image
-shows in the center of the screen. Image Opacity sets the opacity of the
-image, and the color of the theme covers it: its alpha sets how much of the
-image shows.
-`ui::Image` draws any other TGA image of 512 x 512 pixels at most.
-`Image::Prepare()` reads the file the first time. To make a TGA image from a
-PNG image:
-
-```bash
-python tools/png_to_tga.py menu_top.png
-```
+**Look.** Plugin > Menu Settings > Look has Dark Mode (the Light look or the Dark look, with
+the same blue), Menu Sounds (On / Off) and Fast Scroll Delay (the frames
+before a held button goes faster).
 
 ## The pages of the overlay
 

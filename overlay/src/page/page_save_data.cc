@@ -1214,15 +1214,11 @@ void LoadSaveDataBerryTreePage(MainApplication& app, void* args) {
      .Add("Height", loc.height);
 }
 
-// The top page of the save data: all the parts, in four sections.
-// The Pokemon of the save: the team, the PC and the other places.
-static void LoadSavePokemonPage(MainApplication& app, void* args) {
+// The places of the Pokemon that the page Pokemon does not show: the names of
+// the boxes, the Hall of Fame and the fused Kyurem.
+void AddSavePokemonExtras(MainApplication& app) {
   auto& fusion = savedata::Fusion::GetInstance();
-  app.Add("Party", LoadSaveDataTeamPage)
-     .Add("PC Boxes", LoadSaveDataPokemonBoxPage)
-     .Add("Battle Box", LoadSaveDataBattleBoxPage)
-     .Add("Day Care", LoadSaveDataDayCarePage)
-     .Add("Box Names And Wallpapers", LoadSaveDataBoxesMetadataPage)
+  app.Add("Box Names And Wallpapers", LoadSaveDataBoxesMetadataPage)
      .Add("Hall of Fame", LoadSaveDataHallOfFamePage)
      .Add("Fusion", LoadSaveDataPokemonPage, &fusion.pokemon)
      .WithDescription("The Pokemon inside a fused Kyurem (Reshiram or "
@@ -1260,17 +1256,17 @@ static void LoadSavePssPage(MainApplication& app, void* args) {
           &sv.GetPssAcquaintanceGroup());
 }
 
-// Save Data: everything that the save file holds, in eight groups. The
-// save slots are in Tools.
+// Save Data: everything that the save file holds, in seven groups, and the
+// save slots. The Pokemon of the save are in the page Pokemon.
 void LoadSavePage(MainApplication& app, void* args) {
   app.AsPie()
-     .Add("Pokemon", LoadSavePokemonPage)
      .Add("Bag", LoadSaveBagPage)
      .Add("Trainer", LoadSaveTrainerPage)
      .Add("Progress", LoadSaveProgressPage)
      .Add("Pokemon-Amie", LoadSaveDataPokemonAmiePage)
      .Add("O-Power", LoadSaveDataOPowerPage)
      .Add("Super Training", LoadSaveDataMinigamePage)
-     .Add("PSS", LoadSavePssPage);
+     .Add("PSS", LoadSavePssPage)
+     .Add("Slots", LoadSaveSlotsPage);
 }
 } // namespace ui

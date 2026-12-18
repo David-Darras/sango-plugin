@@ -33,6 +33,7 @@
 #include "overworld/patch/wild/tall_grass.h"
 #include "core/patch/game_speed.h"
 #include "core/patch/script_skips.h"
+#include "ui/patch/keyboard_patch.h"
 #include "ui/patch/title_screen.h"
 #include "overworld/patch/wild/wild_encounter.h"
 #include "ui/main_application.h"
@@ -153,6 +154,10 @@ static void LoadFavoritesPage(MainApplication& app, void* args) {
      .Add("Skip Cutscenes", core::ScriptSkips::GetInstance().no_cutscene)
      .Add("Instant Egg Hatch",
           overworld::DayCare::GetInstance().instant_egg_hatch)
+     .Add("Free Keyboard", KeyboardPatch::GetInstance().is_enabled)
+     .WithDescription("L and R turn the pages of all the characters in the "
+                      "keyboard of the game, and it takes every word. It "
+                      "applies the next time the keyboard opens.")
      .Add("Skip Title Screen", ui::TitleScreen::GetInstance().skip_screen)
      .WithDescription("The game loads the save without the title screen and "
                       "the title menu. Restart the game to apply it.");
@@ -165,6 +170,8 @@ void LoadGameplayPage(MainApplication& app, void* args) {
      .Add("Player", LoadPlayerPage)
      .Add("Encounters", LoadEncountersPage)
      .Add("Followers", LoadFollowersPage)
+     .Add("Rules", LoadRulesPage)
+     .Add("Randomizer", LoadRandomizerPage)
 #ifdef GAME_ORAS
       .Add("Flight", LoadFlightPage)
       .Add("Ride", LoadRidePage)

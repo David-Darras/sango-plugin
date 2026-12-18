@@ -101,9 +101,7 @@ public:
    * Each text adds many commands to the command list of the GPU, and the
    * list has a fixed size: about 100 texts in one frame make the game
    * crash, 88 texts are safe. DrawText() does not draw the texts after
-   * kTextLimit. A shadow is a text too: DrawTextWithShadow() adds it only
-   * when the texts of the frame (estimated with the last frame) and the
-   * shadows stay under kShadowLimit.
+   * kTextLimit.
    */
   static constexpr u32 kTextLimit = 88;
 
@@ -122,7 +120,6 @@ public:
            (address >= 0x1F000000 && address < 0x1F600000) ||
            (address >= 0x30000000 && address < 0x38000000);
   }
-  static constexpr u32 kShadowLimit = 80;
 
   /**
    * @brief The size of the command list, in bytes, after which the drawings
@@ -131,24 +128,21 @@ public:
    *        count of texts is not enough, because a text costs from 1 KB to
    *        4 KB. A drawing past the end of the list freezes the game.
    *
-   * The shadows stop first, then the texts, then the rectangles: the menu
-   * loses its shadows before its words.
+   * The texts stop first, then the rectangles.
    */
-  static constexpr u32 kShadowBytesLimit = 190000;
   static constexpr u32 kTextBytesLimit = 215000;
   static constexpr u32 kRectBytesLimit = 240000;
 
   /// The texts and the rectangles of the current frame, and the texts of the
   /// last frame.
   struct TextBudget {
-    u32 texts; ///< The texts of this frame, without the shadows.
-    u32 shadows; ///< The shadows of this frame.
-    u32 last_texts; ///< The texts of the last frame, without the shadows.
+    u32 texts; ///< The texts of this frame.
+    u32 last_texts; ///< The texts of the last frame.
     u32 rects; ///< The rectangles of this frame (core::FrameTrace shows it).
   };
 
   STATIC_INLINE TextBudget& GetTextBudget() {
-    static TextBudget budget = {0, 0, 0, 0};
+    static TextBudget budget = {0, 0, 0};
     return budget;
   }
 
@@ -175,7 +169,6 @@ public:
     TextBudget& budget = GetTextBudget();
     budget.last_texts = budget.texts;
     budget.texts = 0;
-    budget.shadows = 0;
     budget.rects = 0;
   }
 
@@ -184,37 +177,12 @@ public:
                               const Color color = {1.0f, 1.0f, 1.0f, 1.0f},
                               void* pFont = nullptr) {
     TextBudget& budget = GetTextBudget();
-    if (budget.texts + budget.shadows >= kTextLimit) return;
+    if (budget.texts >= kTextLimit) return;
     if (GetCommandBytes() > kTextBytesLimit) return;
     budget.texts++;
     Color clr = color;
     core::GameFunction<void(s32, s32, const c16*, Color*, void*)>::Call(
         renderer::address::kGraphicsDrawText, x, y, str, &clr, pFont);
-  }
-
-  /**
-   * @brief Draws a text with a dark shadow under it.
-   *
-   * The shadow doubles the cost of the text. The function draws it only
-   * when the texts of the last frame and the shadows of this frame stay
-   * under kShadowLimit.
-   */
-  STATIC_INLINE void DrawTextWithShadow(s32 x, s32 y, const c16* str,
-                                        Color color) {
-    TextBudget& budget = GetTextBudget();
-    // The texts of this frame: at least the texts of the last frame. At the
-    // first frame of the menu, the last frame has no texts: no shadow.
-    const u32 texts = budget.texts > budget.last_texts ? budget.texts
-                                                       : budget.last_texts;
-    if (budget.last_texts != 0 && texts + budget.shadows < kShadowLimit &&
-        GetCommandBytes() < kShadowBytesLimit) {
-      budget.shadows++;
-      Color shadow(0, 0, 0, 0.6f * color.a);
-      core::GameFunction<void(s32, s32, const c16*, Color*, void*)>::Call(
-          renderer::address::kGraphicsDrawText, x + 1, y + 1, str, &shadow,
-          nullptr);
-    }
-    DrawText(x, y, str, color);
   }
 
   /// Sets the size of the next texts. The menu uses 0.6.

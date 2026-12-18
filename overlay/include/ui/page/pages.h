@@ -48,6 +48,9 @@ void LoadMapObjectsPage(MainApplication& app, void* args);
 
 // The pages of the save data that the roots Team and Bag open too.
 void LoadSaveDataTeamPage(MainApplication& app, void* args);
+/// Adds the places of the Pokemon of the save that the page Pokemon does not
+/// have: the box names, the Hall of Fame and the fused Kyurem.
+void AddSavePokemonExtras(MainApplication& app);
 void LoadSaveDataWholeTeamPage(MainApplication& app, void* args);
 void LoadSaveDataPokemonBoxPage(MainApplication& app, void* args);
 void LoadSaveDataBattleBoxPage(MainApplication& app, void* args);
@@ -78,7 +81,6 @@ void LoadLocationPage(MainApplication& app, void* args);
 // Battles: the battle options of the plugin, then the current battle.
 void LoadBattlePage(MainApplication& app, void* args);
 void LoadBattleSettingsPage(MainApplication& app, void* args);
-void LoadBattleSetupPage(MainApplication& app, void* args);
 // ORAS only: starts a battle against any trainer.
 void LoadTrainerBattlePage(MainApplication& app, void* args);
 void LoadTypeChartPage(MainApplication& app, void* args);
@@ -94,8 +96,9 @@ void LoadWorldLayoutPage(MainApplication& app, void* args);
 void LoadPropModelPage(MainApplication& app, void* args);
 void LoadOverworldEncounterPage(MainApplication& app, void* args);
 
-// Pokémon: shiny Pokémon, randomizers and the rules for the Pokémon.
-void LoadPokemonPage(MainApplication& app, void* args);
+// Pokémon: shiny Pokémon, the randomizers and the rules for the Pokémon.
+void LoadRulesPage(MainApplication& app, void* args);
+void LoadRandomizerPage(MainApplication& app, void* args);
 void LoadShinyPage(MainApplication& app, void* args);
 /// Changes the HP, the stats and the status condition of the team.
 void LoadTeamRuntimePage(MainApplication& app, void* args);
@@ -142,7 +145,9 @@ void LoadBonePage(MainApplication& app, void* args);
 void LoadModelLoaderPage(MainApplication& app, void* args);
 void LoadTitleScreenPage(MainApplication& app, void* args);
 void LoadNewGamePage(MainApplication& app, void* args);
-void LoadSystemPage(MainApplication& app, void* args);
+/// Adds the folders of the plugin to its page: the info on the screen, the
+/// diagnostics, the game time, the log and the utils.
+void AddPluginFolders(MainApplication& app);
 /// The last messages of the log of the plugin.
 void LoadLogPage(MainApplication& app, void* args);
 /// The problems that the library found at the start (core::Problems).

@@ -30,7 +30,6 @@
 #include "battle/patch/battle.h"
 #include "overworld/patch/wild/wild_encounter.h"
 #include "battle/patch/choreography/move_choreography.h"
-#include "battle/patch/setup.h"
 #include "battle/patch/choreography/shiny_entry.h"
 #include "battle/patch/trainer/trainer_model_extension.h"
 #include "battle/patch/extension/type_chart.h"
@@ -115,11 +114,10 @@ static void ApplyBattleChange(void*) {
   battle::MoveChoreographies::Invalidate();
 }
 
-// The folder of the rewards and of the rules that make the game harder.
+// The folder of the rewards: the multipliers.
 static void LoadBattleRewardsPage(MainApplication& app, void* args) {
   auto& ctx = battle::Battle::GetInstance();
   app.OnChange(ApplyBattleChange)
-     .AddSection("Multipliers")
      .Add("Experience", ctx.exp_multiplier)
      .WithFactor(0.5f)
      .WithBounds(0, 20)
@@ -128,8 +126,13 @@ static void LoadBattleRewardsPage(MainApplication& app, void* args) {
      .WithBounds(0, 20)
      .Add("Money", ctx.money_multiplier)
      .WithFactor(0.5f)
-     .WithBounds(0, 20)
-     .AddSection("Challenge Rules")
+     .WithBounds(0, 20);
+}
+
+// The folder of the rules that make the game harder.
+static void LoadBattleChallengePage(MainApplication& app, void* args) {
+  auto& ctx = battle::Battle::GetInstance();
+  app.OnChange(ApplyBattleChange)
      .Add("Same Catch Rate For Every Ball", ctx.same_ratio_for_all_pokeball)
      .Add("Team Faints Together", ctx.sync_team_hp);
 }
@@ -199,6 +202,11 @@ static void LoadBattleRulesPage(MainApplication& app, void* args) {
                       "Pokemon of the player grows for three turns.")
 #endif
      .Add("No Items", ctx.no_items)
+#ifdef GAME_ORAS
+     .AddSection("Escape")
+     .Add("Run From Trainers", ctx.escape_from_trainers)
+     .Add("Always Run From Wild", ctx.always_escape_wild)
+#endif
      .AddSection("Nuzlocke")
      .Add("Level Cap For Each Badge", ctx.level_caps)
      .Add("One Catch For Each Map", ctx.one_catch_per_zone)
@@ -215,57 +223,14 @@ void LoadBattleSettingsPage(MainApplication& app, void* args) {
   MainApplication::SetPageClosedCallback(OnBattlePageClosed);
 #endif
   app.AsPie()
-     .Add("Rewards And Challenge", LoadBattleRewardsPage)
+     .Add("Rewards", LoadBattleRewardsPage)
+     .Add("Challenge", LoadBattleChallengePage)
      .Add("Display", LoadBattleDisplayPage)
      .Add("Animations", LoadBattleAnimationsPage)
 #ifdef GAME_ORAS
      .Add("Trainer Models", LoadBattleTrainerModelsPage)
 #endif
      .Add("Game Rules", LoadBattleRulesPage);
-}
-
-void LoadBattleSetupPage(MainApplication& app, void* args) {
-  app.Folded();
-  auto& ctx = battle::Setup::GetInstance();
-
-  app.AddSection("Wild Battles")
-     .Add("Override Wild Battles", ctx.is_enabled)
-     .WithDescription("On: the wild battles use the Pokemon, the battlefield "
-                      "and the rules of this page.")
-     .Add("Inverse Teams", ctx.inverse_teams)
-     .WithDescription("The player battles with the team of the opponent, "
-                      "and the opponent with the team of the player.")
-     .AddSpecies("Species", ctx.species)
-     .Add("Form", ctx.form)
-     .AddSection("Trainer Battles")
-     .Add("Replace The Trainer", ctx.trainer_id)
-#ifdef GAME_ORAS
-     .WithArray(TRAINER_NAMES, SIZE(TRAINER_NAMES))
-#endif
-     .WithDescription("All the trainer battles use this trainer and its "
-                      "team. None: the trainer of the game.")
-     .AddSection("Battlefield")
-     .Add("Format", ctx.format)
-     .WithArray(FORMATS, SIZE(FORMATS))
-     .Add("Background", ctx.background)
-     .WithArray(BACKGROUNDS, SIZE(BACKGROUNDS))
-     .Add("Ground", ctx.ground)
-     .WithArray(GROUNDS, SIZE(GROUNDS))
-     .Add("Platform", ctx.platform)
-     .WithArray(PLATFORMS, SIZE(PLATFORMS))
-     .Add("Encounter Animation", ctx.encounter_animation)
-     .WithArray(ENCOUNTER_ANIMATIONS, SIZE(ENCOUNTER_ANIMATIONS))
-     .Add("Use Skybox", ctx.use_skybox)
-     .Add("Background Music", ctx.background_music)
-     .AddSection("Rules")
-     .Add("Long Animation", &ctx.flags, 16, 1)
-     .Add("Is Deoxys Event", &ctx.flags, 19, 1)
-     .Add("Is Sky Battle", ctx.is_sky_battle)
-     .Add("Is Inverse Battle", ctx.is_inverse_battle)
-     .Add("Is Capture Forced", ctx.is_capture_forced)
-     .Add("No Money", ctx.no_money)
-     .Add("Money Rate", ctx.money_rate)
-     .WithFactor(0.1f);
 }
 
 namespace {
@@ -667,25 +632,14 @@ void LoadTrainerBattlePage(MainApplication& app, void* args) {
 }
 #endif
 
-#ifdef GAME_ORAS
-// The two switches that the player needs in a battle.
-static void LoadBattleEscapePage(MainApplication& app, void* args) {
-  auto& ctx = battle::Battle::GetInstance();
-  app.Add("Run From Trainers", ctx.escape_from_trainers)
-     .Add("Always Run From Wild", ctx.always_escape_wild);
-}
-#endif
-
 // Settings, then the battles that the player can start now, then the editor
 // of the battle that runs (Live Battle). A circle holds only folders.
 void LoadBattlePage(MainApplication& app, void* args) {
   app.AsPie()
      .Add("Settings", LoadBattleSettingsPage)
-     .Add("Wild Battle Setup", LoadBattleSetupPage)
 #ifdef GAME_ORAS
      .Add("Trainer Battle", LoadTrainerBattlePage)
      .Add("Static Encounters", LoadStaticEncounterPage)
-     .Add("Escape", LoadBattleEscapePage)
 #endif
      .Add("Live Battle", LoadBattleLivePage);
 }

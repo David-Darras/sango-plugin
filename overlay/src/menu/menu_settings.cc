@@ -19,8 +19,8 @@
  * @file menu_settings.cc
  * @brief The settings file of the menu: menu.ini in the data folder.
  *
- * The file keeps the theme, the effects, the pinned entries and the recent
- * values. It is an INI file: the player can change it in a text editor.
+ * The file keeps the look, the sounds, the buttons, the pinned entries and
+ * the recent values. It is an INI file: the player can change it in a text editor.
  * The menu reads it before its first frame, and writes it when the menu
  * closes (only when a setting changed).
  *
@@ -68,23 +68,6 @@ u32 GetChecksum(const c8* text, u32 size) {
   return hash;
 }
 
-u8 ToByte(f32 value) {
-  if (value <= 0) return 0;
-  if (value >= 1) return 255;
-  return (u8)(value * 255.0f + 0.5f);
-}
-
-// A color as RRGGBBAA.
-u32 ToHex(const Color& color) {
-  return (ToByte(color.r) << 24) | (ToByte(color.g) << 16) |
-         (ToByte(color.b) << 8) | ToByte(color.a);
-}
-
-Color ToColor(u32 hex) {
-  return Color(((hex >> 24) & 0xFF) / 255.0f, ((hex >> 16) & 0xFF) / 255.0f,
-               ((hex >> 8) & 0xFF) / 255.0f, (hex & 0xFF) / 255.0f);
-}
-
 u8 ReadKey(const core::Ini& ini, const c8* key, u8 fallback) {
   const c8* value = ini.Get("theme", key);
   if (value == nullptr) return fallback;
@@ -106,35 +89,11 @@ void MainApplication::LoadSettings() {
   core::Ini& ini = GetIni();
   if (ini.Load(kSettingsPath)) {
     Theme& theme = theme_;
-    theme.text_shadow = ini.GetBool("menu", "text_shadow", theme.text_shadow);
-    theme.animations = ini.GetBool("menu", "animations", theme.animations);
-    theme.background_image =
-        ini.GetBool("menu", "background_image", theme.background_image);
-    theme.background_image_opacity =
-        ini.GetInt("menu", "background_image_opacity",
-                   (s32)(theme.background_image_opacity * 100.0f + 0.5f)) /
-        100.0f;
     theme.sounds = ini.GetBool("menu", "sounds", theme.sounds);
-    theme.walk_opacity = ini.GetInt("menu", "walk_opacity",
-                                    (s32)(theme.walk_opacity * 100)) / 100.0f;
-    if (theme.walk_opacity < 0.0f) theme.walk_opacity = 0.0f;
-    if (theme.walk_opacity > 1.0f) theme.walk_opacity = 1.0f;
     const s32 fast_delay = ini.GetInt("menu", "fast_delay", theme.fast_delay);
     if (fast_delay >= 5 && fast_delay <= 120) theme.fast_delay = fast_delay;
+    theme.SetDark(ini.GetBool("menu", "dark", theme.is_dark));
 
-    theme.background_color = ToColor(
-        ini.GetHex("theme", "background", ToHex(theme.background_color)));
-    theme.unselected_text_color = ToColor(
-        ini.GetHex("theme", "text", ToHex(theme.unselected_text_color)));
-    theme.selected_text_color = ToColor(ini.GetHex(
-        "theme", "selected_text", ToHex(theme.selected_text_color)));
-    // A file of an older version has the old default colors: the player did
-    // not choose them, thus the colors of Sango Studio replace them.
-    if (ToHex(theme.background_color) == ToHex(Color(0, 0, 0, 0.75f)) &&
-        ToHex(theme.unselected_text_color) == ToHex(Color(1, 1, 1, 1)) &&
-        ToHex(theme.selected_text_color) == ToHex(Color(1, 0.1f, 0.5f, 1))) {
-      theme.ApplyPreset(Theme::Preset::kDefault);
-    }
     theme.open_sound = ini.GetInt("theme", "open_sound", theme.open_sound);
     theme.close_sound = ini.GetInt("theme", "close_sound", theme.close_sound);
     theme.confirm_sound =
@@ -144,6 +103,9 @@ void MainApplication::LoadSettings() {
     theme.keys[0] = ReadKey(ini, "menu_key_1", theme.keys[0]);
     theme.keys[1] = ReadKey(ini, "menu_key_2", theme.keys[1]);
     theme.keys[2] = ReadKey(ini, "menu_key_3", theme.keys[2]);
+    // The first button is never None: a file of an older version had None
+    // for "START".
+    if (theme.keys[0] == 0) theme.keys[0] = Theme::kStartKey;
 
     // The shortcuts keep only their way: the menu finds the entries again
     // when the first page loads.
@@ -190,8 +152,6 @@ void MainApplication::ResetSettings() {
   SaveSettings();
   sys::File::Delete(SANGO_DATA_PATH(u"layouts.ini"));
   sys::File::Delete(SANGO_DATA_PATH(u"skeleton.ini"));
-  sys::File::Delete(SANGO_DATA_PATH(u"menu_top.tga"));
-  sys::File::Delete(SANGO_DATA_PATH(u"menu_bottom.tga"));
 }
 
 void MainApplication::SaveSettings() {
@@ -202,25 +162,17 @@ void MainApplication::SaveSettings() {
   ini.AddComment("The settings of the menu of the plugin.");
   ini.AddComment("You can change this file. The menu reads it when the game "
                  "starts.");
-  ini.AddComment("Colors: RRGGBBAA in hexadecimal. 1 = on, 0 = off.");
+  ini.AddComment("1 = on, 0 = off.");
 
   ini.AddSection("menu");
-  ini.SetInt("text_shadow", theme_.text_shadow ? 1 : 0);
-  ini.SetInt("animations", theme_.animations ? 1 : 0);
-  ini.SetInt("background_image", theme_.background_image ? 1 : 0);
-  ini.AddComment("The opacity of the background images, in percent.");
-  ini.SetInt("background_image_opacity",
-             (s32)(theme_.background_image_opacity * 100.0f + 0.5f));
+  ini.AddComment("1: the Dark look. 0: the Light look.");
+  ini.SetInt("dark", theme_.is_dark ? 1 : 0);
   ini.SetInt("sounds", theme_.sounds ? 1 : 0);
   ini.AddComment("The frames (60 = 1 second) before a held button goes "
                  "faster: 5 to 120.");
   ini.SetInt("fast_delay", theme_.fast_delay);
-  ini.SetInt("walk_opacity", (s32)(theme_.walk_opacity * 100 + 0.5f));
 
   ini.AddSection("theme");
-  ini.SetHex("background", ToHex(theme_.background_color));
-  ini.SetHex("text", ToHex(theme_.unselected_text_color));
-  ini.SetHex("selected_text", ToHex(theme_.selected_text_color));
   ini.SetInt("open_sound", theme_.open_sound);
   ini.SetInt("close_sound", theme_.close_sound);
   ini.SetInt("confirm_sound", theme_.confirm_sound);
@@ -228,7 +180,7 @@ void MainApplication::SaveSettings() {
   ini.SetInt("error_sound", theme_.error_sound);
   ini.AddComment("The buttons that open the menu: None, Left, Right, Up, "
                  "Down, A, B, X, Y, L, R, Start.");
-  ini.AddComment("None for the three buttons: Start.");
+  ini.AddComment("The first button is never None.");
   for (u32 i = 0; i < SIZE(theme_.keys); i++) {
     c8 key[16];
     snprintf(key, sizeof(key), "menu_key_%lu", (unsigned long)(i + 1));

@@ -55,22 +55,26 @@ void LoadTeamPage(MainApplication& app, void* args) {
      .AddSection("Tools")
      .Add("Whole Party", LoadSaveDataWholeTeamPage)
      .WithDescription("The count, the heal, the HP and the changes of all "
-                      "the team.");
+                      "the team.")
+     .AddSection("Other Places");
+  AddSavePokemonExtras(app);
 }
 
-// The rules of the game for the Pokemon, and the randomizers.
-void LoadPokemonPage(MainApplication& app, void* args) {
-  app.OnChange(AppStatus::Apply)
-     .AddSection("Randomizers")
-     .Add("Randomize Gift Pokemon",
+// The randomizers: gift Pokemon, static encounters, trades.
+void LoadRandomizerPage(MainApplication& app, void* args) {
+  app.Add("Randomize Gift Pokemon",
           overworld::GiftPokemon::GetInstance().randomize_species)
      .Add("Randomize Static Encounters",
           overworld::StaticRandomizer::GetInstance().randomize_species)
      .Add("Randomize Trades",
           overworld::Trade::GetInstance().randomize_species)
      .Add("Show Real Starters",
-          ui::StarterChoice::GetInstance().show_real_pokemon)
-     .AddSection("Rules")
+          ui::StarterChoice::GetInstance().show_real_pokemon);
+}
+
+// The rules of the game for the Pokemon.
+void LoadRulesPage(MainApplication& app, void* args) {
+  app.OnChange(AppStatus::Apply)
      .Add("No EV Limit", pokemon::ItemCustomizer::GetInstance().remove_limit)
      .Add("Summary Editor", AppStatus::GetInstance().is_enabled)
      .WithDescription("On: the summary screen of the party has the Pokemon "
@@ -79,7 +83,6 @@ void LoadPokemonPage(MainApplication& app, void* args) {
      .Add("Legal Summary Editor", AppStatus::GetInstance().is_restricted)
      .WithDescription("On: the summary editor changes only the nature, the "
                       "ability, the form, the IVs, the EVs and the contest "
-                      "values. Off: it changes all the values.")
-      ;
+                      "values. Off: it changes all the values.");
 }
 } // namespace ui

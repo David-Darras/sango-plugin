@@ -913,9 +913,9 @@ private:
     anim_dir_ = 1;
     anim_fades_ = fades;
   }
-  /// The progress of the animation, from 0 to 1 (1 without animations).
+  /// The progress of the animation, from 0 to 1.
   f32 AnimProgress() const {
-    return theme_.animations ? (f32)anim_ / kPieAnimFrames : 1.0f;
+    return (f32)anim_ / kPieAnimFrames;
   }
   /// The same, with a soft stop.
   f32 AnimEase() const {
@@ -1018,7 +1018,7 @@ private:
    * @param value The current value of the entry.
    */
   void DrawPicker(const PageItem& entry, s32 value) const;
-  /// Draws a text, with a shadow when the theme asks for it.
+  /// Draws a text of the menu, faded with the page.
   void DrawLabel(s32 x, s32 y, const c16* text, Color color) const;
 
   static constexpr u32 kMaxEntries = 64;

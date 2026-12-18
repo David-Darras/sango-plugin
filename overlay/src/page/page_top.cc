@@ -27,15 +27,12 @@
  */
 
 #include "battle/patch/extension/game_extension.h"
-#include "core/native/event_manager.h"
 #include "core/patch/game_speed.h"
-#include "studio/features.h"
 #include "core/debug/problems.h"
 #include "savedata/native/pokemon_team.h"
 #include "savedata/native/savedata.h"
 #include "ui/main_application.h"
 #include "ui/page/pages.h"
-#include "ui/performance_overlay.h"
 
 namespace ui {
 // The first page: a circle of eight buttons, the first one on top, then
@@ -62,44 +59,15 @@ void LoadDatabasePage(MainApplication& app, void* args) {
   LoadGameDataPage(app, args);
 }
 
-void ResetEverything(void*) {
-  const s32 removed = core::StudioFeatures::ResetAll();
-  // The menu itself: the theme, the shortcuts, the files of the editors.
-  MainApplication::GetInstance().ResetSettings();
-  PerformanceOverlay::GetInstance().is_enabled = false;
-  if (removed < 0) {
-    MainApplication::GetInstance().ShowToast("The SD card does not answer.");
-  } else {
-    MainApplication::GetInstance().ShowToast("Reset done. Restart the game.");
-  }
-}
-
-void OpenSearchPage(void*) { MainApplication::GetInstance().OpenSearch(); }
-
-// The plugin itself: the menu, the save slots, the diagnostics, the rules.
+// The plugin itself: a circle of folders. The menu settings, what the screen
+// shows, the diagnostics, the log and the utils.
 void LoadToolsPage(MainApplication& app, void* args) {
-  app.AddSection("Menu")
-     .Add("Search", OpenSearchPage)
-     .Add("Plugin Theme", LoadThemePage)
-     .AddSection("Speed")
-     .Add("Show FPS", PerformanceOverlay::GetInstance().is_enabled)
-     .AddSection("Save File")
-     .Add("Slots", LoadSaveSlotsPage)
-     .AddSection("Diagnostics")
-     .Add("Log", LoadLogPage);
+  app.AsPie()
+     .Add("Menu Settings", LoadThemePage);
   // The page shows only when there is something to read in it.
   if (core::Problems::GetCount() != 0) {
     app.Add("Problems", LoadProblemsPage);
   }
-  app.Add("System", LoadSystemPage)
-     .AddSection("Game")
-     .Add("Rules And Randomizers", LoadPokemonPage)
-     .AddSection("Reset")
-     .Add("Reset Everything", ResetEverything)
-     .WithConfirm()
-     .WithDescription("Removes every file of Sango Studio on the SD card, "
-         "takes every feature back to the game, and takes the theme, the "
-         "shortcuts and the editors back to their first state. The logs stay. "
-         "The save slots go too.");
+  AddPluginFolders(app);
 }
 } // namespace ui

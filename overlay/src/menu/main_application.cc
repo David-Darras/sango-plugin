@@ -48,7 +48,6 @@
 #include "ui/theme.h"
 #include "ui/menu_layout.h"
 #include "ui/page/page_common.h"
-#include "ui/widget/image.h"
 
 #ifndef BUFFER_SIZE
 #define BUFFER_SIZE 1024
@@ -66,18 +65,7 @@ const c8* const kCredit = PLUGIN_NAME " Plugin " PLUGIN_VERSION " by " PLUGIN_CR
 // Each DrawText() adds many commands to the command list of the GPU, and
 // the list has a fixed size: about 100 texts in one frame make the game
 // crash (see sys::Graphics::kTextLimit). So the menu draws few texts: one
-// text for each row of keys. Then the shadows of the texts fit.
-
-// The background images of the menu (see Theme::background_image).
-Image& GetTopImage() {
-  static Image image(SANGO_DATA_PATH(u"menu_top.tga"));
-  return image;
-}
-
-Image& GetBottomImage() {
-  static Image image(SANGO_DATA_PATH(u"menu_bottom.tga"));
-  return image;
-}
+// text for each row of keys.
 
 // Returns the number of bytes of `text` (UTF-8) that fit in `max_width` pixels
 // at the current text scale. A text that is too long is cut after its last
@@ -180,10 +168,7 @@ MainApplication MainApplication::instance_ = MainApplication();
 void MainApplication::DrawTop(sys::Graphics& graphics) {
   if (!IsOpened()) return;
 
-  // Read the background images (one file in each frame), and the icons.
-  if (theme_.background_image && !GetTopImage().Prepare()) {
-    GetBottomImage().Prepare();
-  }
+  // Read the icons (one file in each frame).
   IconPool::GetInstance().Prepare();
 
   // Everything is on the bottom screen: the top screen shows the game. Only
@@ -455,12 +440,7 @@ void MainApplication::DrawBottomPage() {
 
   // The opening and the closing fade the screen: 100 % transparent at the
   // first frame.
-  fade_ = (anim_fades_ && theme_.animations) ? AnimProgress() : 1.0f;
-  // The image of the theme, then the color of the theme over it.
-  if (theme_.background_image) {
-    GetBottomImage().DrawCentered(
-        320, 240, Color(1, 1, 1, theme_.background_image_opacity * fade_));
-  }
+  fade_ = anim_fades_ ? AnimProgress() : 1.0f;
   Color background = theme_.background_color;
   background.a *= fade_;
   sys::Graphics::FillScreen(background);
@@ -1010,10 +990,6 @@ void MainApplication::CloseMenu(bool is_minimizing) {
 void MainApplication::RequestClose(bool is_minimizing) {
   if (is_closing_) return;
   theme_.Play(theme_.close_sound);
-  if (!theme_.animations) {
-    FinishClose(is_minimizing);
-    return;
-  }
   // The same animation as the opening, backwards.
   is_closing_ = true;
   close_minimizing_ = is_minimizing;
@@ -1908,7 +1884,7 @@ void MainApplication::DrawPie(u32 selected) const {
   // The logo grows with a small bounce and fades in while the buttons turn.
   f32 logo_size = 84.0f;
   f32 logo_opacity = 1.0f;
-  if (anim_ < kPieAnimFrames && theme_.animations) {
+  if (anim_ < kPieAnimFrames) {
     const f32 p = AnimProgress();
     const f32 bounce = std::sin(p * 3.14159f) * 0.12f;
     logo_size = 84.0f * (0.35f + 0.65f * p + bounce);
@@ -1932,7 +1908,7 @@ void MainApplication::DrawPie(u32 selected) const {
       }
     }
     // The buttons turn around the logo and come to their places.
-    if (anim_ < kPieAnimFrames && theme_.animations) {
+    if (anim_ < kPieAnimFrames) {
       const f32 p = AnimProgress();
       const f32 e = 1.0f - (1.0f - p) * (1.0f - p);
       const f32 angle = (1.0f - e) * -2.4f;
@@ -2373,7 +2349,6 @@ void MainApplication::FinishLoad() {
 }
 
 void MainApplication::StartTransition(s32 direction) {
-  if (!theme_.animations) return;
   transition_ = 1.0f;
   transition_direction_ = direction;
 }
@@ -2382,7 +2357,7 @@ void MainApplication::StepAnimations() {
   // The selection bar goes 45 % of the way to the cursor at each frame: the
   // movement takes about 100 ms.
   const f32 target = 5.0f + (f32)(GetContext().cursor * kLineHeight);
-  if (!theme_.animations || cursor_y_ < 0) {
+  if (cursor_y_ < 0) {
     cursor_y_ = target;
   } else {
     cursor_y_ += (target - cursor_y_) * 0.45f;
@@ -2390,7 +2365,7 @@ void MainApplication::StepAnimations() {
     if (distance < 0.5f && distance > -0.5f) cursor_y_ = target;
   }
 
-  if (theme_.animations && transition_ > 0.02f) {
+  if (transition_ > 0.02f) {
     transition_ *= 0.6f;
   } else {
     transition_ = 0;
@@ -2522,10 +2497,6 @@ bool MainApplication::CheckProcess(uptr vtable) {
 }
 
 bool MainApplication::AreKeysReleased(sys::Controller& controller) {
-  if (theme_.keys[0] == 0) {
-    return controller.IsKeyReleased(Key::kStart);
-  }
-
   bool res = true;
   for (u32 i = 0; i < SIZE(theme_.keys) && theme_.keys[i] != 0; i++) {
     u32 key = 1 << (theme_.keys[i] - 1);
@@ -2533,6 +2504,10 @@ bool MainApplication::AreKeysReleased(sys::Controller& controller) {
   }
   return res;
 }
+
+// The opacity of the background color in walk mode (L + R): the game stays
+// visible behind the page.
+static constexpr f32 kWalkOpacity = 0.25f;
 
 // The logo behind the lines of the top screen (400 x 240).
 static void DrawWatermark() {
@@ -2545,29 +2520,13 @@ void MainApplication::DrawPageBackground() {
   if (app.IsWalking()) {
     // The game stays visible behind the page.
     Color color = app.theme_.background_color;
-    color.a *= app.theme_.walk_opacity;
+    color.a *= kWalkOpacity;
     sys::Graphics::FillScreen(color);
     DrawWatermark();
     return;
   }
-  if (app.theme_.background_image) {
-    GetTopImage().DrawCentered(
-        400, 240, Color(1, 1, 1, app.theme_.background_image_opacity));
-  }
   sys::Graphics::FillScreen(app.theme_.background_color);
   DrawWatermark();
-}
-
-// Draws a text of a line of the page. Only the selected line has a shadow: a
-// shadow costs as much as a text, and the first lines would use the whole
-// budget of the GPU. All the other lines then look the same.
-static void DrawRowText(s32 x, s32 y, const c16* text, Color color,
-                        bool is_selected) {
-  if (is_selected) {
-    DrawMenuText(x, y, text, color);
-  } else {
-    sys::Graphics::DrawText(x, y, text, color);
-  }
 }
 
 void MainApplication::DrawPageItems() {
@@ -2662,7 +2621,7 @@ void MainApplication::DrawPageItems() {
       entry.GetValueText(value);
     }
     if (value[0] == 0 || entry.GetType() == kTypeIdle) {
-      DrawRowText(x, y, name, color, ctx.cursor == i);
+      DrawMenuText(x, y, name, color);
       continue;
     }
     // The values are aligned on the right: the eyes find them faster.
@@ -2672,13 +2631,13 @@ void MainApplication::DrawPageItems() {
     if (x + name_width + kValueGap > value_x) {
       // No space: the value follows the name on the same line.
       entry.GetDisplayValue(name);
-      DrawRowText(x, y, name, color, ctx.cursor == i);
+      DrawMenuText(x, y, name, color);
       continue;
     }
     // Two texts: spaces between the name and the value would add the small
     // error of each space, and push the value out of the screen.
-    DrawRowText(x, y, name, color, ctx.cursor == i);
-    DrawRowText(value_x, y, value, color, ctx.cursor == i);
+    DrawMenuText(x, y, name, color);
+    DrawMenuText(value_x, y, value, color);
 
     // The icon of the value, at half size, on the left of the value.
     const IconKind kind = entry.GetIconKind();

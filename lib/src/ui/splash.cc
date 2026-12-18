@@ -110,7 +110,7 @@ void Splash::DrawTop() {
     DrawCentered(178, 0.6f, line, title);
   }
 
-  // The buttons that open the menu (START when no key is set).
+  // The buttons that open the menu.
   c8 keys[64] = "";
   const c8** names = GetKeyNames();
   for (u32 i = 0; i < SIZE(theme.keys) && theme.keys[i] != 0; i++) {
@@ -118,7 +118,6 @@ void Splash::DrawTop() {
     if (keys[0] != '\0') strncat(keys, " + ", sizeof(keys) - strlen(keys) - 1);
     strncat(keys, names[theme.keys[i]], sizeof(keys) - strlen(keys) - 1);
   }
-  if (keys[0] == '\0') strcpy(keys, "START");
   if (!RomInfo::IsMenuDisabled()) {
     core::Utils::Format(line, u"Press %s to open the menu", keys);
     DrawCentered(RomInfo::HasName() ? 214 : 208, 0.6f, line, text);
