@@ -48,6 +48,7 @@
 #include "savedata/native/pokemon_team.h"
 #include "savedata/native/pss.h"
 #include "savedata/native/record_manager.h"
+#include "savedata/native/super_training.h"
 #include "savedata/native/repel.h"
 #include "savedata/native/settings.h"
 #include "savedata/native/trainer_status.h"
@@ -830,6 +831,33 @@ void LoadSaveDataOverworldMenuPage(MainApplication& app, void* args) {
      .Add("Position", &data.flags, 21, 3);
 }
 
+#ifdef GAME_ORAS
+// The training bags of the player: 12 slots, one kind of bag in each.
+void LoadSaveDataTrainingBagPage(MainApplication& app, void* args) {
+  static u8 bag_idx = 0;
+  static const c8* kBagNames[] = {
+      "None",         "HP Bag S",      "HP Bag M",        "HP Bag L",
+      "Attack Bag S", "Attack Bag M",  "Attack Bag L",    "Defense Bag S",
+      "Defense Bag M", "Defense Bag L", "Sp. Atk Bag S",  "Sp. Atk Bag M",
+      "Sp. Atk Bag L", "Sp. Def Bag S", "Sp. Def Bag M",  "Sp. Def Bag L",
+      "Speed Bag S",  "Speed Bag M",   "Speed Bag L",     "Strength Bag",
+      "Toughen-Up Bag", "Swiftness Bag", "Big-Shot Bag",  "Double-Up Bag",
+      "Team Flare Bag", "Reset Bag",   "Soothing Bag",
+  };
+  auto& data = savedata::SuperTraining::GetInstance();
+
+  app.AddSection("Training Bags")
+     .Add("Slot", bag_idx)
+     .WithBounds(0, savedata::SuperTraining::kMaxBags - 1)
+     .WithRefresh()
+     .Add("Bag", data.bags[bag_idx])
+     .WithArray(kBagNames, SIZE(kBagNames))
+     .WithDescription("The training bag in this slot. None: empty slot. "
+                      "Fill the slots from the first one: the game stops at "
+                      "the first empty slot.");
+}
+#endif
+
 void LoadSaveDataMinigamePage(MainApplication& app, void* args) {
   app.Folded();
   static u32 choice = 0;
@@ -914,7 +942,8 @@ void LoadSaveDataPokemonAmiePage(MainApplication& app, void* args) {
      .WithIcons(IconKind::kPokePuff)
      .WithDescription("The kind of Poké Puff in this slot. 0: no Poké Puff.")
      .AddSection("Other")
-     .Add("Last Opened (Days)", data.last_opened_timestamp);
+     .Add("Last Opened (Days)", data.last_opened_timestamp)
+     .Add("Minigames", LoadSaveDataMinigamePage);
 }
 
 #include "savedata/data/pokedex_form.inc"
@@ -1310,7 +1339,9 @@ void LoadSavePage(MainApplication& app, void* args) {
      .Add("Progress", LoadSaveProgressPage)
      .Add("Pokémon-Amie", LoadSaveDataPokemonAmiePage)
      .Add("O-Power", LoadSaveDataOPowerPage)
-     .Add("Super Training", LoadSaveDataMinigamePage)
+#ifdef GAME_ORAS
+     .Add("Super Training", LoadSaveDataTrainingBagPage)
+#endif
      .Add("PSS", LoadSavePssPage)
      .Add("Slots", LoadSaveSlotsPage);
 }

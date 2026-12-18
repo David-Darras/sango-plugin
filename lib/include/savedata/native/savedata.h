@@ -53,6 +53,7 @@ struct DayCare;
 struct Fusion;
 struct HallOfFame;
 struct BerryTreeManager;
+struct SuperTraining;
 
 /// The save data in memory. Each Get function returns one segment.
 class SaveData {
@@ -76,6 +77,9 @@ public:
   INLINE ItemManager& GetItemManager() { return *(ItemManager*)segments_[1]; }
   INLINE TrainerStatus& GetTrainerStatus() { return *(TrainerStatus*)segments_[17]; }
   INLINE OPowerManager& GetOPowerManager() { return *(OPowerManager*)segments_[25]; }
+  INLINE SuperTraining& GetSuperTraining() {
+    return *(SuperTraining*)segments_[46];
+  }
   INLINE Repel& GetRepel() { return *(Repel*)segments_[31];}
   INLINE HallOfFame& GetHallOfFame() { return *(HallOfFame*)segments_[36]; }
   INLINE OverworldMenu& GetOverworldMenu() { return *(OverworldMenu*)segments_[29]; }
