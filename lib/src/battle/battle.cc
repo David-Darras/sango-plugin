@@ -69,7 +69,7 @@ core::Hook<bool(f32*, uptr, f32, bool)> pokemon_model_frame_box_hook;
 /// The offset of the 3D model of a Pokémon model (PokeModel) in the game (Alpha Sapphire).
 constexpr uptr kModelPointerOffset = 0x1D0;
 #ifdef GAME_ORAS
-constexpr uptr kPokemonModelUpdate = 0x0047748C;
+constexpr uptr kPokemonModelUpdate = GAME_ADDRESS(0, 0x0047748C);
 core::Hook<void(uptr)> pokemon_model_update_hook;
 
 // The game calls the update of a model for a Pokémon whose model was never created (for example in

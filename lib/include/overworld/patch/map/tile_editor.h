@@ -23,6 +23,7 @@
 #pragma once
 
 #include "common.h"
+#include "core/game.h"
 #include "overworld/native/tile.h"
 
 namespace overworld {
@@ -98,7 +99,7 @@ public:
 private:
   static constexpr u32 kMagic = 0x454C4954;
   static constexpr const c16* kFilename =
-      u"sdmc:/luma/plugins/000400000011C500/sango_tiles.bin";
+      u"sdmc:/luma/plugins/" GAME_TITLE_ID u"/sango_tiles.bin";
 
   static bool IsHeapPointer(uptr address);
   static bool IsMapBlock(uptr object);

@@ -9,7 +9,7 @@
 # Use forward slashes (/) in the paths, also on Windows.
 #---------------------------------------------------------------------------------
 
-# The game to build for: ORAS (Alpha Sapphire v1.4) or XY (X v1.5, experimental).
+# The game to build for: ORAS (Alpha Sapphire v1.4), OR (Omega Ruby v1.4) or XY (X v1.5, experimental).
 # GAME := ORAS
 
 # The SD card folder of your emulator.
@@ -22,6 +22,7 @@ EMULATOR := "C:/Program Files/Azahar/azahar.exe"
 
 # Your dump of the game (.3ds, .cci or .cia), one line for each game.
 ORAS_GAME_PATH := "C:/Games/3DS/alpha_sapphire.3ds"
+OR_GAME_PATH   := "C:/Games/3DS/omega_ruby.3ds"
 XY_GAME_PATH   := "C:/Games/3DS/pokemon_x.3ds"
 
 # The FTP server of your console (an FTP application on the 3DS shows its address and port).

@@ -115,6 +115,12 @@ constexpr GameInstruction kGameInstructions[] = {
     {0x0037364C, 0xEBFFBD60}, {0x004A2A34, 0xEBF2C212}};
 constexpr const char* kWrongGame =
     "The plugin needs Pokémon X v1.5.\nInstall the update of the game.";
+#elif defined(GAME_RUBY)
+constexpr GameInstruction kGameInstructions[] = {
+    {0x0038AA94, 0xEBFFBCE8}, {0x004D2984, 0xEBF20255}};
+constexpr const char* kWrongGame =
+    "The plugin needs Pokémon Omega Ruby v1.4.\n"
+    "Install the update of the game.";
 #else
 constexpr GameInstruction kGameInstructions[] = {
     {0x0038AA94, 0xEBFFBCE8}, {0x004D297C, 0xEBF20257}};

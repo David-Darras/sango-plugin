@@ -23,6 +23,8 @@
  */
 
 #include "net/network.h"
+
+#include "core/game.h"
 #include "net/soc.h"
 
 #include <3ds/result.h>
@@ -46,9 +48,9 @@
 #include "system/address.h"
 
 static const c16* kStatusFilename =
-    u"sdmc:/luma/plugins/000400000011C500/net_status.log";
+    u"sdmc:/luma/plugins/" GAME_TITLE_ID u"/net_status.log";
 static const c16* kConfigFilename =
-    u"sdmc:/luma/plugins/000400000011C500/net.txt";
+    u"sdmc:/luma/plugins/" GAME_TITLE_ID u"/net.txt";
 
 static constexpr u32 kWorkerStackSize = 0x8000;
 static constexpr s32 kWorkerPriority = 0x30;

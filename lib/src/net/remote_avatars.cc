@@ -24,6 +24,8 @@
 
 #include "net/remote_avatars.h"
 
+#include "core/game.h"
+
 #include <cmath>
 #include <cstring>
 
@@ -40,7 +42,7 @@
 #include "system/native/file.h"
 
 static const c16* kFlagsFilename =
-    u"sdmc:/luma/plugins/000400000011C500/net_flags.txt";
+    u"sdmc:/luma/plugins/" GAME_TITLE_ID u"/net_flags.txt";
 
 namespace net {
 namespace {

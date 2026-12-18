@@ -6,6 +6,7 @@
 #   make overlay          builds one product (the name of its folder: overlay,
 #                         myhack...)
 #   make GAME=XY          builds for Pokemon X instead of Alpha Sapphire
+#   make GAME=OR          builds for Pokemon Omega Ruby instead of Alpha Sapphire
 #   make run-overlay      builds one product, copies it to the SD card of the
 #                         emulator and starts the game (needs config.mk)
 #   make send-overlay     builds one product and sends it by FTP to the console
@@ -64,6 +65,8 @@ LTO_FLAGS  := $(if $(filter 1,$(LTO)),-flto=auto)
 #---------------------------------------------------------------------------------
 # The target game.
 #   ORAS: Pokemon Alpha Sapphire v1.4 (title id 000400000011C500), the main game.
+#   OR:   Pokemon Omega Ruby v1.4 (title id 000400000011C400): the same code as
+#         ORAS, with the addresses moved (see lib/include/core/game.h).
 #   XY:   Pokemon X v1.5 (title id 0004000000055D00), experimental, overlay only.
 #---------------------------------------------------------------------------------
 #---------------------------------------------------------------------------------
@@ -84,6 +87,11 @@ GAME_DEFINE   := -DGAME_XY
 GAME_PRODUCTS := overlay
 TITLE_ID      := 0004000000055D00
 GAME_PATH     ?= $(XY_GAME_PATH)
+else ifeq ($(GAME),OR)
+GAME_DEFINE   := -DGAME_ORAS -DGAME_RUBY
+GAME_PRODUCTS := $(FOUND_PRODUCTS)
+TITLE_ID      := 000400000011C400
+GAME_PATH     ?= $(OR_GAME_PATH)
 else
 GAME_DEFINE   := -DGAME_ORAS
 GAME_PRODUCTS := $(FOUND_PRODUCTS)
