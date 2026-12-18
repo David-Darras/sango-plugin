@@ -81,7 +81,7 @@ public:
   /// reads a model that it kept: the game can destroy the model.
   static bool IsKnown(const H3dModel* model);
 
-  /// The kind of a model, for a title: "Pokemon Model", "Model"...
+  /// The kind of a model, for a title: "Pokémon Model", "Model"...
   static const c8* GetKindName(const H3dModel* model);
 
   /// Reads the position of a model in the world.

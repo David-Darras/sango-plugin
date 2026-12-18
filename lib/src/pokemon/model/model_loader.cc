@@ -79,33 +79,6 @@ void* g_light_and_set[2] = {};
 // The archive objects of the game that the loader opened (by archive id).
 constexpr u32 kMaxArchiveIds = 512;
 void* g_archives[kMaxArchiveIds] = {};
-
-// A short list of the last steps of the Pokémon that follows. It goes to a text
-// file after each step, so the file shows the last step before a freeze.
-// The writes of the file are slow on some systems (the game stops a moment
-// for each write): the trace is off. Turn it on to look for a freeze.
-constexpr bool kTraceEnabled = false;
-
-void Trace(const c8* text, u32 a = 0, u32 b = 0) {
-  if (!kTraceEnabled) return;
-  constexpr u32 kLines = 24;
-  constexpr u32 kLineSize = 64;
-  static c8 lines[kLines][kLineSize];
-  static u32 count = 0;
-  snprintf(lines[count % kLines], kLineSize, "%lu %s %lu %lu",
-           (unsigned long)count, text, (unsigned long)a, (unsigned long)b);
-  count++;
-  static c8 out[kLines * kLineSize];
-  u32 size = 0;
-  const u32 first = count > kLines ? count - kLines : 0;
-  for (u32 i = first; i < count; i++) {
-    size += snprintf(out + size, sizeof(out) - size, "%s\n",
-                     lines[i % kLines]);
-  }
-  core::MakeDataFolder();
-  sys::File file(u"sdmc:/sango-studio/plugin/follow_trace.txt", true);
-  if (file.IsOpen()) file.Write(out, size);
-}
 } // namespace
 
 bool ModelLoader::LoadOverworldModel(LoadedModel* out, ModelId model_id,
@@ -144,8 +117,6 @@ bool ModelLoader::LoadPokemon(LoadedModel* out, SpeciesId species, FormId form,
                               Gender gender) {
   if (out == nullptr || out->IsLoaded()) return false;
 
-  Trace("before load heap/device KB", core::GameFile::GetFreeHeapMemory(0) / 1024,
-        core::GameFile::GetFreeHeapMemory(1) / 1024);
   renderer::PokemonModelTable table(GetPokemonTable());
   if (!table.IsValid()) return false;
 
@@ -171,20 +142,11 @@ bool ModelLoader::LoadPokemon(LoadedModel* out, SpeciesId species, FormId form,
         ? POKEMON_FILE_SECTION_TEXTURE_SHINY
         : POKEMON_FILE_SECTION_TEXTURE_NORMAL;
 
-  Trace("free before read heap/device KB",
-        core::GameFile::GetFreeMemory(Heap()) / 1024,
-        core::GameFile::GetFreeMemory(DeviceHeap()) / 1024);
   out->model_pack =
       ReadFile(ArchiveId::kPokemonModel,
                pack_top + POKEMON_FILE_SECTION_COMMON, true);
-  Trace("model read heap/device KB",
-        core::GameFile::GetFreeMemory(Heap()) / 1024,
-        core::GameFile::GetFreeMemory(DeviceHeap()) / 1024);
   out->texture_pack =
       ReadFile(ArchiveId::kPokemonModel, pack_top + texture_slot, true);
-  Trace("texture read heap/device KB",
-        core::GameFile::GetFreeMemory(Heap()) / 1024,
-        core::GameFile::GetFreeMemory(DeviceHeap()) / 1024);
 
   out->model_resource = AttachPackEntry(out->model_pack, 0);
   out->texture_resource = AttachPackEntry(out->texture_pack, 0);
@@ -339,7 +301,6 @@ void ModelLoader::ForgetGameMemory() {
 
 void ModelLoader::Discard(LoadedModel* entry) {
   if (entry == nullptr) return;
-  if (entry->IsLoaded()) Trace("discard");
   Untrack(entry);
   *entry = LoadedModel{};
   // A new scene needs a new light.
@@ -379,13 +340,10 @@ void ModelLoader::ReleaseLight(void* scene) {
       return; // Another Pokémon model uses the light.
     }
   }
-  Trace("light: set null");
   core::GameFunction<void(void*, s32, void*)>::Call(
       renderer::address::kSceneSetLightSet, scene, kPokemonLightSet, nullptr);
-  Trace("light: remove node");
   core::GameFunction<void(void*, void*)>::Call(
       renderer::address::kSceneRemoveNodeFromCalc, scene, g_light_and_set[0]);
-  Trace("light: removed");
   g_light_scene = nullptr;
 #else
   (void)scene;
@@ -400,23 +358,15 @@ void ModelLoader::ReleasePacks(LoadedModel* entry) {
   FreeBuffer(entry->texture_pack);
   FreeBuffer(entry->motion_pack);
   FreeBuffer(entry->amie_pack);
-  Trace("packs freed heap/device KB",
-        core::GameFile::GetFreeMemory(Heap()) / 1024,
-        core::GameFile::GetFreeMemory(DeviceHeap()) / 1024);
 }
 
 void ModelLoader::Drop(LoadedModel* entry) {
   if (entry == nullptr) return;
-  if (entry->IsLoaded()) Trace("drop");
   DestroyMotion(entry);
-  if (entry->IsLoaded()) Trace("drop: motion destroyed");
   void* scene = Scene();
   if (entry->model != nullptr && scene != nullptr) {
-    Trace("drop: unregister");
     renderer::Scene::Unregister(scene, entry->model);
-    Trace("drop: destroy");
     entry->model->Destroy();
-    Trace("drop: remove data");
     if (entry->model_resource != nullptr && !entry->is_resource_shared) {
       entry->model_resource->RemoveData();
     }
@@ -424,7 +374,6 @@ void ModelLoader::Drop(LoadedModel* entry) {
       entry->texture_resource->RemoveData();
     }
     ReleasePacks(entry);
-    Trace("drop: done");
   }
   Untrack(entry);
   *entry = LoadedModel{};
@@ -647,8 +596,6 @@ void ModelLoader::AttachMotion(LoadedModel* out, u32 pack_top) {
   }
   out->next_action_frames =
       kQuietFramesMin + core::Utils::GetRandomValue(kQuietFramesRandom);
-  Trace("loaded heap/device KB", core::GameFile::GetFreeHeapMemory(0) / 1024,
-        core::GameFile::GetFreeHeapMemory(1) / 1024);
 #else
   (void)out;
   (void)pack_top;
@@ -660,11 +607,9 @@ void* ModelLoader::ActiveMotion(const LoadedModel& entry) {
                                                       : entry.motion;
 }
 
-void ModelLoader::TraceStep(const c8* text, u32 a, u32 b) { Trace(text, a, b); }
 
 void ModelLoader::BackToIdle(LoadedModel* entry) {
 #ifdef GAME_ORAS
-  Trace("idle");
   entry->is_amie = false;
   entry->is_one_shot = false;
   ModelMotion::Play(entry->motion, 0);
@@ -684,11 +629,8 @@ bool ModelLoader::StartAction(LoadedModel* entry, u32 kind) {
   // A model can miss some animations: try a few.
   for (u32 attempt = 0; attempt < 4; attempt++) {
     const s32 type = list[core::Utils::GetRandomValue(count)];
-    Trace("try", use_amie ? 1 : 0, type);
     if (!ModelMotion::IsAvailable(motion, type)) continue;
-    Trace("available");
     if (!ModelMotion::Play(motion, type)) continue;
-    Trace("playing");
     ModelMotion::SetLoop(motion, false);
     entry->is_amie = use_amie;
     entry->is_one_shot = true;
@@ -704,14 +646,11 @@ bool ModelLoader::StartAction(LoadedModel* entry, u32 kind) {
 void ModelLoader::Act(LoadedModel* entry, bool use_amie) {
 #ifdef GAME_ORAS
   if (entry == nullptr || entry->motion == nullptr) return;
-  Trace("act", use_amie ? 1 : 0);
   StartAction(entry, use_amie ? 1 : 0);
   entry->quiet_frames = 0;
-  Trace("cry", static_cast<u32>(entry->species), static_cast<u32>(entry->form));
   core::GameFunction<void(u32, u32, u32, u32, bool)>::Call(
       address::kPlayCry, 0,
       static_cast<u32>(entry->species), static_cast<u32>(entry->form), 0, false);
-  Trace("cry played");
   // The cry is quiet in the overworld: raise the volume of the voice 0.
   if (READ32(address::kVoiceManager + 12) > 0) {
     u8* voice = reinterpret_cast<u8*>(READ32(address::kVoicePlayers));
@@ -733,8 +672,6 @@ void ModelLoader::UpdateMotions() {
   static u32 frame = 0;
   UpdatePokemonLight();
   if (++frame % 60 == 0) {
-    Trace("alive heap/device KB", core::GameFile::GetFreeHeapMemory(0) / 1024,
-          core::GameFile::GetFreeHeapMemory(1) / 1024);
   }
   for (u32 i = 0; i < context.loaded_count_; ++i) {
     LoadedModel* entry = context.loaded_[i];

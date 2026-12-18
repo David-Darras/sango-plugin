@@ -236,9 +236,9 @@ void LoadSpeciesDataPage(MainApplication& app, void* args) {
      .AddAbility("Ability 2", data.ability[1])
      .AddAbility("Hidden Ability", data.ability[2]);
 
-  app.AddSection("Wild Pokemon")
+  app.AddSection("Wild Pokémon")
      .Add("Catch Rate", data.catch_rate)
-     .WithDescription("3: hard to catch (legendary Pokemon). 255: easy to "
+     .WithDescription("3: hard to catch (legendary Pokémon). 255: easy to "
                       "catch.")
      .AddItem("Held Item (50%)", data.held_item_50)
      .AddItem("Held Item (5%)", data.held_item_5)
@@ -372,14 +372,14 @@ void LoadItemDataPage(MainApplication& app, void* args) {
      .Add("Reset This Item", ResetItem)
 
      .AddSection("Use")
-     .Add("Use On A Pokemon", data.use_on_pokemon)
+     .Add("Use On A Pokémon", data.use_on_pokemon)
      .Add("Overworld Function", data.overworld_function)
      .Add("Battle Function", data.battle_function)
      .Add("Item Type", data.item_type)
      .ITEM_BITS("Consumed On Use", 14, 4, 4)
      .WithDescription("0: the item is consumed. Another value: it stays.")
 
-     .AddSection("Held By A Pokemon")
+     .AddSection("Held By A Pokémon")
      .Add("Hold Effect", data.hold_effect)
      .Add("Hold Effect Power", data.power)
      .ITEM_BITS("Consumed In Battle", 14, 0, 4)

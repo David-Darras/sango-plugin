@@ -118,7 +118,6 @@ void TraceState(u32 state) {
   static u32 last_state = 0xFFFF;
   if (state == last_state) return;
   last_state = state;
-  pokemon::ModelLoader::TraceStep("state", state, g_frame);
 }
 
 void UpdateFollowingPokemon() {
@@ -182,7 +181,6 @@ void UpdateFollowingPokemon() {
   }
   if (g_wants_follower && g_frame >= g_ready_frame &&
       !g_my_1st_pokemon.IsLoaded()) {
-    pokemon::ModelLoader::TraceStep("spawn", g_frame);
     if (!pokemon::FollowingModel::Spawn()) g_ready_frame = g_frame + 60;
   }
   if (!g_my_1st_pokemon.IsLoaded()) return;

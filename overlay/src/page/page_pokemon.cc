@@ -62,7 +62,7 @@ void LoadTeamPage(MainApplication& app, void* args) {
 
 // The randomizers: gift Pokemon, static encounters, trades.
 void LoadRandomizerPage(MainApplication& app, void* args) {
-  app.Add("Randomize Gift Pokemon",
+  app.Add("Randomize Gift Pokémon",
           overworld::GiftPokemon::GetInstance().randomize_species)
      .Add("Randomize Static Encounters",
           overworld::StaticRandomizer::GetInstance().randomize_species)
@@ -77,7 +77,7 @@ void LoadRulesPage(MainApplication& app, void* args) {
   app.OnChange(AppStatus::Apply)
      .Add("No EV Limit", pokemon::ItemCustomizer::GetInstance().remove_limit)
      .Add("Summary Editor", AppStatus::GetInstance().is_enabled)
-     .WithDescription("On: the summary screen of the party has the Pokemon "
+     .WithDescription("On: the summary screen of the party has the Pokémon "
                       "editor ({Y} starts it). Off: the summary screen is the "
                       "one of the game.")
      .Add("Legal Summary Editor", AppStatus::GetInstance().is_restricted)

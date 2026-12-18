@@ -63,11 +63,11 @@ void HealerFollower::AddCharacter() {
 
 void HealerFollower::Talk(script::Context& script) {
   script::Conversation talk(script);
-  script.Talk(u"Hello! Would you like me to heal your Pokemon?");
+  script.Talk(u"Hello! Would you like me to heal your Pokémon?");
   if (script.AskYesNo()) {
     savedata::PokemonTeam::GetInstance().HealAllPokemons();
     script.PlayJingle(script::kJingleLevelUp);
-    script.Talk(u"Your Pokemon are fully healed. See you soon!");
+    script.Talk(u"Your Pokémon are fully healed. See you soon!");
   } else {
     script.Talk(u"Take care!");
   }

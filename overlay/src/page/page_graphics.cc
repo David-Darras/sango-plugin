@@ -105,7 +105,7 @@ void LoadScreenshotPage(MainApplication& app, void* args) {
 
 void LoadFiltersPage(MainApplication& app, void* args) {
   auto& ctx = renderer::ModelFilter::GetInstance();
-  app.Add("Pokemon", ctx.filter)
+  app.Add("Pokémon", ctx.filter)
      .WithArray(FILTERS, SIZE(FILTERS))
      .WithDescription("In battle and in the menus.")
      .Add("Trainers", ctx.trainer_filter)

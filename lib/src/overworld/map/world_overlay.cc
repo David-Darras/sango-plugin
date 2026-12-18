@@ -562,7 +562,7 @@ void WorldOverlay::DrawLegend() {
   const Entry entries[] = {
       {!hide_tiles, ColorOf(kWall, 0.9f), u"Wall"},
       {!hide_tiles, ColorOf(kWater, 0.9f), u"Water"},
-      {!hide_tiles, ColorOf(kEncounter, 0.9f), u"Wild Pokemon"},
+      {!hide_tiles, ColorOf(kEncounter, 0.9f), u"Wild Pokémon"},
       {show_trainer_blockers, ColorOf(kBlocker, 0.9f), u"Blocks trainers"},
       {show_decoration_spots, ColorOf(kDecoration, 0.9f), u"Decorations"},
       {show_plain_tiles, Color(1.0f, 1.0f, 0.85f, 0.6f), u"Plain tile"},

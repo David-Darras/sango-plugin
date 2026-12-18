@@ -33,7 +33,7 @@ const char* VIDEO_NAMES[] = {
     "Title Omega Ruby", // 2
     "Title Alpha Sapphire", // 3
     "Truck Look At Pokedex", // 4
-    "Truck Show Pokemon", // 5
+    "Truck Show Pokémon", // 5
     "Truck Open Doors", // 6
     "Truck Jump Outside", // 7
     "", // 8
@@ -92,11 +92,11 @@ const char* VIDEO_NAMES[] = {
     "Evolution", // 61
     "Evolution 2", // 62
     "Evolution 3", // 63
-    "Receive Pokemon", // 64
-    "Receive Pokemon 2", // 65
-    "Send Pokemon", // 66
-    "Pokemon Exchange Red", // 67
-    "Pokemon Exchange Blue", // 68
+    "Receive Pokémon", // 64
+    "Receive Pokémon 2", // 65
+    "Send Pokémon", // 66
+    "Pokémon Exchange Red", // 67
+    "Pokémon Exchange Blue", // 68
     "Black Lines", // 69
     "Black Lines 2", // 70
     "", // 71
@@ -164,8 +164,8 @@ void LoadTitleScreenPage(MainApplication& app, void* args) {
      .Add("Bottom Video", title_screen.bottom_video)
      .WithArray(VIDEO_NAMES, SIZE(VIDEO_NAMES))
      .WithBounds(0, SIZE(VIDEO_NAMES) - 1)
-     .AddSpecies("Pokemon Cry", title_screen.pokemon_cry_species)
-     .Add("Pokemon Cry Volume", title_screen.pokemon_cry_volume)
+     .AddSpecies("Pokémon Cry", title_screen.pokemon_cry_species)
+     .Add("Pokémon Cry Volume", title_screen.pokemon_cry_volume)
      .WithFactor(0.1f)
      .WithBounds(0, 1)
      .AddSection("New Game")

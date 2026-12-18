@@ -40,6 +40,8 @@ enum class IconKind : u8 {
   /// other values have no icon.
   kStatus,
   kLanguage, ///< The value is a language (1: Japanese to 8: Korean).
+  /// The value is a Poké Puff of Pokémon-Amie (1 to 26). 0 has no icon.
+  kPokePuff,
 };
 
 /// The state of an icon in IconPool.
@@ -156,7 +158,8 @@ private:
    *        the Pokémon icons).
    * @return false when the image has a format that the pool cannot read.
    */
-  bool WriteImage(Slot& slot, const u8* file, u32 size, bool is_palette);
+  bool WriteImage(Slot& slot, const u8* file, u32 size, bool is_palette,
+                  u32 shrink = 1);
 
   Slot slots_[kSlotCount];
   bool is_used_ = false; ///< Request() was called one time.

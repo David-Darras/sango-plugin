@@ -477,6 +477,8 @@ void IconPool::LoadFileIcon(Slot& slot) {
   ArchiveId archive;
   u32 file_id;
   u32 item = slot.wanted_id;
+  u32 shrink = 1;
+  bool is_palette = true;
   switch (slot.wanted_kind) {
     case IconKind::kBall:
       if (item >= SIZE(kBallItems)) {
@@ -518,6 +520,17 @@ void IconPool::LoadFileIcon(Slot& slot) {
         file_id = kPokemonIconFiles[item];
       }
       break;
+    case IconKind::kPokePuff:
+      // The picture of a Poké Puff is 40 x 40 pixels: it shrinks by 2.
+      if (item == 0) {
+        slot.SetEmpty();
+        return;
+      }
+      archive = ArchiveId::kPokemonAmiePokePuff;
+      file_id = item - 1;
+      shrink = 2;
+      is_palette = false;
+      break;
     default:
       slot.SetEmpty();
       return;
@@ -528,7 +541,7 @@ void IconPool::LoadFileIcon(Slot& slot) {
   u32 size = 0;
   auto* file = core::GameFile::Read(archive, file_id, true,
                                                    &size);
-  if (file == nullptr || !WriteImage(slot, file, size, true)) {
+  if (file == nullptr || !WriteImage(slot, file, size, is_palette, shrink)) {
     if (error_count++ < 4) {
       Log::Print(u"Icon %u/%lu: %s", (unsigned)archive, file_id,
                             file == nullptr       ? "no file"
@@ -623,7 +636,7 @@ void IconPool::LoadLayoutIcons(IconKind kind) {
 }
 
 bool IconPool::WriteImage(Slot& slot, const u8* file, u32 size,
-                          bool is_palette) {
+                          bool is_palette, u32 shrink) {
   if (slot.texture == nullptr || size <= kFooterSize) return false;
   const u8* footer = file + size - kFooterSize;
   if (ReadU32(footer) != kFooterSignature) return false;
@@ -634,9 +647,10 @@ bool IconPool::WriteImage(Slot& slot, const u8* file, u32 size,
   const u32 texture_height = GetTextureSize(height);
   const u32 data_size = size - kFooterSize;
 
-  // The icon goes in the center of the texture.
-  const s32 offset_x = ((s32)kWidth - (s32)width) / 2;
-  const s32 offset_y = ((s32)kHeight - (s32)height) / 2;
+  // The icon goes in the center of the texture. With `shrink`, only one
+  // pixel of each `shrink` x `shrink` square shows.
+  const s32 offset_x = ((s32)kWidth - (s32)(width / shrink)) / 2;
+  const s32 offset_y = ((s32)kHeight - (s32)(height / shrink)) / 2;
   memset(g_pixels, 0, sizeof(g_pixels));
 
   if (format == kFormatEtc1a4) {
@@ -682,8 +696,9 @@ bool IconPool::WriteImage(Slot& slot, const u8* file, u32 size,
       x += (tile % (texture_width / 8)) * 8;
       y += (tile / (texture_width / 8)) * 8;
       if (x >= width || y >= height) continue;
-      const s32 target_x = (s32)x + offset_x;
-      const s32 target_y = (s32)y + offset_y;
+      if (x % shrink != 0 || y % shrink != 0) continue;
+      const s32 target_x = (s32)(x / shrink) + offset_x;
+      const s32 target_y = (s32)(y / shrink) + offset_y;
       if (target_x < 0 || target_y < 0 || target_x >= kWidth ||
           target_y >= kHeight) {
         continue;

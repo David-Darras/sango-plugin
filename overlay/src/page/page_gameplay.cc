@@ -48,8 +48,8 @@ static const c8* kEncounterModeNames[] = {"Normal", "Never", "Always"};
 static void LoadEncountersPage(MainApplication& app, void* args) {
   app.Add("Encounter Mode", overworld::WildEncounter::GetInstance().mode)
      .WithArray(kEncounterModeNames, SIZE(kEncounterModeNames))
-     .WithDescription("Normal: the game decides. Never: no wild Pokemon. "
-         "Always: a wild Pokemon at each step in the grass.");
+     .WithDescription("Normal: the game decides. Never: no wild Pokémon. "
+         "Always: a wild Pokémon at each step in the grass.");
 #ifdef GAME_ORAS
   app.Add("Tall Grass Everywhere",
           overworld::TallGrass::GetInstance().everywhere)
@@ -84,8 +84,8 @@ static void LoadFollowersPage(MainApplication& app, void* args) {
   auto& swarm = overworld::PlayerCheats::GetInstance();
 #ifdef GAME_ORAS
   app.OnChange(ApplyFollower);
-  app.Add("Following Pokemon", FollowingPokemonSwitch())
-     .WithDescription("Your first Pokemon walks behind you. Off when "
+  app.Add("Following Pokémon", FollowingPokemonSwitch())
+     .WithDescription("Your first Pokémon walks behind you. Off when "
          "Flight or Ride is on.")
      .AddSection("Healer Follower")
      .Add("Is Enabled",
@@ -104,13 +104,13 @@ static void LoadFollowersPage(MainApplication& app, void* args) {
 // The folder of the flight on a Pokemon.
 static void LoadFlightPage(MainApplication& app, void* args) {
   app.OnChange(overworld::PokemonFlight::ApplyFlight)
-     .Add("Fly On A Pokemon",
+     .Add("Fly On A Pokémon",
           overworld::PokemonFlight::GetInstance().is_enabled)
      .WithDescription("L + R: take off or land. R up, L down.")
-     .AddSpecies("Flying Pokemon",
+     .AddSpecies("Flying Pokémon",
                  overworld::PokemonFlight::GetInstance().species)
      .WithBounds(1, static_cast<u32>(SpeciesId::kCount) - 1)
-     .Add("Flight Pokemon Size", overworld::PokemonFlight::GetInstance().scale)
+     .Add("Flight Pokémon Size", overworld::PokemonFlight::GetInstance().scale)
      .WithFactor(0.1f)
      .Add("Flight Speed", overworld::PokemonFlight::GetInstance().speed)
      .WithFactor(0.25f)
@@ -121,13 +121,13 @@ static void LoadFlightPage(MainApplication& app, void* args) {
 // The folder of the ride on a Pokemon.
 static void LoadRidePage(MainApplication& app, void* args) {
   app.OnChange(overworld::PokemonFlight::ApplyRide)
-     .Add("Ride A Pokemon",
+     .Add("Ride A Pokémon",
           overworld::PokemonFlight::GetInstance().is_ride_enabled)
      .WithDescription("L + R: get on or off.")
-     .AddSpecies("Riding Pokemon",
+     .AddSpecies("Riding Pokémon",
                  overworld::PokemonFlight::GetInstance().ride_species)
      .WithBounds(1, static_cast<u32>(SpeciesId::kCount) - 1)
-     .Add("Ride Pokemon Size",
+     .Add("Ride Pokémon Size",
           overworld::PokemonFlight::GetInstance().ride_scale)
      .WithFactor(0.05f)
      .Add("Ride Speed", overworld::PokemonFlight::GetInstance().ride_speed)

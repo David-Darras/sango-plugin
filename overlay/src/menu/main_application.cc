@@ -2511,8 +2511,8 @@ static constexpr f32 kWalkOpacity = 0.25f;
 
 // The logo behind the lines of the top screen (400 x 240).
 static void DrawWatermark() {
-  constexpr s32 kSide = 64;
-  DrawLogo((400 - kSide) / 2, (240 - kSide) / 2, kSide, 0.8f);
+  constexpr s32 kSide = 32;
+  DrawLogo((400 - kSide) / 2, (240 - kSide) / 2, kSide, 1);
 }
 
 void MainApplication::DrawPageBackground() {

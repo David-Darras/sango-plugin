@@ -831,57 +831,6 @@ static bool ItemDataIsRegistered(u32 file_id) {
   return false;
 }
 
-// Writes a line "code file size" in sdmc:/sango-studio/overworld/model/trace.log. It shows
-// how the game reads the files that the SD card replaces. The codes: 1 size
-// of a file, 2 information of a file, 3 read in a thread, 4 read with the
-// offset.
-static LightLock trace_lock = 1;
-
-// The trace is off: the writes of a file slow the game down.
-static constexpr bool kTraceEnabled = false;
-
-static void WriteTrace(u32 what, u32 file_id, u32 size) {
-  if (!kTraceEnabled) return;
-  static sys::File file;
-  static bool opened = false;
-  static u32 lines = 0;
-  if (lines >= 600) return;
-  // Threads of the game write here at the same time on a console.
-  LightLock_Lock(&trace_lock);
-  if (lines < 600) {
-    if (!opened) {
-      opened = true;
-      // The folders may not be there (a user who has no overworld models).
-      sys::File::CreateDirectory(u"sdmc:/sango-studio");
-      sys::File::CreateDirectory(u"sdmc:/sango-studio/overworld");
-      sys::File::CreateDirectory(u"sdmc:/sango-studio/overworld/model");
-      file.Open(u"sdmc:/sango-studio/overworld/model/trace.log");
-    }
-    if (file.IsOpen()) {
-      lines++;
-      file.WriteText(u"%u %u %u\n", what, file_id, size);
-    }
-  }
-  LightLock_Unlock(&trace_lock);
-}
-
-static void Trace(OverrideSet* set, u32 what, u32 file_id, u32 size) {
-  if (set == nullptr) return;
-  // The sets of the item icons, of the item data and of the studio are in
-  // memory: no log.
-  if (set->token == kItemIconToken || set->archive == ArchiveId::kItemData ||
-      set->token == kStudioToken) {
-    return;
-  }
-  WriteTrace(what, file_id, size);
-}
-
-// A line for a file of the models that the species add (the numbers of these
-// files are after the last file of the archive), whatever the set.
-static void TraceId(u32 what, u32 file_id, u32 size) {
-  if (file_id >= 8000 && file_id < 20000) WriteTrace(what, file_id, size);
-}
-
 static constexpr u32 kSpeciesTableFile = 0;
 
 static void ServeLz(OverrideSet& set, u32 file_id, void* buffer, u32 size) {
@@ -889,7 +838,6 @@ static void ServeLz(OverrideSet& set, u32 file_id, void* buffer, u32 size) {
   Utils::Format(path, set.file_format, file_id);
   sys::File file;
   if (!OpenSd(&file, path)) {
-    Trace(&set, 11, file_id, size);
     return;
   }
   u32 raw = 0;
@@ -914,7 +862,6 @@ static void ServeLz(OverrideSet& set, u32 file_id, void* buffer, u32 size) {
   }
   file.Close();
   // The size of the data in the file and the bytes written to the buffer.
-  Trace(&set, 12, raw, static_cast<u32>(out - static_cast<u8*>(buffer)));
 }
 
 static OverrideSet& GetItemIconSet() {
@@ -1168,7 +1115,6 @@ static u32 ReplacedSize(OverrideSet* set, u32 file_id) {
 }
 
 u32 Archive::GetFileSizeHook(u32* archive, u32 file_id) {
-  TraceId(30, file_id, 0);
   file_id = RemapItemFile(archive, file_id);
   file_id = ReplacedStreamFile(archive, file_id);
   file_id = RateWithTable(archive, file_id);
@@ -1179,14 +1125,12 @@ u32 Archive::GetFileSizeHook(u32* archive, u32 file_id) {
   OverrideSet* set = FindSet(archive, file_id);
   const u32 replaced = ReplacedSize(set, file_id);
   if (replaced) {
-    Trace(set, 1, file_id, replaced);
     return replaced;
   }
   return get_file_size_hook(archive, file_id);
 }
 
 u32 Archive::GetFileSizeHook2(u32* archive, u32 file_id) {
-  TraceId(31, file_id, 0);
   file_id = RemapItemFile(archive, file_id);
   file_id = ReplacedStreamFile(archive, file_id);
   file_id = RateWithTable(archive, file_id);
@@ -1197,21 +1141,18 @@ u32 Archive::GetFileSizeHook2(u32* archive, u32 file_id) {
   OverrideSet* set = FindSet(archive, file_id);
   const u32 replaced = ReplacedSize(set, file_id);
   if (replaced) {
-    Trace(set, 1, file_id, replaced);
     return replaced;
   }
   return get_file_size2_hook(archive, file_id);
 }
 
 void Archive::GetInfoHook(u32* archive, u32 file_id, u32* info) {
-  TraceId(32, file_id, 0);
   file_id = RemapItemFile(archive, file_id);
   file_id = ReplacedStreamFile(archive, file_id);
   file_id = RateWithTable(archive, file_id);
   OverrideSet* set = FindSet(archive, file_id);
   const u32 replaced = info != nullptr ? ReplacedSize(set, file_id) : 0;
   if (replaced) {
-    Trace(set, 2, file_id, replaced);
     info[0] = info[1] = replaced;
     info[2] = set->token | file_id;
     return;
@@ -1284,7 +1225,6 @@ void Archive::SeekHook(u32* archive, u32 file_id, u32 offset) {
   if (set != nullptr && set->whole_file && ReplacedSize(set, id) != 0) {
     // The game must not move to this file in its own archive: there is no such
     // place, and the game stops with an error.
-    Trace(set, 9, id, offset);
     SetCursor(archive, set, id, offset);
     return;
   }
@@ -1312,7 +1252,6 @@ u32 Archive::ReadNextHook(u32* archive, u32 size, void* buffer) {
 
 void Archive::ReadHook(u32* archive, u32 offset, u32 size,
                                 void* buffer, u32* read) {
-  if (offset >= 0x40000000) WriteTrace(37, offset, size);
   // The Pokédex data file of Sango Studio: a fake offset in the archive of the
   // Pokédex data (a real offset of this small archive never has this value).
   if (IsArchive(archive, ArchiveId::kPokedexData) &&
@@ -1334,7 +1273,6 @@ void Archive::ReadHook(u32* archive, u32 offset, u32 size,
         continue;
       }
       if (!IsArchive(archive, small.archive)) continue;
-      Trace(&small, 4, offset & ~kStudioMask, size);
       ServeFile(small, offset & ~kStudioMask, buffer, size);
       SetCursor(archive, &small, offset & ~kStudioMask, size);
       if (read != nullptr) *read = size;
@@ -1349,11 +1287,9 @@ void Archive::ReadHook(u32* archive, u32 offset, u32 size,
         file_id == kSpeciesTableFile) {
       ServeRaw(buffer, size);
     } else if (set->whole_file) {
-      Trace(set, 4, file_id, size);
       ServeFile(*set, file_id, buffer, size);
       SetCursor(archive, set, file_id, size);
     } else {
-      Trace(set, 6, file_id, size);
       ServeLz(*set, file_id, buffer, size);
     }
     if (read != nullptr) *read = size;
@@ -1365,7 +1301,6 @@ void Archive::ReadHook(u32* archive, u32 offset, u32 size,
 }
 
 u32 Archive::LoadDataHook2(u32* archive, u32 file_id, void* buffer) {
-  TraceId(33, file_id, 0);
   file_id = RemapItemFile(archive, file_id);
   file_id = ReplacedStreamFile(archive, file_id);
   file_id = RateWithTable(archive, file_id);
@@ -1380,7 +1315,6 @@ u32 Archive::LoadDataHook2(u32* archive, u32 file_id, void* buffer) {
     // The game reads the whole file at once (a small file, for example).
     const u32 size = OverrideSize(*set, file_id);
     if (size) {
-      Trace(set, 5, file_id, size);
       ServeFile(*set, file_id, buffer, size);
       return size;
     }
@@ -1393,7 +1327,6 @@ u32 Archive::LoadDataHook2(u32* archive, u32 file_id, void* buffer) {
     }
     const u32 size = OverrideSize(*set, file_id);
     if (size) {
-      Trace(set, 7, file_id, LzStoreSize(size));
       ServeLz(*set, file_id, buffer, LzStoreSize(size));
       return LzStoreSize(size);
     }
@@ -1409,14 +1342,12 @@ u32 Archive::LoadDataHook2(u32* archive, u32 file_id, void* buffer) {
 
 void* Archive::LoadCompressedHook(u32* archive, u32 file_id, void* heap_work,
                                   void* heap_data, s32 align, u32* out_size) {
-  TraceId(34, file_id, 0);
   file_id = RemapItemFile(archive, file_id, false);
   file_id = ReplacedStreamFile(archive, file_id);
   OverrideSet* set = FindSet(archive, file_id);
   if (set != nullptr && !set->whole_file) {
     const u32 size = OverrideSize(*set, file_id);
     if (size) {
-      Trace(set, 10, file_id, size);
       void* buffer = core::GameFunction<void*(void*, u32, u32)>::Call(
           sys::address::kHeapAlloc, heap_data, size, align ? align : 4);
       if (buffer != nullptr) {
@@ -1473,7 +1404,6 @@ static bool FileStartAsyncReadHook(void* file, void* heap, const c16* filename,
                                    void* buffer, u32 priority, void* callback,
                                    void* work) {
   OverrideSet* set = FindSetByToken(offset);
-  if (offset >= 0x40000000) WriteTrace(38, offset, size);
   // The Pokédex data file of the studio: its fake offset is only valid in the
   // file of the Pokédex data (the id 132 is the file a/1/3/2).
   if (set == nullptr && (offset & kStudioMask) == kStudioToken &&
@@ -1505,7 +1435,6 @@ static bool FileStartAsyncReadHook(void* file, void* heap, const c16* filename,
   if (set != nullptr && set->whole_file) {
     static u32 scratch[4];
     const u32 file_id = offset & (IsSmallToken(set->token) ? ~kStudioMask : kFileIdMask);
-    Trace(set, 3, file_id, size);
     ServeFile(*set, file_id, buffer, size);
     return file_async_read_hook(file, heap, filename, 0, 4, 4, scratch,
                                 priority, callback, work);
@@ -1520,7 +1449,6 @@ static bool FileStartAsyncReadHook(void* file, void* heap, const c16* filename,
         file_id == kSpeciesTableFile) {
       ServeRaw(buffer, size);
     } else {
-      Trace(set, 8, file_id, size);
       ServeLz(*set, file_id, buffer, size);
     }
     return file_async_read_hook(file, heap, filename, 0, 4, 4, scratch_models,
@@ -1634,7 +1562,6 @@ bool Archive::IsArchive(const ArchiveInput* input, const ArchiveId archive_id) {
 bool Archive::ReadFileAsync2(u32* archive, void* heap, u32 file_id,
                                   void* buffer,
                                   u32 p4, u32 p5, u32 p6) {
-  TraceId(35, file_id, 0);
   auto& feat = GetInstance();
   file_id = RemapItemFile(archive, file_id);
   file_id = ReplacedStreamFile(archive, file_id);
@@ -1645,7 +1572,6 @@ bool Archive::ReadFileAsync2(u32* archive, void* heap, u32 file_id,
 }
 
 bool Archive::ReadFileAsync(void* file_manager, ArchiveInput* input) {
-  TraceId(36, input->file_id, 0);
   auto& feat = GetInstance();
   battle::EffectStyles::TrackRead(input);
   input->file_id = ReplacedQueuedFile(input, input->file_id);

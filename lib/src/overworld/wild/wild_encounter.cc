@@ -140,7 +140,7 @@ void WildEncounter::ApplyTables(MapId map_id, EncounterData* data) {
     if (data->GetRate(table.method) == 0) {
       // The map has no wild Pokémon for this method: the game never reads
       // the table.
-      ui::Log::Print(u"map %u: no wild Pokemon for method %u",
+      ui::Log::Print(u"map %u: no wild Pokémon for method %u",
                      static_cast<u32>(map_id),
                      static_cast<u32>(table.method));
       continue;
@@ -155,7 +155,7 @@ void WildEncounter::ApplyTables(MapId map_id, EncounterData* data) {
       places[place].max_level =
           slot.max_level < slot.min_level ? slot.min_level : slot.max_level;
     }
-    ui::Log::Print(u"map %u: table applied, method %u, %u Pokemon",
+    ui::Log::Print(u"map %u: table applied, method %u, %u Pokémon",
                    static_cast<u32>(map_id), static_cast<u32>(table.method),
                    table.slot_count);
   }

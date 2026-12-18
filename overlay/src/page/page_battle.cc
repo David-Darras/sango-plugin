@@ -144,7 +144,7 @@ static void LoadBattleDisplayPage(MainApplication& app, void* args) {
      .Add("Type Helper", ctx.show_type_helper)
      .Add("HP Bar Gradient", ctx.hp_gradient)
      .Add("No Shader", ctx.no_shader)
-     .Add("Real Pokemon Sizes", ctx.fix_pokemon_size);
+     .Add("Real Pokémon Sizes", ctx.fix_pokemon_size);
 }
 
 // The folder of the animations and of the camera.
@@ -177,7 +177,7 @@ static void LoadBattleTrainerModelsPage(MainApplication& app, void* args) {
   app.OnChange(ApplyBattleChange)
      .Add("XY Trainer Models",
           battle::TrainerModelExtension::GetInstance().is_enabled)
-     .WithDescription("On: the trainers that have a model of Pokemon X and Y "
+     .WithDescription("On: the trainers that have a model of Pokémon X and Y "
                       "(see trainers.txt) show it in the battle. Applies at "
                       "the next battle.")
      .Add("Player 3D Model In Battle",
@@ -199,7 +199,7 @@ static void LoadBattleRulesPage(MainApplication& app, void* args) {
 #ifdef GAME_ORAS
      .Add("Dynamax", ctx.dynamax)
      .WithDescription("A Dynamax button in the move choice: the first "
-                      "Pokemon of the player grows for three turns.")
+                      "Pokémon of the player grows for three turns.")
 #endif
      .Add("No Items", ctx.no_items)
 #ifdef GAME_ORAS
@@ -210,7 +210,7 @@ static void LoadBattleRulesPage(MainApplication& app, void* args) {
      .AddSection("Nuzlocke")
      .Add("Level Cap For Each Badge", ctx.level_caps)
      .Add("One Catch For Each Map", ctx.one_catch_per_zone)
-     .Add("Fainted Pokemon Leave", ctx.permadeath)
+     .Add("Fainted Pokémon Leave", ctx.permadeath)
      .Add("Wild Levels Follow Party",
           overworld::WildEncounter::GetInstance().scale_levels)
      .AddSection("Mega Evolution")
@@ -318,7 +318,7 @@ void LoadStaticEncounterPage(MainApplication& app, void* args) {
   static const c8* SHINY[] = {"Random", "Shiny", "Not Shiny"};
   static const c8* GENDERS[] = {"Random", "Male", "Female"};
   static const c8* ABILITIES[] = {"Random", "First", "Second", "Hidden"};
-  static const c8* KINDS[] = {"Normal",          "Visible Pokemon",
+  static const c8* KINDS[] = {"Normal",          "Visible Pokémon",
                               "Legendary",       "Legendary (Again)",
                               "Rescue",          "Legendary (No Loss)"};
 
@@ -334,7 +334,7 @@ void LoadStaticEncounterPage(MainApplication& app, void* args) {
      .Add("Start The Battle", StartStaticEncounter)
      .WithDescription("Starts the battle of this encounter now. Use it in "
                       "the overworld.")
-     .AddSection("Pokemon")
+     .AddSection("Pokémon")
      .AddSpecies("Species", encounter.species)
      .Add("Form", encounter.form)
      .Add("Level", encounter.level)
@@ -349,7 +349,7 @@ void LoadStaticEncounterPage(MainApplication& app, void* args) {
      .Add("Kind", bits, 23, 3)
      .WithArray(KINDS, SIZE(KINDS))
      .WithDescription("Legendary: a special message and one battle only. "
-                      "Again: the Pokemon stays after the battle.")
+                      "Again: the Pokémon stays after the battle.")
      .AddSection("Battlefield")
      .Add("Background", encounter.background)
      .WithArray(BACKGROUNDS, SIZE(BACKGROUNDS))
@@ -371,7 +371,7 @@ void LoadStaticEncounterPage(MainApplication& app, void* args) {
       app.Add(kKindTitles[kind], xy_background.choices[kind])
          .WithArray(names.GetNames(), names.GetCount())
          .WithDescription("Game Default: the game chooses. ORAS: a piece of "
-                          "ORAS. XY: a piece of Pokemon X and Y (it needs the "
+                          "ORAS. XY: a piece of Pokémon X and Y (it needs the "
                           "pack of the backgrounds of X and Y). Applies to the "
                           "battle that this page starts.");
     } else {
@@ -418,14 +418,14 @@ void LoadBattlePokemonDataPage(MainApplication& app, void* args) {
   app.Folded();
   if (app.CheckProcess(battle::address::kVtable)) return;
   if (pkm_server == nullptr) {
-    app.Add("There is no Pokemon in this slot.");
+    app.Add("There is no Pokémon in this slot.");
     return;
   }
 
   auto& pkm = *pkm_server;
 
   app.OnChange(SavePokemon)
-     .AddSection("Pokemon")
+     .AddSection("Pokémon")
      .AddSpecies("Species", pkm.species)
      .Add("Form", pkm.form)
      .Add("Level", pkm.level)
@@ -545,7 +545,7 @@ void LoadBattleCameraPage(MainApplication& app, void* args) {
 
   auto& ctx = overworld::Camera::GetInstance();
   AddCameraState(app, ctx.battle_state);
-  app.Add("Target Pokemon Slot", ctx.battle_target_pokemon_slot)
+  app.Add("Target Pokémon Slot", ctx.battle_target_pokemon_slot)
      .WithBounds(0, 5);
   // The section of the mode that the camera uses now.
   AddCameraStateSection(app, ctx.battle_state);
@@ -569,7 +569,7 @@ void LoadBattleLivePage(MainApplication& app, void* args) {
   pkm_server = battle::Manager::GetPokemon(true, team_idx, pokemon_idx);
   pkm_client = battle::Manager::GetPokemon(false, team_idx, pokemon_idx);
 
-  app.AddSection("Pokemon");
+  app.AddSection("Pokémon");
   // The id of the Pokemon in the battle comes first.
   if (pkm_server != nullptr) {
     app.Add("Battle ID", pkm_server->uid)
@@ -585,10 +585,10 @@ void LoadBattleLivePage(MainApplication& app, void* args) {
   if (pkm_server != nullptr) {
     app.AddSpecies("Selected", pkm_server->species)
        .WithReadOnly()
-       .Add("Pokemon Data", LoadBattlePokemonDataPage)
-       .Add("Pokemon Model", LoadBattlePokemonModelPage);
+       .Add("Pokémon Data", LoadBattlePokemonDataPage)
+       .Add("Pokémon Model", LoadBattlePokemonModelPage);
   } else {
-    app.Add("There is no Pokemon in this slot.");
+    app.Add("There is no Pokémon in this slot.");
   }
   app.AddSection("View")
      .Add("Camera", LoadBattleCameraPage);

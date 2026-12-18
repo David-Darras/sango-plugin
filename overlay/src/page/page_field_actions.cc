@@ -138,7 +138,7 @@ void LoadAppPage(MainApplication& app, void* args) {
      .Add("Team Place", team_slot)
      .WithArray(GetNumberedNames("Slot %u", 6), 6)
      .WithIcons(IconKind::kPokemon, species)
-     .WithDescription("The Pokemon of the team that the entries below use.")
+     .WithDescription("The Pokémon of the team that the entries below use.")
      // The list does not have the move tutor. It teaches only one move.
      .Add("Move Reminder", [&launcher](void*) {
        launcher.TriggerApp(AppId::kMoveReminder, team_slot);
@@ -147,10 +147,10 @@ void LoadAppPage(MainApplication& app, void* args) {
        launcher.TriggerApp(AppId::kMoveDeleter, team_slot);
      })
 #ifdef GAME_ORAS
-     .Add("Rename Pokemon", OpenGameApp<overworld::GameApp::kRenamePokemon>)
-     .WithDescription("Opens the nickname screen of the Pokemon.")
+     .Add("Rename Pokémon", OpenGameApp<overworld::GameApp::kRenamePokemon>)
+     .WithDescription("Opens the nickname screen of the Pokémon.")
      .Add("Egg Hatching", OpenGameApp<overworld::GameApp::kEggDemo>)
-     .WithDescription("The Pokemon must be an Egg.")
+     .WithDescription("The Pokémon must be an Egg.")
 #endif
      .Add("Wonder Trade", WonderTrade);
 #ifdef GAME_ORAS
@@ -160,7 +160,7 @@ void LoadAppPage(MainApplication& app, void* args) {
      .Add("Buy", OpenGameApp<overworld::GameApp::kShopBuy>)
      .Add("Sell", OpenGameApp<overworld::GameApp::kShopSell>)
      .AddSection("Cutscenes")
-     .Add("Pokemon Catch", OpenGameApp<overworld::GameApp::kCaptureDemo>)
+     .Add("Pokémon Catch", OpenGameApp<overworld::GameApp::kCaptureDemo>)
      .Add("Hall Of Fame", OpenGameApp<overworld::GameApp::kHallOfFameDemo>);
 #endif
 }

@@ -168,7 +168,7 @@ void WhosThatPokemon::Play(script::Context& script) {
     expected_name[i] = species_name.GetBuffer()[i];
   }
 
-  script.Talk(u"Who's that Pokemon?");
+  script.Talk(u"Who's that Pokémon?");
   ShowChoice(script, species, true);
 
   c16 typed[kNameCapacity] = {};
@@ -182,7 +182,7 @@ void WhosThatPokemon::Play(script::Context& script) {
     return;
   }
 
-  script.Talk(u"That's right! You win this Pokemon!");
+  script.Talk(u"That's right! You win this Pokémon!");
   const pokemon::ShopPokemon reward = {species, pokemon::FormId::kNormal,
                                        static_cast<u8>(GetInstance().reward_level),
                                        0};

@@ -94,7 +94,7 @@ constexpr u32 kTrainerClassFile = 21;
 constexpr u32 kTemplateMove = static_cast<u32>(MoveId::kPound);
 
 // The texts of the battle are built in memory, and the file number is 0 (the
-// same as the texts of the scripts). The texts "<Pokemon> used <move>!" have
+// same as the texts of the scripts). The texts "<Pokémon> used <move>!" have
 // three texts for each move (the Pokemon of the player, a wild Pokemon, a
 // Pokemon of the opponent): the text number is the move number times 3, plus
 // 0, 1 or 2.
@@ -590,7 +590,7 @@ void GameExtension::MessageGetStringHook(Message* self, u32 str_id,
       PatchTypeName(str_id, output)) {
     return;
   }
-  // A new move has no text "<Pokemon> used <move>!" in the file of the game:
+  // A new move has no text "<Pokémon> used <move>!" in the file of the game:
   // the plugin takes the text of a simple move and changes the name.
   if (self->file_id == kBattleAttackFile) {
     const MoveSpec* spec =

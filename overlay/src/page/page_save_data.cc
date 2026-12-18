@@ -115,7 +115,7 @@ static u16 GetSpecies(const pokemon::CoreData* core_data) {
   return static_cast<u16>(pokemon::ReadPokemon(*core_data).species);
 }
 
-// The Pokemon of "Copy Pokemon": encrypted, like the save data.
+// The Pokemon of "Copy Pokémon": encrypted, like the save data.
 static pokemon::CoreData clipboard;
 static bool has_clipboard = false;
 
@@ -133,7 +133,7 @@ static s32 FindTeamSlot(const pokemon::CoreData* core_data) {
 static void CopyPokemon(void*) {
   std::memcpy(&clipboard, ctx.core_data, sizeof(clipboard));
   has_clipboard = true;
-  MainApplication::GetInstance().ShowToast("Pokemon copied. Paste it in an "
+  MainApplication::GetInstance().ShowToast("Pokémon copied. Paste it in an "
                                            "other slot.");
 }
 
@@ -145,15 +145,15 @@ static void PastePokemon(void*) {
   if (!has_clipboard || team_slot >= (s32)team.count) {
     Theme::GetInstance().Play(Theme::GetInstance().error_sound);
     app.ShowToast(has_clipboard ? "Paste it in a slot of the team that has "
-                                  "a Pokemon, or in a box."
-                                : "Copy a Pokemon first.");
+                                  "a Pokémon, or in a box."
+                                : "Copy a Pokémon first.");
     return;
   }
   std::memcpy(ctx.core_data, &clipboard, sizeof(clipboard));
   if (team_slot >= 0) team.pokemons[team_slot]->UpdateRuntimeData();
   // The page reads the new Pokemon.
   app.Refresh();
-  app.ShowToast("Pokemon pasted.");
+  app.ShowToast("Pokémon pasted.");
 }
 
 // The changes of the sections "Whole Team" and "Whole Box".
@@ -194,7 +194,7 @@ static void FinishBatch(u32 count) {
   auto& app = MainApplication::GetInstance();
   app.Refresh();
   c8 message[48];
-  snprintf(message, sizeof(message), "%lu Pokemon changed.",
+  snprintf(message, sizeof(message), "%lu Pokémon changed.",
            (unsigned long)count);
   app.ShowToast(message);
 }
@@ -220,19 +220,19 @@ static void HealTeam(void*) {
 void LoadSaveDataWholeTeamPage(MainApplication& app, void*) {
   auto& team = savedata::PokemonTeam::GetInstance();
   app.AddSection("Whole Party")
-     .Add("Pokemon Count", team.count)
+     .Add("Pokémon Count", team.count)
      .WithBounds(0, 6)
-     .WithDescription("The number of Pokemon in the team. Change it with "
+     .WithDescription("The number of Pokémon in the team. Change it with "
                       "care.")
      .Add("Heal The Team", HealTeam)
      .Add("All To Level 100",
           [](void*) { ChangeTeam(BatchChange::kLevel100); })
      .WithConfirm()
-     .WithDescription("All the Pokemon of the team (not the Eggs). Undo "
+     .WithDescription("All the Pokémon of the team (not the Eggs). Undo "
                       "cannot cancel it: hold {A}.")
      .Add("All Shiny", [](void*) { ChangeTeam(BatchChange::kShiny); })
      .WithConfirm()
-     .WithDescription("All the Pokemon of the team become shiny. Hold {A}.")
+     .WithDescription("All the Pokémon of the team become shiny. Hold {A}.")
      .Add("All IVs To 31", [](void*) { ChangeTeam(BatchChange::kMaxIvs); })
      .WithConfirm()
      .WithDescription("The six IVs of all the team. Hold {A}.")
@@ -259,11 +259,11 @@ static void LoadWholeBoxPage(MainApplication& app, void*) {
   app.AddSection("Whole Box")
      .Add("All To Level 100", [](void*) { ChangeBox(BatchChange::kLevel100); })
      .WithConfirm()
-     .WithDescription("All the Pokemon of this box (not the Eggs). Undo "
+     .WithDescription("All the Pokémon of this box (not the Eggs). Undo "
                       "cannot cancel it: hold {A}.")
      .Add("All Shiny", [](void*) { ChangeBox(BatchChange::kShiny); })
      .WithConfirm()
-     .WithDescription("All the Pokemon of this box become shiny. Hold {A}.")
+     .WithDescription("All the Pokémon of this box become shiny. Hold {A}.")
      .Add("All IVs To 31", [](void*) { ChangeBox(BatchChange::kMaxIvs); })
      .WithConfirm()
      .WithDescription("The six IVs of all the box. Hold {A}.")
@@ -275,15 +275,15 @@ static void LoadWholeBoxPage(MainApplication& app, void*) {
 // Adds Copy Pokemon and Paste Pokemon.
 static void AddClipboard(MainApplication& app) {
   app.AddSection("Copy")
-     .Add("Copy Pokemon", CopyPokemon)
-     .WithDescription("Keeps a copy of this Pokemon. Then paste it in an "
+     .Add("Copy Pokémon", CopyPokemon)
+     .WithDescription("Keeps a copy of this Pokémon. Then paste it in an "
                       "other slot: team, PC box, Battle Box...")
-     .Add("Paste Pokemon", PastePokemon)
+     .Add("Paste Pokémon", PastePokemon)
      .WithConfirm()
      .WithDescription(has_clipboard
-                          ? "Hold {A}: puts the copy in this slot. The Pokemon "
+                          ? "Hold {A}: puts the copy in this slot. The Pokémon "
                             "of the slot goes away, Undo cannot bring it back."
-                          : "Copy a Pokemon first.");
+                          : "Copy a Pokémon first.");
 }
 
 // The suggestions of the entries of the Pokemon of the page.
@@ -456,13 +456,13 @@ void LoadSaveDataPokemonPage(MainApplication& app, void* args) {
   pokemon::CoreData* pkm = BeginPokemon(args);
 
   if (pkm->species == SpeciesId::kNone) {
-    app.Add("There is no Pokemon in this slot.");
+    app.Add("There is no Pokémon in this slot.");
     AddClipboard(app);
     return;
   }
 
   app.OnChange(SavePokemon)
-     .AddSection("Pokemon")
+     .AddSection("Pokémon")
      .AddSpecies("Species", pkm->species)
      .WithRefresh()
      .Add("Form", &pkm->event_gender_form_flags, 3, 5)
@@ -542,7 +542,7 @@ void LoadSaveDataPokemonBoxPage(MainApplication& app, void* args) {
 
   LoadSaveDataPokemonPage(app, &data.boxes[box_idx].pokemons[slot_idx]);
   app.Add("Whole Box", LoadWholeBoxPage)
-     .WithDescription("The changes of all the Pokemon of this box.");
+     .WithDescription("The changes of all the Pokémon of this box.");
 }
 
 void LoadSaveDataDayCarePage(MainApplication& app, void* args) {
@@ -563,8 +563,8 @@ void LoadSaveDataDayCarePage(MainApplication& app, void* args) {
      .Add("Day Care", loc)
      .WithArray(LOCATIONS, SIZE(LOCATIONS))
      .WithRefresh()
-     .Add("Pokemon", idx)
-     .WithArray(GetNumberedNames("Pokemon %u", 2), 2)
+     .Add("Pokémon", idx)
+     .WithArray(GetNumberedNames("Pokémon %u", 2), 2)
      .WithRefresh()
      .Add("Egg Is Ready", day_care.location[loc].is_egg_available);
 
@@ -642,10 +642,9 @@ void LoadSaveDataBagItemsPage(MainApplication& app, void* args) {
      .WithBounds(0, savedata::ItemManager::kMaxItemCount);
 }
 
-void LoadSaveDataBagMetadataPage(MainApplication& app, void* args) {
+// The order of the pockets of the bag.
+void LoadSaveDataBagPocketOrderPage(MainApplication& app, void* args) {
   static u8 pocket_idx = 0;
-  static u8 register_idx = 0;
-  static u8 history_idx = 0;
   static const c8* pocket_type[savedata::BagManager::kMaxPockets] = {
       "Items", "Medicine", "TMs & HMs",
       "Berries", "Key Items"
@@ -653,23 +652,36 @@ void LoadSaveDataBagMetadataPage(MainApplication& app, void* args) {
 
   auto& data = savedata::BagManager::GetInstance();
 
-  app.AddSection("Pocket Order")
-     .Add("Position", pocket_idx)
+  app.Add("Position", pocket_idx)
      .WithArray(GetNumberedNames("Position %u",
                                  savedata::BagManager::kMaxPockets),
                 savedata::BagManager::kMaxPockets)
      .WithRefresh()
      .Add("Pocket", data.pocket_order[pocket_idx])
-     .WithArray(pocket_type, savedata::BagManager::kMaxPockets)
-     .AddSection("Registered Items")
-     .Add("Shortcut", register_idx)
+     .WithArray(pocket_type, savedata::BagManager::kMaxPockets);
+}
+
+// The items that the player registered on the shortcuts.
+void LoadSaveDataBagRegisteredItemsPage(MainApplication& app, void* args) {
+  static u8 register_idx = 0;
+
+  auto& data = savedata::BagManager::GetInstance();
+
+  app.Add("Shortcut", register_idx)
      .WithArray(GetNumberedNames("Shortcut %u",
                                  savedata::BagManager::kMaxRegisteredItems),
                 savedata::BagManager::kMaxRegisteredItems)
      .WithRefresh()
-     .AddItem("Registered Item", data.registered_items[register_idx])
-     .AddSection("Last Used Items")
-     .Add("History", history_idx)
+     .AddItem("Registered Item", data.registered_items[register_idx]);
+}
+
+// The last items that the player used.
+void LoadSaveDataBagLastItemsPage(MainApplication& app, void* args) {
+  static u8 history_idx = 0;
+
+  auto& data = savedata::BagManager::GetInstance();
+
+  app.Add("History", history_idx)
      .WithArray(GetNumberedNames("Item %u",
                                  savedata::BagManager::kMaxUsageHistory),
                 savedata::BagManager::kMaxUsageHistory)
@@ -730,7 +742,7 @@ void LoadSaveDataTrainerPage(MainApplication& app, void* args) {
      .Add("Trainer ID (TID)", status.trainer_id)
      .Add("Secret ID (SID)", status.secret_id)
      .WithDescription("The hidden part of the Trainer ID. It changes the "
-                      "shiny Pokemon.")
+                      "shiny Pokémon.")
      .Add("Rival Nickname", misc.rival_nickname,
           savedata::Misc::kNicknameLength)
      .Add("Game Version", status.game_version)
@@ -798,7 +810,7 @@ void LoadSaveDataOnlinePage(MainApplication& app, void* args) {
 void LoadSaveDataOverworldMenuPage(MainApplication& app, void* args) {
   auto& data = savedata::OverworldMenu::GetInstance();
 
-  app.AddSection("Pokemon")
+  app.AddSection("Pokémon")
      .Add("Visible", &data.flags, 0, 1)
      .Add("Position", &data.flags, 6, 3)
      .AddSection("Pokedex")
@@ -863,13 +875,44 @@ void LoadSaveDataPokemonAmiePage(MainApplication& app, void* args) {
   static u8 puff_idx = 0;
   auto& data = savedata::PokemonAmie::GetInstance();
 
-  app.AddSection("Poke Puffs")
+  // The names are the ones of the game. The value is the number of the kind.
+  static const c8* kPuffNames[] = {
+      "None",
+      "Sweet Poké Puff",
+      "Mint Poké Puff",
+      "Citrus Poké Puff",
+      "Mocha Poké Puff",
+      "Spice Poké Puff",
+      "Frosted Sweet Poké Puff",
+      "Frosted Mint Poké Puff",
+      "Frosted Citrus Poké Puff",
+      "Frosted Mocha Poké Puff",
+      "Frosted Spice Poké Puff",
+      "Fancy Sweet Poké Puff",
+      "Fancy Mint Poké Puff",
+      "Fancy Citrus Poké Puff",
+      "Fancy Mocha Poké Puff",
+      "Fancy Spice Poké Puff",
+      "Deluxe Sweet Poké Puff",
+      "Deluxe Mint Poké Puff",
+      "Deluxe Citrus Poké Puff",
+      "Deluxe Mocha Poké Puff",
+      "Deluxe Spice Poké Puff",
+      "Supreme Wish Poké Puff",
+      "Supreme Honor Poké Puff",
+      "Supreme Spring Poké Puff",
+      "Supreme Summer Poké Puff",
+      "Supreme Autumn Poké Puff",
+      "Supreme Winter Poké Puff",
+  };
+  app.AddSection("Poké Puffs")
      .Add("Slot", puff_idx)
      .WithBounds(0, savedata::PokemonAmie::kMaxPokePuffs - 1)
      .WithRefresh()
-     .Add("Poke Puff", data.poke_puffs[puff_idx])
-     .WithBounds(0, savedata::PokemonAmie::kMaxPokePuffId)
-     .WithDescription("The kind of the Poke Puff. 0: no Poke Puff.")
+     .Add("Quantity", data.poke_puffs[puff_idx])
+     .WithArray(kPuffNames, SIZE(kPuffNames))
+     .WithIcons(IconKind::kPokePuff)
+     .WithDescription("The kind of Poké Puff in this slot. 0: no Poké Puff.")
      .AddSection("Other")
      .Add("Last Opened (Days)", data.last_opened_timestamp);
 }
@@ -1014,8 +1057,8 @@ void LoadSaveDataSettingsPage(MainApplication& app, void* args) {
      .WithArray(TOGGLE_OFF_ON, SIZE(TOGGLE_OFF_ON))
      .Add("Battle Style", &settings.core, 3, 1)
      .WithArray(BATTLE_STYLE, SIZE(BATTLE_STYLE))
-     .WithDescription("Shift: when a Pokemon of the opponent faints, the "
-                      "game asks to switch Pokemon. Set: it does not ask.")
+     .WithDescription("Shift: when a Pokémon of the opponent faints, the "
+                      "game asks to switch Pokémon. Set: it does not ask.")
      .Add("Battle Background", &settings.core, 8, 5)
      .WithArray(BATTLE_BACKGROUNDS, SIZE(BATTLE_BACKGROUNDS))
      .AddSection("Communication")
@@ -1030,12 +1073,12 @@ void LoadSaveDataSettingsPage(MainApplication& app, void* args) {
      .Add("Keyboard Layout", &misc.flags, 2, 1)
      .Add("Unlock Pokémon League Wallpapers", &misc.flags, 0, 1)
 #ifdef GAME_XY
-     .Add("Pokemon-Amie Tutorial Seen", &misc.tutorial_pokemon_amie, 0, 1)
+     .Add("Pokémon-Amie Tutorial Seen", &misc.tutorial_pokemon_amie, 0, 1)
      .Add("Super Training Tutorial Seen", &misc.tutorial_super_training, 0, 1)
      .Add("Vs. Recorder Tutorial Seen", &misc.flags2, 1, 1);
 #else
      .Add("PSS Tutorial Seen", &misc.flags, 5, 1)
-     .Add("Pokemon-Amie Tutorial Seen", &misc.flags, 6, 1)
+     .Add("Pokémon-Amie Tutorial Seen", &misc.flags, 6, 1)
      .Add("Super Training Tutorial Seen", &misc.flags, 7, 1)
      .Add("Vs. Recorder Tutorial Seen", &misc.flags, 9, 1)
      .Add("Skip Long Sky Trip Animation", &misc.flags, 11, 1)
@@ -1078,7 +1121,7 @@ void LoadSaveDataPssProfilePage(MainApplication& app, void* args) {
      .AddSection("State")
      .Add("Has Accepted EULA", &profile.flags, 20, 1)
      .Add("Has Promotion Video", &profile.flags, 21, 1)
-     .Add("Has Pokemon In Party", &profile.flags, 22, 1)
+     .Add("Has Pokémon In Party", &profile.flags, 22, 1)
      .Add("Has Hall Of Fame Completed", &profile.flags, 23, 1)
      .Add("Has Shout-Out Message", &profile.flags2, 1, 1)
      .Add("Meets Trade Conditions", &profile.flags2, 2, 1)
@@ -1140,11 +1183,11 @@ void LoadSaveDataHallOfFamePage(MainApplication& app, void* args) {
      .WithBounds(1, 31);
 
   if (pkm->species == SpeciesId::kNone) {
-    app.Add("There is no Pokemon in this slot.");
+    app.Add("There is no Pokémon in this slot.");
     return;
   }
 
-  app.AddSection("Pokemon")
+  app.AddSection("Pokémon")
      .AddSpecies("Species", pkm->species)
      .WithRefresh()
      .Add("Form", &pkm->flags, 0, 5)
@@ -1221,14 +1264,16 @@ void AddSavePokemonExtras(MainApplication& app) {
   app.Add("Box Names And Wallpapers", LoadSaveDataBoxesMetadataPage)
      .Add("Hall of Fame", LoadSaveDataHallOfFamePage)
      .Add("Fusion", LoadSaveDataPokemonPage, &fusion.pokemon)
-     .WithDescription("The Pokemon inside a fused Kyurem (Reshiram or "
+     .WithDescription("The Pokémon inside a fused Kyurem (Reshiram or "
                       "Zekrom).");
 }
 
 // The bag.
 static void LoadSaveBagPage(MainApplication& app, void* args) {
   app.Add("Bag Items", LoadSaveDataBagItemsPage)
-     .Add("Bag Order And Shortcuts", LoadSaveDataBagMetadataPage)
+     .Add("Pocket Order", LoadSaveDataBagPocketOrderPage)
+     .Add("Registered Items", LoadSaveDataBagRegisteredItemsPage)
+     .Add("Last Used Items", LoadSaveDataBagLastItemsPage)
      .Add("Repel", LoadSaveDataRepelPage);
 }
 
@@ -1263,7 +1308,7 @@ void LoadSavePage(MainApplication& app, void* args) {
      .Add("Bag", LoadSaveBagPage)
      .Add("Trainer", LoadSaveTrainerPage)
      .Add("Progress", LoadSaveProgressPage)
-     .Add("Pokemon-Amie", LoadSaveDataPokemonAmiePage)
+     .Add("Pokémon-Amie", LoadSaveDataPokemonAmiePage)
      .Add("O-Power", LoadSaveDataOPowerPage)
      .Add("Super Training", LoadSaveDataMinigamePage)
      .Add("PSS", LoadSavePssPage)

@@ -132,7 +132,7 @@ bool ModelViewer::IsKnown(const H3dModel* model) {
 
 const c8* ModelViewer::GetKindName(const H3dModel* model) {
   const u32 vtable = *At<u32>(model, 0);
-  if (vtable == address::kH3dPokemonShaderModelVtable) return "Pokemon Model";
+  if (vtable == address::kH3dPokemonShaderModelVtable) return "Pokémon Model";
   if (vtable == address::kH3dShaderModelVtable) return "Shader Model";
   return "Model";
 }

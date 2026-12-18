@@ -185,7 +185,7 @@ void SetAllToOneHp(void*) {
     });
   }
   ReadSlot(nullptr);
-  MainApplication::GetInstance().ShowToast("All the Pokemon have 1 HP.");
+  MainApplication::GetInstance().ShowToast("All the Pokémon have 1 HP.");
 }
 
 } // namespace
@@ -199,7 +199,7 @@ void AddTeamRuntimeTools(MainApplication& app) {
      .Add("Cure All Status Conditions", CureStatusOfTeam)
      .Add("Set All To 1 HP", SetAllToOneHp)
      .WithConfirm()
-     .WithDescription("All the Pokemon have 1 HP at most. Hold {A}.");
+     .WithDescription("All the Pokémon have 1 HP at most. Hold {A}.");
 }
 
 // The battle values of one Pokemon of the team: the HP, the stats and the

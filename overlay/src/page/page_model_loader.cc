@@ -99,15 +99,15 @@ void LoadModelLoaderPage(MainApplication& app, void* args) {
   if (app.CheckProcess(overworld::address::kVtable)) return;
   Settings& settings = GetSettings();
 
-  app.AddSection("Following Pokemon")
-     .Add("Spawn 1st Pokemon", Spawn1stPokemon)
+  app.AddSection("Following Pokémon")
+     .Add("Spawn 1st Pokémon", Spawn1stPokemon)
      .AddSection("Character")
      .Add("Spawn Model", SpawnOverworldModel)
      .Add("Model", settings.model_id)
      .WithArray(kModelNames, SIZE(kModelNames))
      .WithBounds(0, static_cast<u32>(ModelId::kLastCharacter))
-     .AddSection("Pokemon")
-     .Add("Spawn Pokemon", SpawnPokemon)
+     .AddSection("Pokémon")
+     .Add("Spawn Pokémon", SpawnPokemon)
      .AddSpecies("Species", settings.species)
      .WithBounds(1, static_cast<u32>(SpeciesId::kCount) - 1)
      .Add("FormId", settings.form)

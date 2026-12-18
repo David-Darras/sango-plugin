@@ -164,7 +164,7 @@ void LoadPropModelPage(MainApplication& app, void* args) {
       "Push Door",
       "Double Door",
       "Automatic Door",
-      "Pokemon Center",
+      "Pokémon Center",
       "Big Double Door",
       "Temple Door",
       "Metal Door",
@@ -366,8 +366,8 @@ static void LoadWorldOverlayPage(MainApplication& app, void* args) {
      .WithDescription("Shows marks on the map when the menu is closed. Turn "
          "on the Legend to see the colors.")
      .AddSection("Tiles")
-     .Add("Hide Walls, Water, Wild Pokemon", overlay.hide_tiles)
-     .WithDescription("Red: wall. Blue: water. Green: wild Pokemon.")
+     .Add("Hide Walls, Water, Wild Pokémon", overlay.hide_tiles)
+     .WithDescription("Red: wall. Blue: water. Green: wild Pokémon.")
      .Add("Blocks Trainers", overlay.show_trainer_blockers)
      .WithDescription("Orange: the tile blocks the trainers.")
      .Add("Decoration Spots", overlay.show_decoration_spots)

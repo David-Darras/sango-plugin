@@ -55,5 +55,5 @@ static_assert(offsetof(Database, ability_names) == GAME_CONSTANT(0x1C, 0x0C) &&
               offsetof(Database, evolution) == GAME_CONSTANT(0x40, 0x38) &&
               offsetof(Database, mega_evolution) == GAME_CONSTANT(0x4C, 0x44) &&
               offsetof(Database, move_names) == GAME_CONSTANT(0x10C, 0x6C),
-              "Database must match the layout of the game's Pokemon database");
+              "Database must match the layout of the game's Pokémon database");
 } // namespace pokemon

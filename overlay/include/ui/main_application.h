@@ -151,7 +151,7 @@ public:
 
   /**
    * @brief Shows a short message on the bottom screen for two seconds, for
-   *        example "Pokemon copied". Use it after an action that shows no
+   *        example "Pokémon copied". Use it after an action that shows no
    *        change on the page.
    * @param message The message (UTF-8). The menu keeps a copy.
    */

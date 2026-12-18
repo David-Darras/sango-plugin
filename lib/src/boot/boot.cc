@@ -114,12 +114,12 @@ struct GameInstruction {
 constexpr GameInstruction kGameInstructions[] = {
     {0x0037364C, 0xEBFFBD60}, {0x004A2A34, 0xEBF2C212}};
 constexpr const char* kWrongGame =
-    "The plugin needs Pokemon X v1.5.\nInstall the update of the game.";
+    "The plugin needs Pokémon X v1.5.\nInstall the update of the game.";
 #else
 constexpr GameInstruction kGameInstructions[] = {
     {0x0038AA94, 0xEBFFBCE8}, {0x004D297C, 0xEBF20257}};
 constexpr const char* kWrongGame =
-    "The plugin needs Pokemon Alpha Sapphire v1.4.\n"
+    "The plugin needs Pokémon Alpha Sapphire v1.4.\n"
     "Install the update of the game.";
 #endif
 

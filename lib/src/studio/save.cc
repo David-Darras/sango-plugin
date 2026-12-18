@@ -57,7 +57,7 @@ constexpr u32 kEventBlock = 19;
 /// data.
 constexpr u32 kCoreSize = 232;
 constexpr u32 kCalculatedSize = 28;
-static_assert(sizeof(pokemon::CoreData) == kCoreSize, "size of a Pokemon");
+static_assert(sizeof(pokemon::CoreData) == kCoreSize, "size of a Pokémon");
 constexpr u32 kPartyPokemonSize = kCoreSize + kCalculatedSize;
 /// The block of the party: six Pokémon, then their number.
 constexpr u32 kPartySize =
