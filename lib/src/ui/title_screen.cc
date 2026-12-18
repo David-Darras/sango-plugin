@@ -50,7 +50,7 @@ constexpr u32 kStoreBackFlag = core::arm::Strb(9, 4, 78);
 // state 3. With a save, the choice is made here: Continue.
 HOOK(s32, TitleEventUpdate, (u8* title_event, u8* manager),
      core::address::kTitleEventUpdate) {
-  if (TitleScreen::GetInstance().skip_menu &&
+  if (TitleScreen::GetInstance().skip_screen &&
       READ32(title_event + kOffsetState) == kStateOpenMenu &&
       core::GameFunction<s32(u32)>::Call(
           core::address::kIsSaveLoaded,

@@ -33,6 +33,7 @@
 #include "overworld/patch/wild/tall_grass.h"
 #include "core/patch/game_speed.h"
 #include "core/patch/script_skips.h"
+#include "ui/patch/title_screen.h"
 #include "overworld/patch/wild/wild_encounter.h"
 #include "ui/main_application.h"
 #include "ui/page/enum_names.h"
@@ -151,7 +152,10 @@ static void LoadFavoritesPage(MainApplication& app, void* args) {
      .Add("Skip Key Presses", core::ScriptSkips::GetInstance().no_key_press)
      .Add("Skip Cutscenes", core::ScriptSkips::GetInstance().no_cutscene)
      .Add("Instant Egg Hatch",
-          overworld::DayCare::GetInstance().instant_egg_hatch);
+          overworld::DayCare::GetInstance().instant_egg_hatch)
+     .Add("Skip Title Screen", ui::TitleScreen::GetInstance().skip_screen)
+     .WithDescription("The game loads the save without the title screen and "
+                      "the title menu. Restart the game to apply it.");
 }
 
 // The page Gameplay: a circle of folders.

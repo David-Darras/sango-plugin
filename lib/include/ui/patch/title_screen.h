@@ -48,11 +48,10 @@ class TitleScreen : public TitleScreenSettings {
   MAKE_SINGLETON(TitleScreen)
 
 public:
-  /// true: the game skips the title screen and loads the save at once.
+  /// true: the game skips the title screen and loads the save at once. With
+  /// a save, it also skips the title menu and goes to the map (the choice
+  /// "Continue").
   bool skip_screen = false;
-  /// true: with a save, the game skips the title menu and goes to the map
-  /// (the choice "Continue").
-  bool skip_menu = false;
 
   static void Initialize();
   static void PatchLoad();

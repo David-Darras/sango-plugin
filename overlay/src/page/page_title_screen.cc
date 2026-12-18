@@ -149,9 +149,8 @@ void LoadTitleScreenPage(MainApplication& app, void* args) {
 
   app.AddSection("Start of the Game")
      .Add("Skip Title Screen", title_screen.skip_screen)
-     .WithDescription("The game loads the save without the title screen. "
-                      "Restart the game to apply it.")
-     .Add("Skip Title Menu", title_screen.skip_menu)
+     .WithDescription("The game loads the save without the title screen and "
+                      "the title menu. Restart the game to apply it.")
      .AddSection("Title Screen")
      .Add("No Delay", title_screen.no_delay)
      .WithDescription("The title screen of the game is the one with the "

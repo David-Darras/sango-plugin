@@ -246,7 +246,6 @@ const Setting kSettings[] = {
                   ui::TitleScreen::GetInstance().skip_to_frame),
     SANGO_FEATURE("title.skip_screen",
                   ui::TitleScreen::GetInstance().skip_screen),
-    SANGO_FEATURE("title.skip_menu", ui::TitleScreen::GetInstance().skip_menu),
     // New game.
     SANGO_FEATURE("new_game.skip_intro",
                   ui::NewGame::GetInstance().skip_intro),
