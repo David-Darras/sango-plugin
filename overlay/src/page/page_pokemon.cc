@@ -49,7 +49,7 @@ void LoadShinyPage(MainApplication& app, void* args) {
 void LoadTeamPage(MainApplication& app, void* args) {
   app.AddSection("Party And Boxes")
      .Add("Party", LoadSaveDataTeamPage)
-     .Add("PC Boxes", LoadSaveDataPokemonBoxPage)
+     .Add("PC", LoadSaveDataPokemonBoxPage)
      .Add("Battle Box", LoadSaveDataBattleBoxPage)
      .Add("Day Care", LoadSaveDataDayCarePage)
      .AddSection("Tools")

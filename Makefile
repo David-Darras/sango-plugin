@@ -34,6 +34,9 @@ include $(DEVKITARM)/3ds_rules
 PLUGIN_VERSION  := 8.0.0
 PLUGIN_CREATOR  := ZettaD
 PLUGIN_NAME     := Sango
+ifeq ($(GAME),XY)
+PLUGIN_NAME     := Kujira
+endif
 
 # The links of the packs that the release README and notes show. Set them
 # in config.mk.

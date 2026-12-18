@@ -1290,7 +1290,7 @@ void LoadSaveDataBerryTreePage(MainApplication& app, void* args) {
 // the boxes, the Hall of Fame and the fused Kyurem.
 void AddSavePokemonExtras(MainApplication& app) {
   auto& fusion = savedata::Fusion::GetInstance();
-  app.Add("Box Names And Wallpapers", LoadSaveDataBoxesMetadataPage)
+  app.Add("Boxes Metadata", LoadSaveDataBoxesMetadataPage)
      .Add("Hall of Fame", LoadSaveDataHallOfFamePage)
      .Add("Fusion", LoadSaveDataPokemonPage, &fusion.pokemon)
      .WithDescription("The Pokémon inside a fused Kyurem (Reshiram or "

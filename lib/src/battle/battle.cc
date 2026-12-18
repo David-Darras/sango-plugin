@@ -221,7 +221,10 @@ void Battle::Initialize() {
 
 void Battle::UpdateZone() {
   if (!core::ProcessManager::IsOverworldActive()) return;
-  zone_map = static_cast<u32>(overworld::MapManager::GetInstance().GetMap());
+  // The manager does not exist in the first frames of the overworld.
+  const overworld::MapManager* maps = overworld::MapManager::GetInstanceOrNull();
+  if (maps == nullptr) return;
+  zone_map = static_cast<u32>(maps->GetMap());
 }
 
 void Battle::ApplyPermadeath() {

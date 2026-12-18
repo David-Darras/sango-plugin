@@ -70,7 +70,7 @@ public:
   static constexpr u8 kPositionCount = 10;
 
   /// Returns the position on the field of a Pokémon that is in front, or
-  /// kPositionCount. Returns kPositionCount on X and Y (no address).
+  /// kPositionCount.
   INLINE u8 GetFrontPosition(UID uid) {
     if (address::kControllerGetFrontPosition == 0) return kPositionCount;
     return core::GameFunction<u8(Controller*, u8)>::Call(
@@ -78,7 +78,7 @@ public:
   }
 
   /// Writes the ids of the foes next to a position (at most kPositionCount
-  /// ids) and returns their number. Returns 0 on X and Y (no address).
+  /// ids) and returns their number.
   INLINE u32 ListFoesNextTo(u8 position, u8* ids) {
     if (address::kControllerListArea == 0 || position >= kPositionCount) {
       return 0;
@@ -87,6 +87,19 @@ public:
     constexpr u32 kFoeArea = 1 << 8;
     return core::GameFunction<u8(Controller*, u32, u8*)>::Call(
         address::kControllerListArea, this, kFoeArea | position, ids);
+  }
+
+  /// Writes the ids of all the Pokémon on the field (at most kPositionCount
+  /// ids) and returns their number. `position` is the front position of a
+  /// Pokémon (see GetFrontPosition()). The effect of Haze uses this list.
+  INLINE u32 ListPokemonOnField(u8 position, u8* ids) {
+    if (address::kControllerListArea == 0 || position >= kPositionCount) {
+      return 0;
+    }
+    // The area "all the field" is 8, in the high byte of the value.
+    constexpr u32 kFullFieldArea = 8 << 8;
+    return core::GameFunction<u8(Controller*, u32, u8*)>::Call(
+        address::kControllerListArea, this, kFullFieldArea | position, ids);
   }
 
   /// True when this plugin knows the address of GetFieldWeather().

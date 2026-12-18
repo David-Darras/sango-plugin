@@ -474,6 +474,12 @@ void IconPool::Prepare() {
 }
 
 void IconPool::LoadFileIcon(Slot& slot) {
+#ifdef GAME_XY
+  // The numbers of the archives and of the files of the icons are those of
+  // ORAS. In X and Y they select other archives: reading them froze the game.
+  slot.SetEmpty();
+  return;
+#endif
   ArchiveId archive;
   u32 file_id;
   u32 item = slot.wanted_id;
@@ -591,6 +597,13 @@ void IconPool::LoadLayoutIcons(IconKind kind) {
     }
   }
   if (!has_archive) return;
+#ifdef GAME_XY
+  // The archive number is the one of ORAS (see LoadFileIcon()).
+  for (Slot& slot : slots_) {
+    if (slot.wanted_kind == kind && !slot.IsDone()) slot.SetEmpty();
+  }
+  return;
+#endif
 
   u32 size = 0;
   auto* file = core::GameFile::Read(archive, 0, true, &size);

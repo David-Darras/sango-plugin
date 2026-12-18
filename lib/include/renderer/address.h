@@ -45,7 +45,7 @@ constexpr uptr kGraphicsState = GAME_ADDRESS(0, 0x0066E008);
 /// The address of the next command of the current command list.
 constexpr uptr kGraphicsCommandCursor = GAME_ADDRESS(0, 0x0061E0BC);
 /// Returns the width of a text (sys::Graphics::GetTextWidth).
-constexpr uptr kGraphicsGetTextWidth = GAME_ADDRESS(0, 0x003A36D8);
+constexpr uptr kGraphicsGetTextWidth = GAME_ADDRESS(0x0038CD68, 0x003A36D8);
 /// Draws a 3D scene with a camera on a render target. All the ways to draw a
 /// scene end here, also the draw of the top screen in 3D (one call for each
 /// eye). Arguments: scene, graphics, camera, render target, an int, a bool.
