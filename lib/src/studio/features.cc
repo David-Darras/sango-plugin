@@ -85,6 +85,7 @@
 #include "overworld/patch/player/run_animation.h"
 #include "overworld/patch/wild/static_randomizer.h"
 #include "overworld/patch/wild/tall_grass.h"
+#include "overworld/patch/wild/wild_spawns.h"
 #include "overworld/patch/wild/wild_encounter.h"
 #include "overworld/patch/map/tile_editor.h"
 #include "overworld/patch/wild/trade.h"
@@ -461,6 +462,12 @@ const Setting kSettings[] = {
     SANGO_FEATURE("grass.radius", overworld::TallGrass::GetInstance().radius),
     SANGO_FEATURE("grass.density",
                   overworld::TallGrass::GetInstance().density),
+    SANGO_FEATURE("wild_spawns.enabled",
+                  overworld::WildSpawns::GetInstance().is_enabled),
+    SANGO_FEATURE("wild_spawns.count",
+                  overworld::WildSpawns::GetInstance().count),
+    SANGO_FEATURE("wild_spawns.stay_seconds",
+                  overworld::WildSpawns::GetInstance().stay_seconds),
     SANGO_FEATURE("camera.mode",
                   overworld::Camera::GetInstance().overworld_state),
     SANGO_FEATURE("camera.distance", overworld::Camera::GetInstance().tps_dist),

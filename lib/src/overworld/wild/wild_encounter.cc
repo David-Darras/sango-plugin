@@ -44,6 +44,21 @@
 namespace overworld {
 
 namespace {
+// Copies the water tables of a map that has wild Pokémon for the method:
+// the surf table (5 places) and the three fishing rods (3 places each).
+void CopyWaterSlots(const EncounterData* data, PokeInfoOnAction* out) {
+  for (u32 i = 0; i < 14; i++) out[i] = PokeInfoOnAction{};
+  auto copy = [&](EncounterMethod method, const PokeInfoOnAction* from,
+                  u32 count, u32 first) {
+    if (data->rate[static_cast<u8>(method)] == 0) return;
+    for (u32 i = 0; i < count; i++) out[first + i] = from[i];
+  };
+  copy(EncounterMethod::kSurf, data->on_surf, 5, 0);
+  copy(EncounterMethod::kOldRod, data->on_old_rod, 3, 5);
+  copy(EncounterMethod::kGoodRod, data->on_good_rod, 3, 8);
+  copy(EncounterMethod::kSuperRod, data->on_super_rod, 3, 11);
+}
+
 core::Hook<bool(u32, u32)> get_encounter_pokemon_hook;
 core::Hook<u16*(EncounterData*, s32, u32*, void*, u8, bool)>
     get_dex_nav_table_hook;
@@ -174,8 +189,31 @@ u16* WildEncounter::GetDexNavTable(EncounterData* data, s32 data_size,
   // The grass of the map, for the 3D grass that starts battles.
   feat.grass_map_ = MapManager::GetInstance().GetMap();
   for (u32 i = 0; i < 12; i++) feat.grass_slots_[i] = data->on_walk[i];
+  CopyWaterSlots(data, feat.water_slots_);
 
   return get_dex_nav_table_hook(data, data_size, count, heap, p4, p5);
+}
+
+u32 WildEncounter::GetWaterTable(MapId map_id, PokeInfoOnAction* out,
+                                 u32 capacity) {
+  auto& feat = GetInstance();
+  PokeInfoOnAction raw[14];
+  const PokeInfoOnAction* slots = feat.water_slots_;
+  if (feat.grass_map_ != map_id) {
+    CommonResource& resource = CommonResource::GetInstance();
+    if (resource.dex_nav_pack == nullptr) return 0;
+    const EncounterData* data = reinterpret_cast<const EncounterData*>(
+        resource.dex_nav_pack->GetResource(static_cast<u32>(map_id)));
+    if (data == nullptr) return 0;
+    CopyWaterSlots(data, raw);
+    slots = raw;
+  }
+  u32 count = 0;
+  for (u32 i = 0; i < 14 && count < capacity; i++) {
+    if (static_cast<u32>(slots[i].species) == 0) continue;
+    out[count++] = slots[i];
+  }
+  return count;
 }
 
 // The chance of an encounter at each step. The game compares a random number

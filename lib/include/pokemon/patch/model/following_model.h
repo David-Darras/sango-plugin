@@ -40,6 +40,9 @@ struct FollowingModel {
   static void ApplyScale(const LoadedModel& loaded, f32 scale);
   /// Makes the model of the first Pokémon of the party. Returns true on success.
   static bool Spawn();
+  /// A number for the species, the form, the gender and the shiny state of the
+  /// first Pokémon of the party. 0: no Pokémon can follow (none, or an egg).
+  static u32 GetLeadKey();
   /// Returns true when the model is in the scene.
   static bool IsLoaded();
 };

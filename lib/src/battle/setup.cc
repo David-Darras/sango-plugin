@@ -32,6 +32,8 @@
 #include "studio/status.h"
 #include "core/hook.h"
 #include "overworld/patch/wild/tall_grass.h"
+#include "overworld/patch/wild/wild_spawns.h"
+#include "ui/log.h"
 #include "overworld/patch/map/placed_decorations.h"
 #include "battle/native/config.h"
 #include "savedata/native/pokemon_team.h"
@@ -69,6 +71,7 @@ void Setup::SetupTrainerHook(Config* config, void* game_manager,
   overworld::PlacedDecorations::RemoveModelsBeforeBattle();
 #ifdef GAME_ORAS
   overworld::TallGrass::RemoveModelsBeforeBattle();
+  overworld::WildSpawns::RemoveModelsBeforeBattle();
   RemoveFollowingPokemonBeforeBattle();
 #endif
   StudioStatus::StartBattle();
@@ -102,6 +105,7 @@ void Setup::SetupWildHook(Config* config,
   overworld::PlacedDecorations::RemoveModelsBeforeBattle();
 #ifdef GAME_ORAS
   overworld::TallGrass::RemoveModelsBeforeBattle();
+  overworld::WildSpawns::RemoveModelsBeforeBattle();
   RemoveFollowingPokemonBeforeBattle();
 #endif
   StudioStatus::StartBattle();
@@ -112,6 +116,16 @@ void Setup::SetupWildHook(Config* config,
   Battle::GetInstance().next_modes = 0;
 
   if (ctx.inverse_teams) SwapTeams(*config);
+
+  // A Pokémon of the overworld started this battle: the Pokémon of the battle
+  // has its nature (it keeps it after the capture). The game calculates the
+  // stats of the wild Pokémon itself, as for the other changes below.
+  Nature overworld_nature;
+  if (overworld::WildSpawns::TakeBattleNature(&overworld_nature)) {
+    pokemon::EditPokemon wild(*config->GetOpponentTeam().pokemons[0], false);
+    wild->nature = overworld_nature;
+    ui::Log::Print(u"spawn: nature %u given", static_cast<u32>(overworld_nature));
+  }
 
   if (ctx.is_enabled) {
     config->format = ctx.format;

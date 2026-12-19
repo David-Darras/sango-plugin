@@ -135,6 +135,11 @@ struct WildEncounter {
   /// map of the last table (or the map has no wild Pokémon in the grass).
   static u32 GetGrassTable(MapId map_id, PokeInfoOnAction* out, u32 capacity);
 
+  /// Copies the Pokémon of the water of the map that the game loaded last:
+  /// the surf table, then the three fishing rods. Gives the number of places
+  /// that have a species, or 0 when the map has no wild Pokémon in the water.
+  static u32 GetWaterTable(MapId map_id, PokeInfoOnAction* out, u32 capacity);
+
 private:
   static u16* GetDexNavTable(EncounterData* data, s32 data_size,
                               u32* count, void* heap,
@@ -144,6 +149,8 @@ private:
 
   MapId grass_map_ = static_cast<MapId>(0xFFFF);
   PokeInfoOnAction grass_slots_[12] = {};
+  /// Surf (5), old rod (3), good rod (3) and super rod (3) of grass_map_.
+  PokeInfoOnAction water_slots_[14] = {};
   EncounterTable tables_[kMaxTables] = {};
   u32 table_count_ = 0;
 };

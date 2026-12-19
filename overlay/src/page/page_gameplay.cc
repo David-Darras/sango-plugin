@@ -31,6 +31,7 @@
 #include "overworld/patch/player/pokemon_flight.h"
 #include "overworld/patch/player/run_animation.h"
 #include "overworld/patch/wild/tall_grass.h"
+#include "overworld/patch/wild/wild_spawns.h"
 #include "core/patch/game_speed.h"
 #include "core/patch/script_skips.h"
 #include "ui/patch/keyboard_patch.h"
@@ -55,6 +56,19 @@ static void LoadEncountersPage(MainApplication& app, void* args) {
           overworld::TallGrass::GetInstance().everywhere)
      .WithDescription("Plain grass on the free tiles around you (3 "
          "tiles). Battles use the grass table of the zone.");
+  app.AddSection("Wild Pokémon In The Zone")
+     .Add("Pokémon In The Overworld",
+          overworld::WildSpawns::GetInstance().is_enabled)
+     .WithDescription("Shows Pokémon of the grass table of the zone near "
+         "you. Touch one to start the battle. It goes away when you win or "
+         "catch it, and stays when you run away. Needs a zone with wild "
+         "Pokémon in the grass.")
+     .Add("Number Of Pokémon", overworld::WildSpawns::GetInstance().count)
+     .WithDescription("From 1 to 6 Pokémon at the same time.")
+     .Add("Seconds Before A Pokémon Leaves",
+          overworld::WildSpawns::GetInstance().stay_seconds)
+     .WithDescription("A Pokémon leaves after about this time, and a new "
+         "one comes.");
 #endif
   app.AddSection("Shiny");
   LoadShinyPage(app, nullptr);

@@ -45,6 +45,7 @@ pokemon::LoadedModel g_pokemon_model;
 namespace {
 bool g_wants_follower = false; // The player asked for the Pokémon that follows.
 u32 g_frame = 0;
+u32 g_lead_key = 0; // The Pokémon of the model that is loaded.
 u32 g_ready_frame = 0; // The Pokémon appears after this frame.
 u32 g_last_map = 0xFFFFFFFF;
 // The Pokémon waits some frames for the end of a loading.
@@ -83,14 +84,33 @@ bool FollowingModel::Spawn() {
   const FormId form = core.form;
   const bool is_shiny = pokemon::Utils::IsShiny(core.id, core.shiny_id);
   if (species == SpeciesId::kNone || species >= SpeciesId::kCount) return false;
+  // An egg has no model: the Pokémon does not follow.
+  if (core.is_egg) return false;
 
   if (!pokemon::ModelLoader::LoadPokemon(&g_my_1st_pokemon, species, form,
-                                         is_shiny, FollowingModel::SpawnPosition())) {
+                                         is_shiny, FollowingModel::SpawnPosition(),
+                                         core.gender)) {
     return false;
   }
+  g_lead_key = GetLeadKey();
   FollowingModel::ApplyScale(g_my_1st_pokemon, 0.25f);
   pokemon::FollowingPokemon::Reset();
   return true;
+}
+
+// The species, the form, the gender and the shiny state of the first Pokémon
+// as one number. 0 means no Pokémon that can follow (none, or an egg).
+u32 FollowingModel::GetLeadKey() {
+  auto& team = savedata::PokemonTeam::GetInstance();
+  if (team.count == 0) return 0;
+  const pokemon::CoreData core = pokemon::ReadPokemon(*team.pokemons[0]->core);
+  if (core.species == SpeciesId::kNone || core.species >= SpeciesId::kCount ||
+      core.is_egg) {
+    return 0;
+  }
+  const bool is_shiny = pokemon::Utils::IsShiny(core.id, core.shiny_id);
+  return static_cast<u32>(core.species) | (static_cast<u32>(core.form) << 12) |
+         (static_cast<u32>(core.gender) << 17) | (is_shiny ? 1u << 19 : 0u);
 }
 
 bool FollowingModel::IsLoaded() { return g_my_1st_pokemon.IsLoaded(); }
@@ -177,6 +197,15 @@ void UpdateFollowingPokemon() {
     pokemon::ModelLoader::Drop(&g_my_1st_pokemon);
     pokemon::FollowingPokemon::Reset();
     g_ready_frame = g_frame + kReadyDelayFrames;
+    return;
+  }
+  // The first Pokémon changed (a new lead, a form change, an egg): the model
+  // goes, and the right one comes. The code looks twice each second.
+  if (g_my_1st_pokemon.IsLoaded() && g_frame % 30 == 0 &&
+      pokemon::FollowingModel::GetLeadKey() != g_lead_key) {
+    pokemon::ModelLoader::Drop(&g_my_1st_pokemon);
+    pokemon::FollowingPokemon::Reset();
+    g_ready_frame = g_frame + 10;
     return;
   }
   if (g_wants_follower && g_frame >= g_ready_frame &&

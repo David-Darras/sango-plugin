@@ -76,6 +76,7 @@
 #include "overworld/patch/map/map_graft.h"
 #include "overworld/patch/map/map_tile.h"
 #include "overworld/patch/wild/tall_grass.h"
+#include "overworld/patch/wild/wild_spawns.h"
 #include "overworld/patch/player/healer_follower.h"
 #include "overworld/patch/player/game_apps.h"
 #include "overworld/patch/player/player_show.h"
@@ -261,6 +262,7 @@ void UpdateFrame() {
   overworld::PlacedDecorations::Update();
 #ifdef GAME_ORAS
   overworld::TallGrass::Update();
+  overworld::WildSpawns::Update();
   battle::XyBackground::Update();
   battle::ItemExtension::Update();
   overworld::HealerFollower::Update();

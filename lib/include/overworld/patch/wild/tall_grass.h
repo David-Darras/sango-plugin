@@ -24,6 +24,7 @@
 
 #include "common.h"
 #include "overworld/native/tile.h"
+#include "pokemon/constant/shiny_roll.h"
 #include "pokemon/patch/model/model_loader.h"
 
 namespace overworld {
@@ -94,6 +95,14 @@ public:
   static u32 GetPlacedCount();
 
   static void Update();
+  /// Starts a wild battle against a given Pokémon, on the grass battle ground.
+  /// The battle borrows a row of the table of the static encounters: the
+  /// library gives the row back after the battle. ORAS only. Returns false when
+  /// the battle cannot start.
+  /// `background` and `ground` are the battle place (0 or less: the grass).
+  static bool StartWildBattle(SpeciesId species, u32 form, u32 level,
+                              ShinyRoll shiny = ShinyRoll::kRandom,
+                              s32 background = 0, s32 ground = 0);
   /// Removes the grass before a battle starts.
   static void RemoveModelsBeforeBattle();
 

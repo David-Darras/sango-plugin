@@ -728,22 +728,26 @@ void TallGrass::UpdateBattles() {
 
 void TallGrass::StartBattle() {
 #ifdef GAME_ORAS
-  auto& ctx = GetInstance();
   if (!address::kCallStaticEncounter) return;
   // The Pokémon of the grass of this zone.
   PokeInfoOnAction places[12];
   const u32 count = WildEncounter::GetGrassTable(
       MapManager::GetInstance().GetMap(), places, 12);
-  SpeciesId species;
-  u32 form = 0;
-  u32 level;
   if (count == 0) return;
   const PokeInfoOnAction& place = places[core::Utils::GetRandomValue(count)];
-  species = static_cast<SpeciesId>(place.species);
-  form = static_cast<u32>(place.form);
   const u32 low = place.min_level;
   const u32 high = place.max_level < low ? low : place.max_level;
-  level = low + core::Utils::GetRandomValue(high - low + 1);
+  StartWildBattle(static_cast<SpeciesId>(place.species),
+                  static_cast<u32>(place.form),
+                  low + core::Utils::GetRandomValue(high - low + 1));
+#endif
+}
+
+bool TallGrass::StartWildBattle(SpeciesId species, u32 form, u32 level,
+                                ShinyRoll shiny, s32 background, s32 ground) {
+#ifdef GAME_ORAS
+  auto& ctx = GetInstance();
+  if (!address::kCallStaticEncounter) return false;
 
   constexpr StaticEncounterId kLent = StaticEncounterId::kWurmple;
   StaticEncounter& row = StaticEncounter::GetInstance(kLent);
@@ -756,12 +760,15 @@ void TallGrass::StartBattle() {
   row.species = static_cast<decltype(row.species)>(species);
   row.form = static_cast<decltype(row.form)>(form);
   row.level = static_cast<u8>(level);
-  row.is_shiny = ShinyRoll::kRandom;
+  row.is_shiny = shiny;
   row.gender = GenderRoll::kRandom;
   row.ability = AbilitySlot::kRandom;
   row.kind = StaticEncounterKind::kNormal;
-  row.background = battle::BackgroundId::kGrass;
-  row.ground = battle::GroundId::kGrass;
+  row.background = background > 0
+                       ? static_cast<battle::BackgroundId>(background)
+                       : battle::BackgroundId::kGrass;
+  row.ground = ground > 0 ? static_cast<battle::GroundId>(ground)
+                          : battle::GroundId::kGrass;
   row.animation = static_cast<battle::EncounterAnimationId>(0);
 
   // The species is already a Pokémon of the grass: the randomizer of the
@@ -774,12 +781,20 @@ void TallGrass::StartBattle() {
       0, -1);
   randomizer.randomize_species = was_randomizing;
   RemoveModelsBeforeBattle();
+  return true;
+#else
+  return false;
 #endif
 }
 
 void TallGrass::RemoveModelsBeforeBattle() {
   auto& ctx = GetInstance();
-  if (ctx.resources_[kGreen] == nullptr && ctx.xy_pack_ == nullptr) return;
+  // The borrowed row of the static encounters must come back after the
+  // battle, also when the grass is not loaded.
+  if (ctx.resources_[kGreen] == nullptr && ctx.xy_pack_ == nullptr &&
+      !ctx.has_saved_encounter_) {
+    return;
+  }
   DropAll();
   ctx.is_battle_starting_ = true;
   ctx.is_battle_seen_ = false;

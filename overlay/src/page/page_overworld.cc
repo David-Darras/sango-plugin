@@ -496,6 +496,35 @@ void GoToFlySpot(void*) {
   GoTo(map, static_cast<f32>(settings.fly_x), static_cast<f32>(settings.fly_y),
        static_cast<f32>(settings.fly_z));
 }
+
+// The routes: the maps of the game that are numbered 23 to 63 (Route 101 to
+// Route 134, some routes have two or three maps).
+constexpr u16 kRouteFirstMap = 23;
+constexpr u16 kRouteMapCount = 41;
+const c8* route_names[kRouteMapCount];
+u32 route_spot = 0;
+
+// A route has no town place to land: the code takes the Fly place of the map
+// when it has one, and the start place of the map if not.
+void GoToRoute(void*) {
+  const overworld::MapSettings* table =
+      overworld::MapGraft::GetSettingsTable();
+  if (table == nullptr) return;
+  const u16 map = kRouteFirstMap + static_cast<u16>(route_spot);
+  const overworld::MapSettings& settings = table[map];
+  if (settings.fly_x != 0 || settings.fly_y != 0 || settings.fly_z != 0) {
+    GoTo(map, static_cast<f32>(settings.fly_x),
+         static_cast<f32>(settings.fly_y), static_cast<f32>(settings.fly_z));
+  } else if (settings.start_x != 0 || settings.start_y != 0 ||
+             settings.start_z != 0) {
+    GoTo(map, static_cast<f32>(settings.start_x),
+         static_cast<f32>(settings.start_y),
+         static_cast<f32>(settings.start_z));
+  } else {
+    ui::Log::Print(u"map %u has no place to land: use Map, Tile X and Tile Z",
+                   static_cast<u32>(map));
+  }
+}
 #endif
 } // namespace
 
@@ -523,6 +552,14 @@ void LoadLocationPage(MainApplication& app, void* args) {
      .WithArray(fly_spot_names, SIZE(fly_spot_names))
      .Add("Go To Fly Spot", GoToFlySpot)
      .WithDescription("Goes to the place where Fly lands in the town.");
+  for (u32 i = 0; i < kRouteMapCount; i++) {
+    route_names[i] = kMapNames[kRouteFirstMap + i];
+  }
+  app.Add("Route", route_spot)
+     .WithArray(route_names, SIZE(route_names))
+     .Add("Go To Route", GoToRoute)
+     .WithDescription("Goes to the start place of the route. If the map has "
+         "no such place, use Map, Tile X and Tile Z below.");
 #endif
   app.Add("Map", target_map)
      .WithArray(kMapNames, GetMapNameCount())
